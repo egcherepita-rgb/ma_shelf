@@ -1870,14 +1870,9 @@ body.planner-stage-room .planner-library .planner-sheet-close{display:none!impor
 .planner-svg .ruler-dot{fill:#c0287a}
 .planner-svg .ruler-snap{fill:none;stroke:#c0287a;stroke-width:1.5;vector-effect:non-scaling-stroke}
 html:root body .planner-toolbar-one .planner-ruler-btn[aria-pressed=true]{background:#fbe9f3!important;border-color:#c0287a!important;color:#a01865!important}
-.planner-wall-table-box,.planner-underlay-box{border:1px solid #e1e8f2;border-radius:12px;padding:8px 10px;background:#fbfcfe;margin-top:8px}
-.planner-wall-table-box summary,.planner-underlay-box summary{cursor:pointer;display:grid;gap:2px}
-.planner-wall-table-box summary small,.planner-underlay-box summary small{font-size:11px;color:#6a7a90;font-weight:500}
-.planner-wall-table{display:grid;gap:5px;margin-top:8px;counter-reset:wt}
-.wt-row{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 28px;gap:5px;align-items:center}
-.wt-n::before{counter-increment:wt;content:counter(wt);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid #2a3b55;font-size:10.5px;font-weight:800}
-.wt-row input,.wt-row select{height:32px;border:1px solid #cfd9e7;border-radius:8px;padding:0 6px;font:600 12.5px/1 inherit;font-family:inherit;min-width:0;background:#fff}
-.wt-del{height:28px;border:1px solid #ecd0d3;background:#fff;color:#b4232c;border-radius:8px;cursor:pointer}
+.planner-underlay-box{border:1px solid #e1e8f2;border-radius:12px;padding:8px 10px;background:#fbfcfe;margin-top:8px}
+.planner-underlay-box summary{cursor:pointer;display:grid;gap:2px}
+.planner-underlay-box summary small{font-size:11px;color:#6a7a90;font-weight:500}
 .wt-actions{display:flex;gap:6px;margin-top:8px}
 .wt-actions .btn{flex:1;height:34px;min-height:34px;justify-content:center;font-size:12.5px}
 .wt-hint{display:block;margin-top:6px;font-size:10.5px;color:#6a7a90;line-height:1.35}
@@ -1980,12 +1975,12 @@ html body .planner-svg{background:#f7f9fc}
 html body #plannerDrawingTip{display:none!important}
 html body .planner-wall-control{display:none!important}
 html body .planner-draw-copy b{font-size:13px}
-html body :is(.planner-wall-table-box,.planner-underlay-box) summary b{font-size:13px;font-weight:700;color:var(--ink)}
-html body :is(.planner-wall-table-box,.planner-underlay-box) summary{list-style:none;position:relative;padding-right:22px}
-html body :is(.planner-wall-table-box,.planner-underlay-box) summary::-webkit-details-marker{display:none}
-html body :is(.planner-wall-table-box,.planner-underlay-box) summary::after{content:"+";position:absolute;right:2px;top:2px;color:var(--primary);font-weight:700;font-size:16px}
-html body :is(.planner-wall-table-box,.planner-underlay-box)[open] summary::after{content:"−"}
-html body :is(.planner-wall-table-box,.planner-underlay-box){background:#fff;border-color:var(--line)}
+html body .planner-underlay-box summary b{font-size:13px;font-weight:700;color:var(--ink)}
+html body .planner-underlay-box summary{list-style:none;position:relative;padding-right:22px}
+html body .planner-underlay-box summary::-webkit-details-marker{display:none}
+html body .planner-underlay-box summary::after{content:"+";position:absolute;right:2px;top:2px;color:var(--primary);font-weight:700;font-size:16px}
+html body .planner-underlay-box[open] summary::after{content:"−"}
+html body .planner-underlay-box{background:#fff;border-color:var(--line)}
 </style>
 <style id="ui-brand-promet">
 html body .brand.brand-promet{gap:11px;min-width:0;align-items:center}
@@ -2042,12 +2037,9 @@ html body .planner-draw-copy kbd{display:inline-block!important;padding:0 5px;bo
 html body .planner-draw-copy>:not(.draw-steps){display:none!important}
 html body #plannerDrawPanel .planner-ortho-toggle,html body #plannerDrawPanel label:has(input[type=checkbox]){display:none!important}
 html body .planner-room-actions{position:sticky;bottom:0;z-index:5;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 14px);padding-top:14px!important;margin-top:4px}
-html body .planner-more-ways{margin:14px 0 2px;display:flex;align-items:center;gap:8px}
-html body .planner-more-ways .pmw-title{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8391a5;white-space:nowrap}
-html body .planner-more-ways::after{content:"";flex:1;height:1px;background:#e3e9f2}
-html body :is(.planner-wall-table-box,.planner-underlay-box){padding:9px 12px!important}
-html body :is(.planner-wall-table-box,.planner-underlay-box) summary small{display:none}
-html body :is(.planner-wall-table-box,.planner-underlay-box)[open] summary small{display:block}
+html body .planner-underlay-box{padding:9px 12px!important}
+html body .planner-underlay-box summary small{display:none}
+html body .planner-underlay-box[open] summary small{display:block}
 html body .planner-regulations{margin-top:10px;opacity:.9}
 html:root body .planner-toolbar-one .planner-clear-toolbar.btn{background:#fff!important;border:1px solid #ecd3d6!important;color:#b4232c!important;box-shadow:none!important;gap:6px!important;padding:0 12px!important;font-weight:600!important}
 html:root body .planner-toolbar-one .planner-clear-toolbar.btn:hover{background:#fff4f5!important;border-color:#dfa7ae!important}
@@ -2216,7 +2208,7 @@ html:root body #plannerStep .planner-mode-switch{border:0!important}
 html:root body #plannerStep .planner-mode-switch button{border-radius:10px!important;box-shadow:none!important;background:#fff!important}
 html:root body #plannerStep .planner-mode-switch button.active{border-color:var(--primary)!important;background:var(--soft)!important}
 html:root body #plannerStep #plannerClearRoomActionBtn{display:none!important}
-html:root body #plannerStep :is(.planner-wall-list,.planner-draw-copy,.planner-wall-table-box,.planner-underlay-box,.planner-regulations,.planner-room-edit-notice){border-radius:10px!important;background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html:root body #plannerStep :is(.planner-wall-list,.planner-draw-copy,.planner-underlay-box,.planner-regulations,.planner-room-edit-notice){border-radius:10px!important;background:#fff!important;border:1px solid var(--line)!important;box-shadow:none!important}
 html:root body #plannerStep .planner-wall-list{border:0!important;padding:12px 0 0!important}
 html:root body #plannerStep .planner-wall-list .wl-row{grid-template-columns:24px 0 minmax(70px,1fr) 20px auto;gap:6px;padding:2px 4px}
 html:root body #plannerStep .planner-wall-list .wl-name{overflow:hidden;width:0}
@@ -2370,6 +2362,123 @@ html:root body #plannerStep .rb-fill .btn{height:36px!important;font-size:13px!i
 @media (max-height:820px){.rb-stage svg{max-height:150px}.rb-head p{display:none}.rb-step{padding-block:9px}}
 @media (max-width:900px){html:root body #plannerStep .planner-library .rb.planner-side-body{overflow:visible!important;max-height:none!important}.rb-stage svg{max-height:176px}.rb-stage{margin-right:0}.rb-seg,.rb-stepper{height:42px}.rb-undo button{padding:9px 5px}html:root body #plannerStep .rb-fill .btn,.rb-fill input{height:42px!important}}
 </style>
+<style id="ui-buttons">
+/* One button vocabulary for every screen: filled = next step, outlined = action, soft blue = selected, red = removes. */
+:root{--edge:#84929f;--edge-soft:#b3bec8;--press:cubic-bezier(.23,1,.32,1)}
+html:root body :is(.btn,.header-action,.step-link,.chip,.depth-option,.export-btn,.tab-btn,.rb button,.planner-mode-switch button,.wl-outer){transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s var(--press)!important;cursor:pointer}
+html:root body :is(.btn,.header-action,.step-link,.chip,.depth-option,.export-btn,.rb button,.planner-mode-switch button,.wl-outer):active:not(:disabled){transform:scale(.97)!important}
+@media (prefers-reduced-motion:reduce){html:root body :is(.btn,.header-action,.step-link,.chip,.depth-option,.export-btn,.rb button,.planner-mode-switch button,.wl-outer):active:not(:disabled){transform:none!important}}
+/* outlined action */
+html:root body .btn:not(.primary):not(.danger):not(.success):not(:disabled),html:root body #plannerStep :is(.planner-dock-actions,.rb-fill,.planner-contour-tools,.planner-first-footer,.planner-room-actions,.planner-align-bar,.qp-group) .btn:not(.primary):not(.danger):not(.success):not(:disabled):not([aria-pressed=true]){background:#fff!important;border:1px solid var(--edge)!important;color:var(--ink)!important;font-weight:600!important}
+html:root body .btn.danger:not(:disabled){background:#fff!important;border:1px solid #d0727a!important;color:#a91f2a!important;font-weight:600!important}
+html:root body .btn:disabled{background:#eef1f4!important;border:1px solid #d3dae0!important;color:#7a8792!important;opacity:1!important;cursor:not-allowed!important}
+html:root body #plannerStep .planner-room-actions #plannerFinishRoomBtn{color:#fff!important}
+@media (hover:hover) and (pointer:fine){
+html:root body .btn:not(.primary):not(.danger):not(.success):not(:disabled):hover,html:root body #plannerStep :is(.planner-dock-actions,.rb-fill,.planner-contour-tools,.planner-first-footer,.planner-room-actions,.planner-align-bar,.qp-group) .btn:not(.primary):not(.danger):not(.success):not(:disabled):not([aria-pressed=true]):hover{background:var(--soft)!important;border-color:var(--primary)!important;color:var(--primary2)!important}
+html:root body .btn.danger:not(:disabled):hover{background:#fdecee!important;border-color:#a91f2a!important}
+}
+/* header */
+html:root body .app-header .header-actions{display:flex;gap:8px!important;align-items:center}
+html:root body .app-header .header-action{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:auto!important;min-width:0!important;height:42px!important;min-height:0!important;margin:0!important;padding:0 11px!important;flex:0 0 auto;background:#fff!important;border:1px solid var(--edge)!important;border-radius:9px!important;color:var(--ink)!important;box-shadow:none!important}
+html:root body .app-header .header-action b{margin:0!important;padding:0!important;display:inline!important;position:static!important;width:auto!important;font-size:13px!important;font-weight:600!important;line-height:1!important;white-space:nowrap;color:inherit!important;clip:auto!important;opacity:1!important}
+html:root body .app-header .header-action b i{font-style:normal}
+html:root body .app-header .header-action .action-icon{display:grid!important;place-items:center;flex:0 0 18px!important;width:18px!important;max-width:18px!important;height:18px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;color:inherit!important;background:none!important}
+html:root body .app-header .header-action .action-icon svg{width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html:root body .app-header .header-action.save-action{background:var(--soft)!important;border-color:var(--primary)!important;color:var(--primary2)!important}
+html:root body .app-header .header-action.delete-action{border-color:#d0727a!important;color:#a91f2a!important}
+html:root body .app-header .header-action.delete-action .action-icon{color:inherit!important}
+html:root body .app-header .header-action.save-action{position:relative;margin-left:9px!important}
+html:root body .app-header .header-action.save-action::before{content:""!important;display:block!important;position:absolute;left:-10px;top:8px;width:1px;height:24px;background:var(--line);border:0;inset-inline-end:auto}
+@media (hover:hover) and (pointer:fine){html:root body .app-header .header-action:hover{background:var(--soft)!important;border-color:var(--primary)!important;color:var(--primary2)!important}html:root body .app-header .header-action.save-action:hover{background:#d9e4fd!important}html:root body .app-header .header-action.delete-action:hover{background:#fdecee!important;border-color:#a91f2a!important;color:#a91f2a!important}}
+@media (max-width:1759px){html:root body .app-header .header-action b i{display:none}}
+/* steps */
+html:root body .shell .step-link{display:grid!important;grid-template-columns:30px minmax(0,1fr) 16px!important;align-items:center;gap:11px!important;min-height:60px;margin:0 0 8px!important;padding:9px 12px!important;background:#fff!important;border:1px solid var(--edge-soft)!important;border-radius:10px!important;box-shadow:none!important}
+html:root body .shell .step-link::before{display:none!important}
+html:root body .shell .step-link::after{content:""!important;display:block!important;position:static!important;width:8px!important;height:8px!important;border:solid var(--muted)!important;border-width:2px 2px 0 0!important;background:none!important;transform:rotate(45deg);opacity:1!important;justify-self:center}
+html:root body .shell .step-link .step-num{border-color:var(--edge)!important;color:var(--ink)!important;font-weight:700!important}
+html:root body .shell .step-link.done .step-num{background:#157a5b!important;border-color:#157a5b!important;color:#fff!important}
+html:root body .shell .step-link.active{background:var(--primary)!important;border-color:var(--primary)!important}
+html:root body .shell .step-link.active :is(b,small,.step-label){color:#fff!important}
+html:root body .shell .step-link.active::after{border-color:#fff!important}
+html:root body .shell .step-link.active .step-num{background:#fff!important;border-color:#fff!important;color:var(--primary)!important}
+@media (hover:hover) and (pointer:fine){html:root body .shell .step-link:not(.active):hover{background:var(--soft)!important;border-color:var(--primary)!important}html:root body .shell .step-link:not(.active):hover::after{border-color:var(--primary)!important}}
+/* planner: stage switch */
+html:root body.planner-focus #plannerStep .planner-studio-steps button:not(.active){background:#31424f!important;border:1px solid #7d8d9a!important}
+html:root body.planner-focus #plannerStep .planner-studio-steps button:not(.active) b{color:#fff!important}
+html:root body.planner-focus #plannerStep .planner-studio-steps button:disabled{background:none!important;border:1px dashed #6b7b88!important}
+html:root body.planner-focus #plannerStep .planner-studio-steps button:disabled b{color:#b4c0c9!important}
+html:root body.planner-focus #plannerStep #plannerStudioExitBtn{background:#fff!important;border-color:#fff!important;color:var(--ink)!important}
+/* planner: toolbar, controls grouped by task */
+html:root body #plannerStep .planner-toolbar-one .planner-toolbar-row{gap:5px!important}
+html:root body #plannerStep .planner-toolbar-one .planner-toolbar-group{gap:0!important;border:1px solid var(--edge)!important;border-radius:9px!important;overflow:hidden;background:#fff!important}
+html:root body #plannerStep .planner-toolbar-one .btn.btn.btn{height:46px!important;min-width:46px!important;padding:0 4px!important;background:#fff!important;border:1px solid var(--edge)!important;border-radius:9px!important;color:var(--ink)!important}
+html:root body #plannerStep .planner-toolbar-one .planner-toolbar-group .btn.btn.btn{height:44px!important;border:0!important;border-radius:0!important}
+html:root body #plannerStep .planner-toolbar-one .planner-toolbar-group .btn.btn.btn+.btn{border-left:1px solid #ccd4db!important}
+html:root body #plannerStep .planner-toolbar-one .btn.btn.btn.planner-icon-btn{min-width:34px!important}
+html:root body #plannerStep .planner-toolbar-one .btn.btn.btn .tb-lbl{font-size:12px!important;font-weight:550!important}
+html:root body #plannerStep .planner-toolbar-one .btn.btn.btn:disabled{background:#eef1f4!important;color:#7a8792!important;border-color:#d3dae0!important}
+html:root body #plannerStep .planner-toolbar-one .btn.btn.btn[aria-pressed=true]{background:var(--soft)!important;border-color:var(--primary)!important;color:var(--primary2)!important;box-shadow:inset 0 0 0 1px var(--primary)!important}
+html:root body #plannerStep .planner-toolbar-one .btn.btn.btn.planner-clear-toolbar:not(:disabled){border-color:#d0727a!important;color:#a91f2a!important}
+html:root body #plannerStep .planner-toolbar-one .tb-sep{display:none!important}
+html:root body #plannerStep .planner-toolbar-one :is(.planner-rail-aisle-control,.planner-snap-switch){height:46px!important;margin:0!important;padding:0 6px!important;border:1px solid var(--edge)!important;border-radius:9px!important;background:#fff!important}
+@media (hover:hover) and (pointer:fine){html:root body #plannerStep .planner-toolbar-one .btn.btn.btn:not(:disabled):hover{background:var(--soft)!important;color:var(--primary2)!important}html:root body #plannerStep .planner-toolbar-one .btn.btn.btn.planner-clear-toolbar:not(:disabled):hover{background:#fdecee!important;color:#a91f2a!important}}
+/* planner: object palette, choices, wall marks */
+html:root body #plannerStep .planner-tool-palette{padding:6px!important;gap:5px!important;border-color:var(--edge-soft)!important}
+html:root body #plannerStep .planner-tool-palette .btn.btn:not(:disabled){border:1px solid var(--edge)!important;background:#fff!important;border-radius:8px!important}
+html:root body #plannerStep .planner-tool-palette .btn.btn:not(:disabled):hover{background:var(--soft)!important;border-color:var(--primary)!important;color:var(--primary2)!important}
+html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{font-size:12px!important}
+html:root body #plannerStep .planner-mode-switch button:not(.active){border:1px solid var(--edge)!important}
+html:root body #plannerStep .wl-outer:not([aria-pressed=true]){border-color:var(--edge);color:var(--ink)}
+html:root body #plannerStep .planner-underlay-box{border-color:var(--edge)!important}
+html:root body #plannerStep .planner-underlay-box summary{min-height:28px;align-content:center}
+.rb-types button:not([aria-pressed=true]),.rb-widths button:not([aria-pressed=true]):not(:disabled){border-color:var(--edge)}
+.rb-add button:not(:disabled){border:1.5px dashed var(--primary)!important;background:#f5f8ff}
+.rb-seg,.rb-stepper{background:#dfe5ea}.rb-seg button:not([aria-pressed=true]){color:var(--ink)}
+.rb-stepper button:not(:disabled){box-shadow:0 0 0 1px var(--edge)}
+.rb-undo button{color:var(--primary);font-weight:600}
+html:root body.planner-focus #plannerStep .planner-room-builder.drawing .planner-room-actions #plannerApplyRoomBtn.btn.btn{min-height:36px!important;background:#fff!important;border:1px solid var(--edge)!important;border-radius:8px!important;color:var(--ink)!important;text-decoration:none!important}
+html:root body.planner-stage-review #plannerStep .planner-export-actions .btn{font-size:13px!important}
+/* calculation */
+html:root body .chip:not(.active){border-color:var(--edge)!important;color:var(--ink)!important}
+html:root body .chip.active{border-color:var(--primary)!important;box-shadow:inset 0 0 0 1px var(--primary)!important}
+html:root body .depth-option:not(.active){border:1px solid var(--edge)!important}
+html:root body .depth-option:not(.active) .depth-check{background:#fff!important}
+html:root body .export-btn{border-color:var(--edge)!important}
+@media (hover:hover) and (pointer:fine){html:root body :is(.chip,.depth-option,.export-btn):not(.active):hover{background:var(--soft)!important;border-color:var(--primary)!important}}
+html:root body .remove-link{border:1px solid #d0727a!important;border-radius:8px!important;padding:0 10px!important;background:#fff!important;color:#a91f2a!important;font-weight:600;text-decoration:none!important}
+html:root body #asideReviewExportBtn{background:var(--soft)!important;border-color:var(--primary)!important;color:var(--primary2)!important}
+html:root body .builder #addConfigBtn{align-self:end!important;height:44px!important;min-height:44px!important;margin-bottom:8px!important;padding:0 8px!important;line-height:1.15!important;font-size:13.5px!important}
+html:root body :is(.input,.textarea,.select){border-color:var(--edge)!important}
+html:root body :is(.input,.textarea)::placeholder{color:#67747f!important;opacity:1}
+html:root body .planner-choice-card.calc .btn.primary{border-color:var(--primary)!important}
+html:root body #plannerStep .planner-dock-actions .btn.danger:not(:disabled){border-color:#d0727a!important;color:#a91f2a!important}
+html:root body #plannerStep :is(.wl-row input,.qp-input,.rb-fill input){border-color:var(--edge)!important}
+html:root body #plannerStep .planner-room-edit-notice :is(small,p,span){font-size:12px!important;line-height:1.35!important}
+html:root body .app-header .header-inner *{hyphens:none}
+html:root body .app-header .header-kpis{flex:0 0 auto!important}html:root body .app-header .header-kpis *{white-space:nowrap!important}html:root body .app-header .brand{flex:0 0 auto}
+@media (min-width:1181px) and (max-width:1420px){html:root body .app-header .header-kpis>*:not(:last-child){display:none!important}}
+html:root body.planner-focus .mobile-summary{display:none!important}
+@media (min-width:901px){html:root body #plannerStep .planner-toolbar-one .planner-toolbar-row{height:auto!important;min-height:60px;flex-wrap:wrap!important;align-content:center;padding-block:6px!important;overflow:visible!important}}
+@media (max-width:900px){
+html:root body .app-header .header-action.hide-mobile{display:none!important}
+html:root body .app-header .header-actions{gap:5px!important}
+html:root body .app-header .header-action{flex-direction:column!important;gap:3px!important;height:46px!important;padding:0 6px!important}
+html:root body .app-header .header-action b{font-size:11px!important}
+html:root body .app-header .header-action.save-action{margin-left:0!important}html:root body .app-header .header-action.save-action::before{display:none!important}
+html:root body .shell .sidebar-card{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;overflow:visible!important}
+html:root body .app-header .brand>div,html:root body .app-header .brand-copy{display:none!important}
+html:root body .shell .step-link{min-width:0!important;width:auto!important;grid-template-columns:22px minmax(0,1fr)!important;gap:5px!important;min-height:46px;margin:0!important;padding:6px 5px!important}
+html:root body .shell .step-link::after,html:root body .shell .step-link small{display:none!important}
+html:root body .shell .step-link .step-num{width:22px!important;height:22px!important;font-size:12px!important}
+html:root body .shell .step-link b{letter-spacing:-.02em;font-size:11.5px!important;white-space:nowrap}
+html:root body.planner-focus #plannerStep .planner-first-footer{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;padding:8px!important}
+html:root body.planner-focus #plannerStep .planner-first-footer>*{min-width:0!important}
+html:root body.planner-focus #plannerStep .planner-first-footer .btn{flex:1 1 0!important;min-width:0!important;width:auto!important;height:46px!important;padding:0 6px!important;font-size:12px!important;line-height:1.1!important;letter-spacing:-.01em;white-space:normal!important}
+html:root body #plannerStep .planner-tool-palette .btn.btn{width:auto!important;min-width:0!important;padding-inline:2px!important}
+html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{display:block!important;font-size:11px!important}
+}
+@media (min-width:901px) and (max-width:1420px){html:root body #plannerStep .planner-toolbar-spacer{display:none!important}}
+</style>
 </head>
 <body>
 <header class="app-header">
@@ -2396,8 +2505,8 @@ html:root body #plannerStep .rb-fill .btn{height:36px!important;font-size:13px!i
       <div class="mini-kpi total"><span>Итого клиенту</span><b id="headerTotal">0 ₽</b></div>
     </div>
     <div class="header-actions">
-      <button class="header-action header-guide-action hide-mobile" id="fireSafetyBtn" type="button" title="Требования к размещению"><span aria-hidden="true">!</span><b>Требования к размещению</b></button>
-      <button class="header-action header-guide-action hide-mobile" id="assemblyGuideBtn" type="button" title="Инструкция по сборке МЛА"><span aria-hidden="true">▤</span><b>Инструкция по сборке</b></button>
+      <button class="header-action header-guide-action hide-mobile" id="fireSafetyBtn" type="button" title="Требования к размещению" aria-label="Требования к размещению"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><b>Требования<i> к размещению</i></b></button>
+      <button class="header-action header-guide-action hide-mobile" id="assemblyGuideBtn" type="button" title="Инструкция по сборке МЛА" aria-label="Инструкция по сборке"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg></span><b>Инструкция<i> по сборке</i></b></button>
       <button class="header-action project-action save-action" id="saveBtn" type="button" title="Сохранить проект на компьютер"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3.5h11l3 3V20.5H5z"/><path d="M8 3.5v6h8v-6"/><path d="M8 20.5v-7h8v7"/></svg></span><b>Сохранить</b></button>
       <button class="header-action project-action projects-action" id="localProjectsBtn" type="button" title="Список проектов этого браузера (автосохранение)"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span><b>Проекты</b><small id="localSaveBadge" class="lp-badge"></small></button><button class="header-action project-action open-action" id="loadBtn" type="button" title="Открыть ранее сохранённый проект"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 8V6.5h6l2 2h8a1.5 1.5 0 0 1 1.5 1.5v1"/><path d="M4.5 11.5H21l-2.2 7.2a2 2 0 0 1-1.9 1.4H5.2a2 2 0 0 1-1.9-2.6z"/></svg></span><b>Открыть</b></button>
       <button class="header-action project-action delete-action" id="resetBtn" type="button" title="Очистить текущий проект и начать заново"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l.8 13h9.4l.8-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg></span><b>Очистить</b></button>
@@ -2599,12 +2708,7 @@ html:root body #plannerStep .rb-fill .btn{height:36px!important;font-size:13px!i
             <div class="planner-wall-list hidden" id="plannerWallList"></div>
             <label class="planner-ceiling hidden" id="plannerCeilingBox"><span><b>Высота потолка</b><small>Нужна для проверки норм</small></span><input class="input" id="plannerCeiling" type="number" min="1500" max="20000" step="10" placeholder="Не задана" aria-label="Высота потолка, мм"><em>мм</em></label>
             <div class="planner-room-actions"><button class="btn primary planner-create-room-btn" id="plannerApplyRoomBtn" type="button"><span>⌂</span> Создать помещение</button><div class="planner-draw-actions" id="plannerDrawActions"><button class="btn" id="plannerUndoPointBtn" type="button">Убрать стену</button><button class="btn" id="plannerRedoPointBtn" type="button">Вернуть стену</button><button class="btn success" id="plannerFinishRoomBtn" type="button">Замкнуть контур</button></div><button class="btn danger planner-clear-room-action" id="plannerClearRoomActionBtn" type="button">Очистить помещение</button></div>
-            <div class="planner-more-ways"><span class="pmw-title">Другие способы</span></div>
-            <details class="planner-wall-table-box" id="plannerWallTableToggle"><summary><b>Построить по длинам стен</b><small>Как на обмерном плане: длина и направление каждой стены</small></summary>
-              <div class="planner-wall-table" id="plannerWallTable"></div>
-              <div class="wt-actions"><button type="button" class="btn" id="plannerWallAddBtn">+ Стена</button><button type="button" class="btn primary" id="plannerWallBuildBtn">⌂ Построить</button></div>
-              <small class="wt-hint">Начало — левый верхний угол. Последнюю стену до начала можно не вводить: она добавится сама.</small>
-            </details>
+            
             <details class="planner-underlay-box" id="plannerUnderlayBox"><summary><b>Подложка: план или фото</b><small>Расставляйте стеллажи поверх обмерного плана</small></summary>
               <label class="btn ul-file"><input type="file" id="plannerUnderlayFile" accept="image/*" hidden>Загрузить изображение</label>
               <div class="ul-fields"><label>Ширина картинки, мм<input class="input" id="plannerUnderlayWidth" type="number" min="100" step="10"></label><label>Сдвиг X, мм<input class="input" id="plannerUnderlayX" type="number" step="10"></label><label>Сдвиг Y, мм<input class="input" id="plannerUnderlayY" type="number" step="10"></label><label>Прозрачность, %<input id="plannerUnderlayOpacity" type="range" min="5" max="100" step="5"></label></div>
@@ -4346,26 +4450,6 @@ init();
   });
   document.addEventListener('input',e=>{if(e.target.id==='plannerUnderlayOpacity'&&pstate().underlay){pstate().underlay.opacity=Math.max(5,Number(e.target.value)||45)/100;renderPlanner()}});
   document.addEventListener('click',e=>{if(e.target.closest('#plannerUnderlayRemove')){pstate().underlay=null;syncUnderlayForm();renderPlanner();persist();toast('Подложка удалена')}if(e.target.closest('#plannerUnderlayToggle')&&pstate().underlay){pstate().underlay.hidden=!pstate().underlay.hidden;renderPlanner()}});
-  // ===== 6. Room by wall lengths =====
-  const WALL_DIRS={right:[1,0,'→ вправо'],down:[0,1,'↓ вниз'],left:[-1,0,'← влево'],up:[0,-1,'↑ вверх']};
-  function wallTableRow(len,dir){return `<div class="wt-row"><span class="wt-n"></span><input type="number" class="wt-len" min="50" step="10" value="${len}" aria-label="Длина стены, мм"><select class="wt-dir" aria-label="Направление">${Object.entries(WALL_DIRS).map(([k,v])=>`<option value="${k}" ${k===dir?'selected':''}>${v[2]}</option>`).join('')}</select><button type="button" class="wt-del" title="Убрать стену">✕</button></div>`}
-  function wallTableInit(){const t=$('#plannerWallTable');if(!t||t.children.length)return;t.innerHTML=[[6000,'right'],[5000,'down'],[6000,'left']].map(r=>wallTableRow(...r)).join('')}
-  function buildRoomFromWallTable(){
-    const rows=[...document.querySelectorAll('#plannerWallTable .wt-row')].map(r=>({len:Number(r.querySelector('.wt-len').value),dir:r.querySelector('.wt-dir').value}));
-    if(rows.length<2||rows.some(r=>!(r.len>=50))){toast('Нужно минимум 2 стены, длина каждой — от 50 мм','bad');return}
-    const pts=[[0,0]];rows.forEach(r=>{const d=WALL_DIRS[r.dir],l=pts[pts.length-1];pts.push([l[0]+d[0]*r.len,l[1]+d[1]*r.len])});
-    const last=pts[pts.length-1];
-    if(Math.abs(last[0])<1&&Math.abs(last[1])<1)pts.pop();
-    else if(Math.abs(last[0])<1||Math.abs(last[1])<1){/* closing wall added automatically */}
-    else{toast(`Контур не замыкается: конец в ${Math.round(last[0])}, ${Math.round(last[1])} мм от начала. Добавьте стену или проверьте размеры`,'bad');return}
-    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),mx=Math.min(...xs),my=Math.min(...ys),poly=pts.map(p=>[p[0]-mx,p[1]-my]);
-    let area=0;poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length];area+=p[0]*q[1]-q[0]*p[1]});if(Math.abs(area)<1e5){toast('Площадь контура слишком мала','bad');return}
-    const problem=contourProblem(poly);if(problem){toast(`${problem} — проверьте длины и направления`,'bad');return}
-    const wasEditing=pstate().room.created&&pstate().objects.length>0;pushPlannerHistory();
-    pstate().drawing=false;pstate().draftPoints=[];pstate().room={...pstate().room,outerWalls:[],created:true,mode:'custom',width:Math.max(...poly.map(p=>p[0])),height:Math.max(...poly.map(p=>p[1])),points:poly};pstate().zoom=1;pstate().panX=0;pstate().panY=0;pstate().studioStage=wasEditing?'room':'racks';
-    renderPlanner();persist();toast(`Помещение построено по ${poly.length} стенам${Math.abs(last[0])<1&&Math.abs(last[1])<1?'':' (последняя стена добавлена автоматически)'}`,'good');
-  }
-  document.addEventListener('click',e=>{if(e.target.closest('#plannerWallAddBtn')){const t=$('#plannerWallTable'),rows=t.querySelectorAll('.wt-row'),lastDir=rows.length?rows[rows.length-1].querySelector('.wt-dir').value:'right',next={right:'down',down:'left',left:'up',up:'right'}[lastDir];t.insertAdjacentHTML('beforeend',wallTableRow(1000,next));return}const del=e.target.closest('#plannerWallTable .wt-del');if(del){del.closest('.wt-row').remove();return}if(e.target.closest('#plannerWallBuildBtn'))buildRoomFromWallTable();if(e.target.closest('#plannerWallTableToggle'))wallTableInit()});
   // ===== 7. Editing a finished contour =====
   // A contour edit is {pts,src}: src[i] is the wall of the old contour that wall i comes from.
   let contourTool=null;
