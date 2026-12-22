@@ -1604,7 +1604,8 @@ html body .toast-wrap{top:auto;bottom:96px;left:auto;right:24px;transform:none;j
 .planner-3d-stage .planner-3d-canvas{cursor:grab}
 .planner-3d-stage .planner-3d-canvas.dragging{cursor:grabbing}
 .planner-3d-stage .planner-3d-canvas.dragging[data-mode="rotate"]{cursor:move}
-.planner-3d-stage .planner-3d-canvas.dragging[data-mode="lift"]{cursor:ns-resize}
+.planner-3d-stage .planner-3d-pivot{position:absolute;left:50%;top:50%;z-index:2;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #fff;border-radius:50%;background:radial-gradient(circle,#2457d6 0 3px,transparent 3.5px);box-shadow:0 0 0 1.5px #2457d6;opacity:0;pointer-events:none}
+.planner-3d-stage .planner-3d-canvas.dragging[data-mode="rotate"]~.planner-3d-pivot{opacity:1}
 html body .planner-3d-helper{max-width:calc(100% - 420px);flex-wrap:wrap;row-gap:2px}
 @media (max-width:900px){html body .planner-3d-helper{display:none}}
 </style>
@@ -2061,6 +2062,32 @@ html body .planner-draw-actions .btn{height:36px!important;min-height:36px!impor
 html body.planner-drawing-active #plannerApplyRoomBtn,html body .planner-room-actions:has(.planner-draw-actions.active) #plannerApplyRoomBtn{background:#fff!important;color:var(--primary)!important;border-color:#c9d6ea!important;box-shadow:none!important;height:34px!important;min-height:34px!important;font-size:12.5px!important;order:3}
 html body .planner-clear-room-action{height:32px!important;min-height:32px!important;font-size:12px!important;border-style:solid!important;order:4}
 </style>
+<style id="ui-planner-editing-v2">
+html body .planner-wall-list{display:block;margin-top:12px;padding:10px 12px;border:1px solid #dbe5f3;border-radius:13px;background:#f8fbff}
+html body .planner-wall-list.hidden{display:none}
+.planner-wall-list .wl-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.planner-wall-list .wl-head b{font-size:13px;color:#22334f}.planner-wall-list .wl-head small{font-size:11px;color:#6a7a90}
+.planner-wall-list .wl-rows{display:grid;gap:4px}
+.planner-wall-list .wl-row{display:grid;grid-template-columns:22px 1fr 104px 22px;align-items:center;gap:8px;padding:3px 6px;border-radius:9px;font-size:13px;color:#33445c;cursor:text}
+.planner-wall-list .wl-row:hover,.planner-wall-list .wl-row:focus-within{background:#e8f0ff}
+.planner-wall-list .wl-num{width:22px;height:22px;display:grid;place-items:center;border:1.5px solid #2a3b55;border-radius:50%;background:#fff;font-size:11px;font-weight:800}
+.planner-wall-list .wl-input{width:100%;height:34px!important;min-height:0!important;padding:0 8px!important;border:1px solid #cbd7e8;border-radius:8px;background:#fff;color:#14213a;font-size:13.5px!important;font-weight:700;text-align:right}
+.planner-wall-list .wl-input:focus{outline:2px solid #2457d6;outline-offset:0;border-color:#2457d6}
+.planner-wall-list .wl-row em{font-style:normal;font-size:12px;color:#6a7a90}
+.planner-svg .wall-highlight{stroke:#f08a24;stroke-width:9;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-svg .planner-marquee{fill:rgba(35,87,214,.10);stroke:#2357d6;stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-ctx-menu{max-height:calc(100vh - 16px);overflow-y:auto}
+.planner-ctx-menu button{padding:7px 10px;font-size:13px;font-weight:600;line-height:1.2}.planner-ctx-menu kbd{font-size:11px}
+.planner-ctx-menu hr{width:100%;height:1px;margin:3px 0;border:0;background:#e8eef6}
+.planner-ctx-menu button:disabled{opacity:.42;cursor:default;background:none}
+html:root body .planner-toolbar-one .planner-history-tools{gap:4px}
+html:root body .planner-toolbar-one .planner-history-btn.btn{border:1px solid #c9d6ea!important;background:#fff!important;color:#1f3f78!important;padding:0 10px!important}
+html:root body .planner-toolbar-one .planner-history-btn.btn .tb-lbl{display:inline!important;font-size:12.5px}
+html:root body .planner-toolbar-one .planner-history-btn.btn:not(:disabled):hover{background:#edf4ff!important;border-color:#8fb0ea!important}
+html:root body .planner-toolbar-one .planner-history-btn.btn:disabled{color:#9aa6b8!important;background:#f7f9fc!important;opacity:.75}
+@container (max-width:1010px){html:root body:not(.planner-stage-room) .planner-toolbar-one .planner-clear-toolbar.btn .tb-lbl{display:none!important}html:root body .planner-toolbar-one .planner-3d-btn.btn{width:40px!important;min-width:40px!important}}
+@container (max-width:850px){html:root body:not(.planner-stage-room) .planner-toolbar-one .planner-history-btn.btn .tb-lbl{display:none!important}}
+</style>
 <style id="ui-wall-edit">
 .planner-svg .room-cad-dimension .cad-d-text{cursor:text}
 .planner-svg .room-cad-dimension .cad-d-text:hover{fill:#2457d6}
@@ -2291,6 +2318,7 @@ html body .planner-clear-room-action{height:32px!important;min-height:32px!impor
                 <div class="planner-wall-entry"><div class="field"><label for="plannerWallLength">Длина стены, мм</label><input class="input" id="plannerWallLength" type="number" min="100" step="50" value="1200" aria-describedby="plannerWallLengthHint"><small id="plannerWallLengthHint" class="planner-field-hint">Введите размер и нажмите направление.</small></div><div class="planner-direction-pad" aria-label="Направление стены"><button type="button" data-wall-dir="right" title="Добавить стену вправо">→</button><button type="button" data-wall-dir="down" title="Добавить стену вниз">↓</button><button type="button" data-wall-dir="left" title="Добавить стену влево">←</button><button type="button" data-wall-dir="up" title="Добавить стену вверх">↑</button></div></div>
               </details>
             </div>
+            <div class="planner-wall-list hidden" id="plannerWallList"></div>
             <div class="planner-room-actions"><button class="btn primary planner-create-room-btn" id="plannerApplyRoomBtn" type="button"><span>⌂</span> Создать помещение</button><div class="planner-draw-actions" id="plannerDrawActions"><button class="btn" id="plannerUndoPointBtn" type="button">↶ Убрать стену</button><button class="btn" id="plannerRedoPointBtn" type="button">↷ Вернуть стену</button><button class="btn success" id="plannerFinishRoomBtn" type="button">Замкнуть контур</button></div><button class="btn danger planner-clear-room-action" id="plannerClearRoomActionBtn" type="button">Очистить помещение</button></div>
             <div class="planner-more-ways"><span class="pmw-title">Другие способы</span></div>
             <details class="planner-wall-table-box" id="plannerWallTableToggle"><summary><b>Построить по длинам стен</b><small>Как на обмерном плане: длина и направление каждой стены</small></summary>
@@ -2304,7 +2332,6 @@ html body .planner-clear-room-action{height:32px!important;min-height:32px!impor
               <div class="wt-actions ul-actions"><button type="button" class="btn" id="plannerUnderlayToggle">👁 Скрыть / показать</button><button type="button" class="btn danger" id="plannerUnderlayRemove">Удалить</button></div>
               <small class="wt-hint">Ширина — реальный размер всего изображения в мм (например, длина стены на плане от края до края картинки).</small>
             </details>
-            <div class="planner-wall-list hidden" id="plannerWallList"></div>
             <details class="planner-regulations">
               <summary><b>Требования к размещению стеллажей</b><small>Приказ Минкультуры России от 31.03.2015 № 526, пункт 2.21</small></summary>
               <div class="planner-regulations-body">
@@ -2467,7 +2494,7 @@ html body .planner-clear-room-action{height:32px!important;min-height:32px!impor
     <div class="planner-3d-stage">
       <canvas class="planner-3d-canvas" id="planner3dCanvas" aria-label="Реалистичная трёхмерная визуализация помещения и расставленных стеллажей"></canvas>
       <svg class="planner-3d-svg" id="planner3dSvg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Трёхмерный вид помещения и расставленных стеллажей"></svg>
-      <div class="planner-3d-helper"><b>ЛКМ — сдвиг · ПКМ, колёсико (зажать) или Alt+ЛКМ — вращение · колесо — масштаб</b><span>· ← → ↑ ↓ — поворот и наклон · W A S D — движение · Shift+ЛКМ, Q/E — вниз/вверх · +/− — масштаб · R — сброс</span></div><svg class="planner-3d-axes" id="planner3dAxes" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+      <div class="planner-3d-helper"><b>Левая кнопка — перемещение · правая — вращение вокруг центра экрана · колесо — приближение</b><span>· Shift + левая — движение по полу · W A S D, Q/E — движение · ← → ↑ ↓ — поворот · R — сброс</span></div><span class="planner-3d-pivot" aria-hidden="true"></span><svg class="planner-3d-axes" id="planner3dAxes" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
       <div class="planner-3d-status" id="planner3dStatus"></div>
     </div>
   </div>
@@ -3039,7 +3066,7 @@ init();
   const asideActions=document.querySelector('.aside-actions');if(asideActions&&!$('#asidePlannerBtn'))asideActions.insertAdjacentHTML('beforeend','<button class="btn" id="asidePlannerBtn" type="button">Печать плана помещения</button>');
 
   let drag=null,roomMode='rect',libraryDrag=null,drawHover=null,librarySignature='',magnetGuide=null,editingExistingRoom=false,planner3dDrag=null;
-  const normalizePlanner3dView=value=>{const source=value&&typeof value==='object'?value:{},fin=(v,lo,hi)=>Number.isFinite(Number(v))?Math.max(lo,Math.min(hi,Number(v))):0;return{azimuth:Number.isFinite(Number(source.azimuth))?((Number(source.azimuth)+540)%360)-180:-138,elevation:Math.max(2,Math.min(89,Number(source.elevation)||29)),zoom:Math.max(.2,Math.min(12,Number(source.zoom)||1)),tx:fin(source.tx,-80,80),ty:fin(source.ty,-3,12),tz:fin(source.tz,-80,80),panX:Number.isFinite(Number(source.panX))?Math.max(-6,Math.min(6,Number(source.panX))):0,panY:Number.isFinite(Number(source.panY))?Math.max(-6,Math.min(6,Number(source.panY))):0}};
+  const normalizePlanner3dView=value=>{const source=value&&typeof value==='object'?value:{},fin=(v,lo,hi)=>Number.isFinite(Number(v))?Math.max(lo,Math.min(hi,Number(v))):0;return{azimuth:Number.isFinite(Number(source.azimuth))?((Number(source.azimuth)+540)%360)-180:-138,elevation:Math.max(2,Math.min(89,Number(source.elevation)||29)),zoom:Math.max(.2,Math.min(12,Number(source.zoom)||1)),tx:fin(source.tx,-80,80),ty:fin(source.ty,-60,60),tz:fin(source.tz,-80,80),panX:Number.isFinite(Number(source.panX))?Math.max(-6,Math.min(6,Number(source.panX))):0,panY:Number.isFinite(Number(source.panY))?Math.max(-6,Math.min(6,Number(source.panY))):0}};
   const planner3dView=normalizePlanner3dView(state.planner?.quote3dView);
   const catalogState={type:'mobile',depth:300,sectionWidths:[1000],height:1996,shelfCount:6,wheelId:'d80'};
   const pstate=()=>state.planner;
@@ -3056,7 +3083,7 @@ init();
   function updatePlannerHistoryButtons(){const undo=$('#plannerUndoBtn'),redo=$('#plannerRedoBtn'),redoPoint=$('#plannerRedoPointBtn'),undoPoint=$('#plannerUndoPointBtn');if(undo)undo.disabled=!plannerUndoStack.length;if(redo)redo.disabled=!plannerRedoStack.length;if(redoPoint)redoPoint.disabled=!plannerRedoStack.length;if(undoPoint)undoPoint.disabled=!(pstate().draftPoints||[]).length}
   function updatePlannerActionButtons(){const o=selected(),hasObject=!!o,hasRack=!!o&&['archive','group'].includes(o.kind),hasOpening=isWallOpening(o),hasRoomContent=!!pstate().room.created||!!pstate().drawing||pstate().objects.length>0||(pstate().draftPoints||[]).length>0;['plannerDuplicateBtn','plannerDeleteBtn'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=!hasObject});const rotate=$('#plannerRotateBtn');if(rotate){rotate.disabled=!hasObject||o?.kind==='window';rotate.textContent=o?.kind==='door'?'⇄ Сменить петли':'↻ Повернуть';rotate.title=o?.kind==='door'?'Перенести петли двери на другую сторону':'Повернуть выбранный объект на 90°'}const attach=$('#plannerAttachBtn');if(attach){attach.disabled=!(hasRack||hasOpening)||!pstate().room.created;attach.textContent=hasOpening?'⌖ К стене':'🧲 Притянуть';attach.title=hasOpening?'Перенести проём на ближайшую стену':'Притянуть выбранный стеллаж к ближайшей стене или соседнему стеллажу'}const view3d=$('#planner3dBtn');if(view3d)view3d.disabled=!pstate().room.created;['plannerClearBtn','plannerClearRoomBtn','plannerClearRoomActionBtn'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=!hasRoomContent})}
   function pushPlannerHistory(){const snap=plannerSnapshot();if(plannerUndoStack[plannerUndoStack.length-1]!==snap)plannerUndoStack.push(snap);if(plannerUndoStack.length>60)plannerUndoStack.shift();plannerRedoStack.length=0;updatePlannerHistoryButtons()}
-  function restorePlannerSnapshot(raw){state.planner=JSON.parse(raw);ensurePlannerState();roomMode=pstate().room.mode==='lshape'?'lshape':pstate().room.mode==='custom'?'draw':'rect';drawHover=null;drag=null;magnetGuide=null;renderPlanner();persist()}
+  function restorePlannerSnapshot(raw){const {zoom,panX,panY,focus}=pstate();state.planner=JSON.parse(raw);Object.assign(state.planner,{zoom,panX,panY,focus});ensurePlannerState();roomMode=pstate().room.mode==='lshape'?'lshape':pstate().room.mode==='custom'?'draw':'rect';drawHover=null;drag=null;magnetGuide=null;renderPlanner();persist()}
   function undoPlanner(){if(!plannerUndoStack.length)return;plannerRedoStack.push(plannerSnapshot());restorePlannerSnapshot(plannerUndoStack.pop());toast('Последнее действие отменено')}
   function redoPlanner(){if(!plannerRedoStack.length)return;plannerUndoStack.push(plannerSnapshot());restorePlannerSnapshot(plannerRedoStack.pop());toast('Действие возвращено')}
   function clearPlannerRoom(){if(!pstate().room.created&&!pstate().drawing&&!pstate().objects.length&&!pstate().draftPoints.length){toast('Помещение уже пустое');return}if(!confirm('Очистить помещение и удалить все объекты на плане? Это действие можно отменить кнопкой «Назад».'))return;pushPlannerHistory();const keepFocus=!!pstate().focus;state.planner=plannerDefaults();state.planner.focus=keepFocus;state.planner.studioStage='room';roomMode='rect';resetPlannerCatalog();magnetGuide=null;const planConfigs=state.configs.filter(c=>c.fromPlan).length;if(planConfigs){state.configs=state.configs.filter(c=>!c.fromPlan);state.wheelQty={};if(state.foundationAuto!==false&&state.directQty)Object.values(FOUNDATION_ARTICLES).forEach(a=>delete state.directQty['common:'+a]);try{reconcileManualWheels();renderConfigs();renderRails();renderAccessories();renderAside()}catch(err){console.warn(err)}}renderPlanner();persist();toast(planConfigs?'Помещение очищено, стеллажи этого плана убраны и из расчёта':'Помещение очищено','good')}
@@ -3485,12 +3512,86 @@ function renderCatalog(){
   function draftLiveMarkup(last,info){if(!last||!info?.point)return'';const point=info.point,m=info.metrics||draftVisualMetrics();return `${draftClosureMarkup(info)}<line class="draft-live" x1="${last[0]}" y1="${last[1]}" x2="${point[0]}" y2="${point[1]}"/><circle class="draft-point" cx="${point[0]}" cy="${point[1]}" r="${m.point}"/>${draftSegmentLabel(last,point,'draft-live-text',info.bounds)}`;}
   function updateDraftHover(evt){if(!pstate().drawing)return;const pts=pstate().draftPoints||[],last=pts[pts.length-1],info=closureDraftCandidate(svgPoint(evt));drawHover=info.point;const g=$('#plannerLiveDraft');if(g)g.innerHTML=draftLiveMarkup(last,info);}
   function addWallByDirection(dir){if(!pstate().drawing){toast('Сначала нажмите «Начать рисование»','bad');return;}const raw=Number($('#plannerWallLength').value);if(!Number.isFinite(raw)||raw<100){toast('Укажите длину стены не менее 100 мм','bad');$('#plannerWallLength').focus();return}const len=raw,pts=pstate().draftPoints;pushPlannerHistory();if(!pts.length)pts.push([0,0]);const [x,y]=pts[pts.length-1],next={right:[x+len,y],down:[x,y+len],left:[x-len,y],up:[x,y-len]}[dir];if(next){pts.push(next);drawHover=null;renderPlanner();}}
-  function wallListMarkup(){const pts=pstate().drawing?pstate().draftPoints:roomPoints();if(!pts||pts.length<2)return'<span class="planner-wall-chip">Укажите первую точку на плане</span>';return pts.slice(1).map((p,i)=>{const a=pts[i],len=Math.round(Math.hypot(p[0]-a[0],p[1]-a[1]));return `<span class="planner-wall-chip"><b>Стена ${i+1}:</b> ${len} мм</span>`}).join('');}
+  // Editable wall lengths in the left panel. Rows are updated in place, so Tab moves on to the next wall.
+  function wallListRows(){const drawing=!!pstate().drawing,pts=drawing?(pstate().draftPoints||[]):roomPoints(),count=drawing?pts.length-1:pts.length;return pts.length<2?[]:Array.from({length:count},(_,i)=>{const a=pts[i],b=pts[(i+1)%pts.length];return Math.round(Math.hypot(b[0]-a[0],b[1]-a[1]))})}
+  function renderWallList(){
+    const box=$('#plannerWallList');if(!box)return;const rows=wallListRows(),drawing=!!pstate().drawing;
+    box.classList.toggle('hidden',!rows.length);if(!rows.length){box.innerHTML='';wallHighlight=null;return}
+    const key=(drawing?'draft':'room')+rows.length;
+    if(box.dataset.key!==key||!box.children.length){
+      box.dataset.key=key;
+      box.innerHTML=`<div class="wl-head"><b>Размеры стен</b><small>Введите длину и нажмите Enter</small></div><div class="wl-rows">${rows.map((_,i)=>`<label class="wl-row" data-wall-row="${i}"><span class="wl-num">${i+1}</span><span class="wl-name">Стена ${i+1}</span><input class="wl-input" type="number" inputmode="numeric" min="100" step="10" data-wall-length="${i}" aria-label="Стена ${i+1}: длина, мм"><em>мм</em></label>`).join('')}</div>`;
+    }
+    box.querySelectorAll('[data-wall-length]').forEach((el,i)=>{el.value=rows[i]});
+  }
+  let wallHighlight=null;
+  function drawWallHighlight(){
+    const svg=$('#plannerSvg');if(!svg)return;svg.querySelector('.wall-highlight')?.remove();if(wallHighlight===null)return;
+    const pts=pstate().drawing?(pstate().draftPoints||[]):roomPoints(),a=pts[wallHighlight],b=pts[(wallHighlight+1)%pts.length];if(!a||!b)return;
+    svg.insertAdjacentHTML('beforeend',`<line class="wall-highlight" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);
+  }
+  // While drawing, a corrected wall carries all the walls after it along.
+  function editDraftWallLength(i,len){const pts=pstate().draftPoints||[],a=pts[i],b=pts[i+1];if(!a||!b||!(len>=100))return false;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)return false;const dx=(b[0]-a[0])/L*(len-L),dy=(b[1]-a[1])/L*(len-L);pushPlannerHistory();pstate().draftPoints=pts.map((p,k)=>k>i?[Math.round(p[0]+dx),Math.round(p[1]+dy)]:p);drawHover=null;renderPlanner();persist();return true}
+  document.addEventListener('change',e=>{const input=e.target.closest?.('#plannerWallList [data-wall-length]');if(!input)return;const i=Number(input.dataset.wallLength),v=Math.round(Number(input.value)),before=wallListRows()[i];if(v===before){input.value=before;return}const ok=input.value!==''&&Number.isFinite(v)&&(pstate().drawing?editDraftWallLength(i,v):editWallLength(i,v));if(ok)toast(`Стена ${i+1}: ${v} мм`,'good');else{input.value=before;toast('Такой размер не подходит: контур помещения нарушится','bad')}});
+  document.addEventListener('keydown',e=>{const input=e.target.closest?.('#plannerWallList [data-wall-length]');if(!input)return;if(e.key==='Enter'){e.preventDefault();input.blur();input.focus();input.select()}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();input.value=wallListRows()[Number(input.dataset.wallLength)];input.blur()}},true);
+  {const focusRow=row=>{const next=row?Number(row.dataset.wallRow):null;if(next===wallHighlight)return;wallHighlight=next;drawWallHighlight()},active=()=>document.activeElement?.closest?.('#plannerWallList [data-wall-row]')||null;
+  document.addEventListener('focusin',e=>{const row=e.target.closest?.('#plannerWallList [data-wall-row]');if(row){focusRow(row);e.target.select?.()}else if(wallHighlight!==null)focusRow(null)});
+  document.addEventListener('focusout',e=>{if(e.target.closest?.('#plannerWallList')&&!e.relatedTarget)focusRow(null)});
+  document.addEventListener('pointerover',e=>{const row=e.target.closest?.('#plannerWallList [data-wall-row]');if(row||wallHighlight!==null)focusRow(row||active())})}
   function addObject(data){ensurePlannerState();pushPlannerHistory();const w=Math.max(50,Number(data.width)||1000),h=Math.max(50,Number(data.depth)||600),pos=nextObjectPosition(w,h),n=pstate().counter++;const o={id:'p'+Date.now()+Math.random().toString(16).slice(2),kind:data.kind||'archive',label:data.label||`${objectName(data.kind)} ${n}`,cx:pos.cx,cy:pos.cy,width:w,depth:h,rotation:0,...data};let noFreeSpot=false;if(isWallOpening(o)&&data.cx==null&&pstate().room.created){const spot=findWallOpeningSpot(o);if(spot){o.cx=spot.x;o.cy=spot.y}}if(!isWallOpening(o)&&data.cx==null&&pstate().room.created){let placed=false;if(['archive','group'].includes(o.kind)){const racks=pstate().objects.filter(x=>['archive','group'].includes(x.kind)&&Number(x.rotation||0)===Number(o.rotation||0)),last=racks[racks.length-1];if(last)for(const sign of[1,-1]){const pos=adjacentRackSpot(last,o,sign);if(spotIsFree({...o,...pos})){o.cx=pos.cx;o.cy=pos.cy;placed=true;break}}}if(!placed){const spot=findFreeSpot(o);if(spot){o.cx=spot.cx;o.cy=spot.cy;if(isMagnetRack(o)&&pstate().magnet!==false){const r=magnetizePosition(o,o.cx,o.cy,plannerMagnetReach());if(!overlapsSolid(o,r.cx,r.cy)){o.cx=r.cx;o.cy=r.cy}}}else noFreeSpot=true}}if(isWallOpening(o)&&!syncWallOpeningFromAttachment(o,{x:Number(o.cx),y:Number(o.cy)})){toast('На стене недостаточно места для этого проёма','bad');plannerUndoStack.pop();return null}pstate().objects.push(o);pstate().selectedId=o.id;renderPlanner();persist();if(noFreeSpot)toast('Свободного места в помещении не нашлось — объект поставлен по центру, передвиньте его','warn');else toast(isWallOpening(o)?`${o.label} — в стене`:`${o.label} — на плане`,'good');return o;}
   function selected(){return pstate().objects.find(o=>o.id===pstate().selectedId)||null;}
+  // ---------- Group rotation, copies and clipboard ----------
+  // Nearest shift at which every probe fits: inside the room and clear of the other objects.
+  function findGroupShift(probes,first=[]){
+    const at={};probes.forEach(m=>at[m.id]=[Number(m.cx),Number(m.cy)]);const fits=d=>groupFits(probes,at,d[0],d[1]),quick=[[0,0],...first].find(fits);if(quick)return quick;
+    const poly=roomPoints();if(poly.length<3)return[0,0];
+    const R=subjectRect(probes),xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),x0=Math.min(...xs)-R.x,x1=Math.max(...xs)-R.x-R.w,y0=Math.min(...ys)-R.y,y1=Math.max(...ys)-R.y-R.h;if(x1<x0-.5||y1<y0-.5)return null;
+    const step=Math.max(100,Math.sqrt(Math.max(1,(x1-x0)*(y1-y0))/4000)),axis=(a,b)=>{const list=[a,b];for(let v=Math.ceil(a/step)*step;v<b;v+=step)list.push(v);return list},list=[];
+    axis(x0,x1).forEach(dx=>axis(y0,y1).forEach(dy=>list.push([dx,dy])));return list.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b)).find(fits)||null;
+  }
+  function rotateGroup(step){
+    const list=groupMembers(),R=subjectRect(list),mx=R.x+R.w/2,my=R.y+R.h/2,turn=(x,y)=>step===90?[-y,x]:step===180?[-x,-y]:[y,-x];
+    const probes=list.map(m=>{const[x,y]=turn(Number(m.cx)-mx,Number(m.cy)-my);return{...m,cx:mx+x,cy:my+y,rotation:(Number(m.rotation||0)+step)%360}}),shift=findGroupShift(probes);
+    if(!shift){toast('Для поворота группы не хватает места в помещении','warn');return}
+    pushPlannerHistory();magnetGuide=null;list.forEach((m,i)=>{m.cx=probes[i].cx+shift[0];m.cy=probes[i].cy+shift[1];m.rotation=probes[i].rotation});renderPlanner();persist();
+  }
+  let plannerClipboard=[];
+  function copySelection(){const list=subjectList().filter(o=>!isWallOpening(o));if(!list.length){toast('Выделите стеллаж или группу на плане','warn');return}plannerClipboard=JSON.parse(JSON.stringify(list));toast(`Скопировано: ${list.length}. Вставить — Ctrl+V или правая кнопка на свободном месте`,'good')}
+  function pasteClipboard(point){if(!plannerClipboard.length){toast('Сначала скопируйте стеллажи','warn');return}placePlannerCopies(plannerClipboard,point)}
+  function placePlannerCopies(source,point=null){
+    if(!pstate().room.created){toast('Сначала создайте помещение','bad');return}
+    const R=subjectRect(source),dx=point?snap(point.x-R.x-R.w/2):0,dy=point?snap(point.y-R.y-R.h/2):0,stamp='p'+Date.now()+Math.random().toString(16).slice(2);
+    const copies=source.map((m,i)=>({...JSON.parse(JSON.stringify(m)),id:stamp+i,cx:Number(m.cx)+dx,cy:Number(m.cy)+dy}));
+    const rack=source.find(isMagnetRack),alongY=!rack||Math.abs(rackDepthAxis(rack)[1])>.5,near=alongY?[[0,R.h],[0,-R.h],[R.w,0],[-R.w,0]]:[[R.w,0],[-R.w,0],[0,R.h],[0,-R.h]];
+    // Zones and aisles may lie under the original, so without a click point the copy is always offset.
+    let shift=null;if(point)shift=findGroupShift(copies);else{copies.forEach(m=>{m.cx+=near[0][0];m.cy+=near[0][1]});shift=findGroupShift(copies,near.slice(1).map(d=>[d[0]-near[0][0],d[1]-near[0][1]]))}
+    if(!shift){toast('Для копии нет свободного места','warn');return}
+    pushPlannerHistory();copies.forEach(m=>{m.cx+=shift[0];m.cy+=shift[1];m.label=`${m.kind==='archive'?String(m.label||objectName(m.kind)).replace(/ — копия| \d+$/g,''):objectName(m.kind)} ${pstate().counter++}`;pstate().objects.push(m)});
+    setPlannerSelection(copies.map(m=>m.id));persist();toast(copies.length>1?`Скопировано элементов: ${copies.length}`:`${copies[0].label} — на плане`,'good');
+  }
+  const groupCaption=list=>list.every(o=>['archive','group'].includes(o.kind))?`Блок: ${list.length} ${plural(list.length,'ряд','ряда','рядов')}`:`Группа: ${list.length} ${plural(list.length,'элемент','элемента','элементов')}`;
+  function setPlannerSelection(ids){plannerGroupSel=ids.length>1?[...ids]:[];pstate().selectedId=ids[0]||null;renderPlanner()}
+  function selectAllRacks(match=()=>true){const ids=pstate().objects.filter(o=>['archive','group'].includes(o.kind)&&match(o)).map(o=>o.id);if(!ids.length){toast('На плане пока нет стеллажей','warn');return}setPlannerSelection(ids);toast(`Выделено рядов: ${ids.length}`,'good')}
+  function selectSameRacks(o){const key=x=>[x.kind,x.rackType,x.depthMm,x.heightMm,x.shelfCount,rackSectionWidths(x).join('+')].join('|'),k=key(o);selectAllRacks(x=>key(x)===k)}
+  // ---------- Ctrl + drag: selection frame ----------
+  function marqueeHits(d){
+    const x0=Math.min(d.start.x,d.end.x),x1=Math.max(d.start.x,d.end.x),y0=Math.min(d.start.y,d.end.y),y1=Math.max(d.start.y,d.end.y),hit=pstate().objects.filter(o=>{if(isWallOpening(o))return false;const r=footprint(o);return r.x<x1&&r.x+r.w>x0&&r.y<y1&&r.y+r.h>y0}),racks=hit.filter(o=>['archive','group'].includes(o.kind));
+    // Racks win over columns, zones and aisles caught in the same frame; Ctrl+click adds those one by one.
+    return[...new Set([...(d.grow?d.base:[]),...(racks.length?racks:hit).map(o=>o.id)])];
+  }
+  function drawMarquee(d){
+    const svg=$('#plannerSvg');if(!svg)return;let box=svg.querySelector('.planner-marquee');if(!box){svg.insertAdjacentHTML('beforeend','<rect class="planner-marquee"/>');box=svg.querySelector('.planner-marquee')}
+    box.setAttribute('x',Math.min(d.start.x,d.end.x));box.setAttribute('y',Math.min(d.start.y,d.end.y));box.setAttribute('width',Math.abs(d.end.x-d.start.x));box.setAttribute('height',Math.abs(d.end.y-d.start.y));
+    const ids=new Set(marqueeHits(d));svg.querySelectorAll('[data-planner-object]').forEach(el=>el.classList.toggle('group-selected',ids.has(el.dataset.plannerObject)));
+  }
+  function finishMarquee(d){
+    if(d.moved){const ids=marqueeHits(d);setPlannerSelection(ids);if(ids.length)toast(`Выделено: ${ids.length}. Перетащите группу или нажмите правую кнопку`,'good');return}
+    const o=pstate().objects.find(x=>x.id===d.id);if(!o||isWallOpening(o)){renderPlanner();return}
+    const ids=d.base.includes(o.id)?d.base.filter(id=>id!==o.id):[o.id,...d.base];setPlannerSelection(ids);
+  }
   function deleteSelected(){const o=selected();if(!o)return;pushPlannerHistory();const ids=new Set(groupActive()?plannerGroupSel:[o.id]);pstate().objects=pstate().objects.filter(x=>!ids.has(x.id));plannerGroupSel=[];pstate().selectedId=null;renderPlanner();persist();}
-  function duplicateSelected(){const o=selected();if(!o)return;pushPlannerHistory();const copy={...o,id:'p'+Date.now()+Math.random().toString(16).slice(2),label:o.label+' — копия',cx:o.cx+200,cy:o.cy+200};if(!isWallOpening(copy)&&pstate().room.created){let placed=false;if(['archive','group'].includes(o.kind))for(const sign of[1,-1]){const pos=adjacentRackSpot(o,o,sign);if(spotIsFree({...copy,...pos})){copy.cx=pos.cx;copy.cy=pos.cy;placed=true;break}}if(!placed){const spot=findFreeSpot(copy);if(spot){copy.cx=spot.cx;copy.cy=spot.cy}}}if(isWallOpening(copy)){const anchor=wallOpeningAnchor(o),step=(Math.max(400,Number(o.width)||900)+160)/(anchor?.info.length||1);copy.wallT=Math.min(1-step/2,Math.max(step/2,Number(o.wallT||.5)+step));syncWallOpeningFromAttachment(copy)}pstate().objects.push(copy);pstate().selectedId=copy.id;renderPlanner();persist();}
-  function rotateSelected(){const o=selected();if(!o||o.kind==='window')return;pushPlannerHistory();magnetGuide=null;if(o.kind==='door')o.hingeSide=o.hingeSide==='right'?'left':'right';else{const before={cx:o.cx,cy:o.cy,rotation:o.rotation};o.rotation=(Number(o.rotation)+90)%360;if(!isWallOpening(o)&&pstate().room.created){keepInsideRoom(o);if(isSolidObstacle(o)){const free=resolveSolidOverlap(o,o.cx,o.cy);if(!free){Object.assign(o,before);toast('Для поворота не хватает места: стеллажи не могут пересекаться','warn')}else{o.cx=free.cx;o.cy=free.cy;if(pstate().magnet!==false&&isMagnetRack(o)){const r=magnetizePosition(o,o.cx,o.cy,plannerMagnetReach());if(!overlapsSolid(o,r.cx,r.cy)){o.cx=r.cx;o.cy=r.cy}}}}}}renderPlanner();persist();}
+  function duplicateSelected(){const o=selected();if(!o)return;if(groupActive()){placePlannerCopies(groupMembers());return}pushPlannerHistory();const copy={...o,id:'p'+Date.now()+Math.random().toString(16).slice(2),label:o.label+' — копия',cx:o.cx+200,cy:o.cy+200};if(!isWallOpening(copy)&&pstate().room.created){let placed=false;if(['archive','group'].includes(o.kind))for(const sign of[1,-1]){const pos=adjacentRackSpot(o,o,sign);if(spotIsFree({...copy,...pos})){copy.cx=pos.cx;copy.cy=pos.cy;placed=true;break}}if(!placed){const spot=findFreeSpot(copy);if(spot){copy.cx=spot.cx;copy.cy=spot.cy}}}if(isWallOpening(copy)){const anchor=wallOpeningAnchor(o),step=(Math.max(400,Number(o.width)||900)+160)/(anchor?.info.length||1);copy.wallT=Math.min(1-step/2,Math.max(step/2,Number(o.wallT||.5)+step));syncWallOpeningFromAttachment(copy)}pstate().objects.push(copy);pstate().selectedId=copy.id;renderPlanner();persist();}
+  function rotateSelected(turn){const step=[90,180,270].includes(turn)?turn:90;if(groupActive()){rotateGroup(step);return}const o=selected();if(!o||o.kind==='window')return;pushPlannerHistory();magnetGuide=null;if(o.kind==='door')o.hingeSide=o.hingeSide==='right'?'left':'right';else{const before={cx:o.cx,cy:o.cy,rotation:o.rotation};o.rotation=(Number(o.rotation)+step)%360;if(!isWallOpening(o)&&pstate().room.created){keepInsideRoom(o);if(isSolidObstacle(o)){const free=resolveSolidOverlap(o,o.cx,o.cy);if(!free){Object.assign(o,before);toast('Для поворота не хватает места: стеллажи не могут пересекаться','warn')}else{o.cx=free.cx;o.cy=free.cy;if(pstate().magnet!==false&&isMagnetRack(o)){const r=magnetizePosition(o,o.cx,o.cy,plannerMagnetReach());if(!overlapsSolid(o,r.cx,r.cy)){o.cx=r.cx;o.cy=r.cy}}}}}}renderPlanner();persist();}
   // Drawing-standard dimensions (СПДС, ГОСТ 21.101 / ГОСТ 2.307): thin lines, 45° serifs,
   // extension lines overshooting the dimension line, text above the line, chains closest to the contour,
   // overall dimension on the outer level. Sizes are kept constant on screen at any zoom.
@@ -3724,7 +3825,7 @@ function renderCatalog(){
     svg.innerHTML=`<defs><linearGradient id="plannerRackGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9fbff"/><stop offset=".48" stop-color="#dce7f7"/><stop offset="1" stop-color="#c4d3e8"/></linearGradient><linearGradient id="plannerStationaryGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#edf1f6"/><stop offset="1" stop-color="#d5dde7"/></linearGradient><linearGradient id="plannerWheelGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f646a"/><stop offset=".22" stop-color="#d4d6d8"/><stop offset=".52" stop-color="#7d8287"/><stop offset=".82" stop-color="#d9dbdd"/><stop offset="1" stop-color="#555a60"/></linearGradient><filter id="rackWheelShadow" x="-70%" y="-25%" width="240%" height="150%"><feDropShadow dx="4" dy="5" stdDeviation="5" flood-color="#1b2432" flood-opacity=".28"/></filter><pattern id="plannerMinorGrid" width="${grid}" height="${grid}" patternUnits="userSpaceOnUse"><path d="M ${grid} 0 L 0 0 0 ${grid}" fill="none" class="grid-minor"/></pattern><pattern id="plannerMajorGrid" width="${major}" height="${major}" patternUnits="userSpaceOnUse"><rect width="${major}" height="${major}" fill="url(#plannerMinorGrid)"/><path d="M ${major} 0 L 0 0 0 ${major}" fill="none" class="grid-major"/></pattern><pattern id="plannerDangerHatch" width="70" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="70" height="70" fill="#fff2f2"/><rect width="18" height="70" fill="#efc2c5"/></pattern><pattern id="plannerAisleHatch" width="80" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="80" height="80" fill="#eef9f4"/><rect width="16" height="80" fill="#c7e8dc"/></pattern><marker id="plannerDimArrowStart" markerWidth="8" markerHeight="8" refX="1" refY="6.5" orient="auto" markerUnits="strokeWidth"><path d="M 12 1 L 1 6.5 L 12 12 Z" fill="#c9303b"/></marker><marker id="plannerDimArrowEnd" markerWidth="8" markerHeight="8" refX="12" refY="6.5" orient="auto" markerUnits="strokeWidth"><path d="M 1 1 L 12 6.5 L 1 12 Z" fill="#c9303b"/></marker><marker id="plannerMotionArrowStart" markerWidth="7" markerHeight="7" refX="1" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M 7 0 L 0 3.5 L 7 7 Z" fill="#d88716"/></marker><marker id="plannerMotionArrowEnd" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M 0 0 L 7 3.5 L 0 7 Z" fill="#d88716"/></marker><filter id="plannerShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#18386e" flood-opacity=".25"/></filter><filter id="rackSoftShadow" x="-20%" y="-25%" width="140%" height="155%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#203a63" flood-opacity=".18"/></filter></defs><rect x="${bounds.x}" y="${bounds.y}" width="${bounds.w}" height="${bounds.h}" fill="url(#plannerMajorGrid)"/>${plannerUnderlaySvg()}${roomSvg}${aisleSvg}${railSvg}${foregroundSvg}${draftSvg}`;
     $('#plannerDrawingTip').classList.toggle('hidden',!ps.drawing);$('#plannerDrawingTip').querySelector('span:last-child').textContent=ps.draftPoints.length?'Зелёная ось — привязка · клик по первой точке — замкнуть':'Кликните первую точку или добавьте стену стрелкой';$('#plannerSnapToggle').checked=!!ps.snap;const railAisleInput=$('#plannerRailAisle'),railAisleMode=$('#plannerRailAisleMode');if(railAisleInput)railAisleInput.value=String(plannerRailAisleMm());if(railAisleMode){railAisleMode.textContent=ps.railAisleUserSet?'задано':'принято';railAisleMode.classList.toggle('user-set',ps.railAisleUserSet===true)}
     const racks=ps.objects.filter(o=>o.kind==='archive'),overlay=$('#plannerEmptyOverlay'),showOverlay=!ps.drawing&&!created;overlay.classList.toggle('hidden',!showOverlay);$('#plannerEmptyTitle').textContent=created?'Добавьте стеллажи из каталога':'План пока не создан';$('#plannerEmptyText').textContent=created?'Перетащите готовый ряд слева на план.':'Создайте помещение здесь или перейдите к расчёту без плана.';
-    const area=created?polygonArea(poly)/1e6:0,occupied=created?ps.objects.filter(o=>o.kind==='archive'||o.kind==='group').reduce((s,o)=>{const r=footprint(o);return s+r.w*r.h},0)/1e6:0;$('#plannerStatus').innerHTML=`<span>Помещение: <b>${created?num(area,2)+' м²':'не создано'}</b></span><span>Архивы занимают: <b>${num(occupied,2)} м²</b></span><span>Рядов: <b>${racks.length}</b></span><span>Масштаб: <b>${Math.round(ps.zoom*100)}%</b></span>${created?'<span title="Потяните пустое место на плане"><b>Потянуть фон</b> — двигать план</span><span title="Зажмите Shift и перетащите стеллаж"><b>Shift + перетаскивание</b> — копия</span><span title="Выделить все примыкающие ряды и двигать их вместе"><b>Двойной щелчок</b> — весь блок</span><span title="Добавить или убрать ряд из выделения"><b>Ctrl + щелчок</b> — несколько</span><span title="Стеллажи прилипают к стенам и соседним рядам и выравниваются по фасадам"><b>Alt + перетаскивание</b> — без прилипания</span>':''}`;
+    const area=created?polygonArea(poly)/1e6:0,occupied=created?ps.objects.filter(o=>o.kind==='archive'||o.kind==='group').reduce((s,o)=>{const r=footprint(o);return s+r.w*r.h},0)/1e6:0;$('#plannerStatus').innerHTML=`<span>Помещение: <b>${created?num(area,2)+' м²':'не создано'}</b></span><span>Архивы занимают: <b>${num(occupied,2)} м²</b></span><span>Рядов: <b>${racks.length}</b></span><span>Масштаб: <b>${Math.round(ps.zoom*100)}%</b></span>${created?'<span title="Потяните пустое место на плане"><b>Потянуть фон</b> — двигать план</span><span title="Зажмите Ctrl и обведите стеллажи левой кнопкой мыши. Ctrl + щелчок добавляет или убирает один"><b>Ctrl + рамка</b> — выделить группу</span><span title="Щёлкните правой кнопкой по стеллажу, стене или пустому месту"><b>Правая кнопка</b> — меню действий</span><span title="Зажмите Shift и перетащите стеллаж"><b>Shift + перетаскивание</b> — копия</span><span title="Выделить все примыкающие ряды и двигать их вместе"><b>Двойной щелчок</b> — весь блок</span><span title="Добавить или убрать ряд из выделения"><b>Ctrl + щелчок</b> — несколько</span><span title="Стеллажи прилипают к стенам и соседним рядам и выравниваются по фасадам"><b>Alt + перетаскивание</b> — без прилипания</span>':''}`;
     const visible=issues.filter(x=>x.level!=='info');$('#plannerIssues').innerHTML=visible.length?visible.slice(0,8).map(x=>`<span class="planner-issue ${x.level}">${esc(x.text)}</span>`).join(''):(created?'<span class="planner-issue ok">План готов к расчёту</span>':'<span class="planner-issue neutral">План не создан — можно сразу перейти к расчёту</span>');
     renderPlannerLibrary();renderPlannerProperties();renderPlannerObjectList(issues);syncRoomControls();const studioActive=state.currentStep===1&&!!ps.focus;document.body.classList.toggle('planner-step-mode',state.currentStep===1&&!studioActive);$('#plannerFocusBtn').classList.toggle('on',studioActive);$('#plannerFocusBtn').textContent=studioActive?'⛶ Закрыть полноэкранный режим':'⛶ На весь экран';
     $('.planner-library')?.classList.toggle('locked',!created);$$('#plannerRoomObjectTools [data-add-tool]').forEach(btn=>btn.disabled=!created);$('#plannerStartChoices')?.classList.toggle('has-room',created);const planStatus=$('#plannerChoicePlanStatus');if(planStatus)planStatus.textContent=created?`✓ План создан · ${racks.length} рядов`:'✓ План создан';const next=$('#plannerToCalculationBtn');if(next){next.disabled=!created||!racks.length;next.textContent=racks.length?`Сформировать расчёт: ${racks.length} рядов →`:'Сформировать расчёт по плану →'}
@@ -3771,7 +3872,7 @@ function renderCatalog(){
     const key=(groupActive()?'g:':'')+o.id+(aisleView?':a'+aisleView.k:'');if(box.dataset.objectId===key&&box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
     box.classList.remove('hidden');box.dataset.objectId=key;let html='';
     const wallField=(label,prop,value)=>`<label class="qp-field"><span>${label}</span><span class="qp-input"><input type="number" inputmode="numeric" data-qp-input="${prop}" value="${value===null?'':Math.round(value)}" min="0" max="100000" step="1"><em>мм</em></span></label>`;
-    if(!isWallOpening(o)&&pstate().room.created){const list=subjectList(),r=subjectRect(list),d=subjectWallDistances(r);html+=`<div class="qp-group"><span class="qp-title">${groupActive()?`Блок: ${list.length} ${plural(list.length,'ряд','ряда','рядов')} · ${Math.round(r.w)} × ${Math.round(r.h)} мм`:'Расстояние до стен'}</span>${groupActive()?'<span class="qp-note">Расстояния ниже — для всего блока. Щелчок по пустому месту снимет выделение.</span>':''}<div class="qp-fields qp-fields-cross">${wallField('Сверху','wallTop',d.top)}${wallField('Снизу','wallBottom',d.bottom)}${wallField('Слева','wallLeft',d.left)}${wallField('Справа','wallRight',d.right)}</div></div>`}
+    if(!isWallOpening(o)&&pstate().room.created){const list=subjectList(),r=subjectRect(list),d=subjectWallDistances(r);html+=`<div class="qp-group"><span class="qp-title">${groupActive()?`${groupCaption(list)} · ${Math.round(r.w)} × ${Math.round(r.h)} мм`:'Расстояние до стен'}</span>${groupActive()?'<span class="qp-note">Расстояния ниже — для всего блока. Щелчок по пустому месту снимет выделение.</span>':''}<div class="qp-fields qp-fields-cross">${wallField('Сверху','wallTop',d.top)}${wallField('Снизу','wallBottom',d.bottom)}${wallField('Слева','wallLeft',d.left)}${wallField('Справа','wallRight',d.right)}</div></div>`}
     if(['archive','group'].includes(o.kind)){const list=subjectList();html+=capacityHtml(groupActive()?list:rackBlockIds(o).map(id=>pstate().objects.find(x=>x.id===id)).filter(Boolean),groupActive()||rackBlockIds(o).length>1?'Вместимость блока':'Вместимость ряда');if(aisleView)html+=aisleViewHtml();else if(o.rackType==='mobile'&&rackBlockIds(o).length>1)html+=`<button type="button" class="btn qp-wide-btn" id="plannerAisleOpenBtn">↔ Показать, как открывается проход</button>`;box.innerHTML=html;return}const W=Math.round(Number(o.width)||0),D=Math.round(Number(o.depth)||0),H=Math.round(Number(o.heightMm)||0);
     const field=(label,prop,value,min,max)=>`<label class="qp-field"><span>${label}</span><span class="qp-input"><input type="number" inputmode="numeric" data-qp-input="${prop}" value="${value}" min="${min}" max="${max}" step="10"><em>мм</em></span></label>`;
     const fields=list=>`<div class="qp-fields">${list.join('')}</div>`;
@@ -3905,23 +4006,47 @@ function renderCatalog(){
   document.addEventListener('click',e=>{if(e.target.closest('#plannerWallAddBtn')){const t=$('#plannerWallTable'),rows=t.querySelectorAll('.wt-row'),lastDir=rows.length?rows[rows.length-1].querySelector('.wt-dir').value:'right',next={right:'down',down:'left',left:'up',up:'right'}[lastDir];t.insertAdjacentHTML('beforeend',wallTableRow(1000,next));return}const del=e.target.closest('#plannerWallTable .wt-del');if(del){del.closest('.wt-row').remove();return}if(e.target.closest('#plannerWallBuildBtn'))buildRoomFromWallTable();if(e.target.closest('#plannerWallTableToggle'))wallTableInit()});
   // ===== 8. Context menu =====
   function closePlannerMenu(){$('#plannerCtxMenu')?.remove()}
+  let plannerMenuPoint=null,plannerMenuWall=null;
   function openPlannerMenu(o,x,y){
-    closePlannerMenu();const rack=['archive','group'].includes(o.kind),items=[];
-    if(!isWallOpening(o)||o.kind==='door')items.push(['rotate','↻ Повернуть на 90°','R']);
-    if(o.kind==='door')items.push(['swing','⇄ Открывание внутрь/наружу',''],['hinge','⇋ Сменить петли','']);
-    items.push(['copy','⧉ Копировать','Ctrl+D']);
-    if(rack)items.push(['block','▦ Выделить весь блок','2× щелчок'],['fill','⇶ Заполнить рядами до стены',''],['aisle','↔ Показать открытие прохода','']);
-    if(!isWallOpening(o))items.push(['walls','📐 Расстояния до стен…','']);
-    items.push(['delete','✕ Удалить','Del']);
+    closePlannerMenu();const items=[],sep=['-'],group=!!o&&groupActive(),rack=!!o&&['archive','group'].includes(o.kind);let title='План';
+    if(group){
+      title=`Выделено элементов: ${groupMembers().length}`;
+      items.push(['rotate','↻ Повернуть группу на 90°','R'],['rotateBack','↺ Повернуть группу обратно','Shift+R'],['flip','⇅ Развернуть группу на 180°',''],sep,['duplicate','⧉ Дублировать группу','Ctrl+D'],['copy','⎘ Копировать','Ctrl+C'],sep,['alignLeft','⇤ Выровнять по левому краю',''],['alignTop','⤒ Выровнять по верхнему краю',''],sep,['delete','✕ Удалить группу','Del']);
+    }else if(o){
+      title=o.label||objectName(o.kind);
+      if(o.kind==='door')items.push(['swing','⇄ Открывание внутрь/наружу',''],['hinge','⇋ Сменить петли','R']);
+      else if(!isWallOpening(o))items.push(['rotate','↻ Повернуть на 90°','R'],['rotateBack','↺ Повернуть обратно на 90°','Shift+R']);
+      if(rack)items.push(['flip',o.rackType==='mobile'?'⇆ Штурвал на другую сторону':'⇅ Развернуть на 180°','']);
+      items.push(sep,['duplicate','⧉ Дублировать','Ctrl+D']);if(!isWallOpening(o))items.push(['copy','⎘ Копировать','Ctrl+C']);
+      if(rack)items.push(sep,['attach','🧲 Притянуть к стене или соседу',''],['block','▦ Выделить весь блок','2× щелчок'],['same','≡ Выделить такие же стеллажи',''],['fill','⇶ Заполнить рядами до стены','']);
+      if(rack&&o.rackType==='mobile')items.push(['aisle','↔ Показать открытие прохода','']);
+      if(!isWallOpening(o))items.push(['walls','📐 Расстояния до стен…','']);
+      items.push(sep,['delete','✕ Удалить','Del']);
+    }else{
+      if(plannerMenuWall!==null)items.push(['wall',`📏 Длина стены ${plannerMenuWall+1}…`,''],['door','▯ Добавить дверь сюда',''],['window','⊞ Добавить окно сюда',''],sep);
+      items.push(['undo','↶ Назад','Ctrl+Z',!plannerUndoStack.length],['redo','↷ Вперёд','Ctrl+Y',!plannerRedoStack.length],sep,['paste','⎗ Вставить сюда','Ctrl+V',!plannerClipboard.length],['all','▦ Выделить все стеллажи','Ctrl+A',!pstate().objects.some(x=>['archive','group'].includes(x.kind))],sep,['fit','⤢ Показать план целиком',''],['view3d','◱ Открыть 3D‑вид','']);
+    }
     const m=document.createElement('div');m.id='plannerCtxMenu';m.className='planner-ctx-menu';m.setAttribute('role','menu');
-    m.innerHTML=`<div class="ctx-title">${esc(o.label||objectName(o.kind))}</div>`+items.map(([k,l,h])=>`<button type="button" role="menuitem" data-ctx="${k}" class="${k==='delete'?'danger':''}"><span>${l}</span><kbd>${h}</kbd></button>`).join('');
-    document.body.append(m);const r=m.getBoundingClientRect();m.style.left=Math.min(x,innerWidth-r.width-8)+'px';m.style.top=Math.min(y,innerHeight-r.height-8)+'px';
+    m.innerHTML=`<div class="ctx-title">${esc(title)}</div>`+items.map(([k,l,h,off])=>k==='-'?'<hr>':`<button type="button" role="menuitem" data-ctx="${k}" class="${k==='delete'?'danger':''}" ${off?'disabled':''}><span>${l}</span><kbd>${h}</kbd></button>`).join('');
+    document.body.append(m);const r=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
   }
-  document.addEventListener('contextmenu',e=>{const el=e.target.closest('#plannerSvg [data-planner-object]');if(!el)return;const o=pstate().objects.find(x=>x.id===el.dataset.plannerObject);if(!o)return;e.preventDefault();if(!(groupActive()&&plannerGroupSel.includes(o.id))){plannerGroupSel=[];pstate().selectedId=o.id;renderPlanner()}openPlannerMenu(o,e.clientX,e.clientY)});
+  document.addEventListener('contextmenu',e=>{
+    if(!e.target.closest?.('#plannerSvg'))return;e.preventDefault();if(pstate().drawing||!pstate().room.created||rulerOn||drag)return;
+    const el=e.target.closest('[data-planner-object]'),o=el?pstate().objects.find(x=>x.id===el.dataset.plannerObject):null;plannerMenuPoint=svgPoint(e);plannerMenuWall=null;
+    if(o){if(!(groupActive()&&plannerGroupSel.includes(o.id))){plannerGroupSel=[];pstate().selectedId=o.id;renderPlanner()}}
+    else{let best=draftVisualMetrics().unit*14;const poly=roomPoints(),p=plannerMenuPoint;poly.forEach((_,i)=>{const w=plannerWallInfo(i,poly);if(!w)return;const t=Math.max(0,Math.min(w.length,(p.x-w.a[0])*w.ux+(p.y-w.a[1])*w.uy)),d=Math.hypot(w.a[0]+w.ux*t-p.x,w.a[1]+w.uy*t-p.y);if(d<best){best=d;plannerMenuWall=i}})}
+    openPlannerMenu(o,e.clientX,e.clientY)
+  });
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#plannerCtxMenu'))closePlannerMenu()},true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlannerMenu()});
-  document.addEventListener('click',e=>{const b=e.target.closest('#plannerCtxMenu [data-ctx]');if(!b)return;const k=b.dataset.ctx,o=selected();closePlannerMenu();if(!o)return;
-    if(k==='rotate')$('#plannerRotateBtn')?.click();else if(k==='copy')duplicateSelected();else if(k==='block')selectBlock(o);else if(k==='fill')fillRowsFromSelected();else if(k==='delete')deleteSelected();
+  document.addEventListener('wheel',e=>{if(!e.target.closest?.('#plannerCtxMenu'))closePlannerMenu()},{capture:true,passive:true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#plannerCtxMenu')){closePlannerMenu();e.preventDefault();e.stopImmediatePropagation()}},true);
+  document.addEventListener('click',e=>{const b=e.target.closest('#plannerCtxMenu [data-ctx]');if(!b)return;const k=b.dataset.ctx,o=selected(),p=plannerMenuPoint,at=b.closest('#plannerCtxMenu').getBoundingClientRect();closePlannerMenu();
+    if(k==='undo')undoPlanner();else if(k==='redo')redoPlanner();else if(k==='paste')pasteClipboard(p);else if(k==='all')selectAllRacks();else if(k==='fit')$('#plannerZoomFitBtn')?.click();else if(k==='view3d')openPlanner3d();
+    else if(k==='wall')openWallEditor(plannerMenuWall,{getBoundingClientRect:()=>({left:at.left,top:at.top,width:104,height:34})});
+    else if(k==='door'||k==='window')addTool(k,p);
+    if(!o)return;
+    if(k==='rotate')rotateSelected(90);else if(k==='rotateBack')rotateSelected(270);else if(k==='flip')rotateSelected(180);else if(k==='duplicate')duplicateSelected();else if(k==='copy')copySelection();else if(k==='attach')attachSelected();else if(k==='block')selectBlock(o);else if(k==='same')selectSameRacks(o);else if(k==='fill')fillRowsFromSelected();else if(k==='delete')deleteSelected();
+    else if(k==='alignLeft')alignSelected('left');else if(k==='alignTop')alignSelected('top');
     else if(k==='swing'){setSelectedProperty('swingDirection',o.swingDirection==='out'?'in':'out')}else if(k==='hinge'){setSelectedProperty('hingeSide',o.hingeSide==='right'?'left':'right')}
     else if(k==='walls'){document.body.classList.add('pl-sheet-props');setTimeout(()=>{const i=document.querySelector('#plannerQuickProps [data-qp-input="wallLeft"]');if(i){i.scrollIntoView({block:'center'});i.focus();i.select()}},60)}
     else if(k==='aisle'){openAisleView(o)}});
@@ -3985,6 +4110,8 @@ function renderCatalog(){
   // the wall after it takes up the difference (orthogonal CAD behaviour).
   function editWallLength(i,len){
     const poly=roomPoints().map(p=>[...p]),n=poly.length,info=plannerWallInfo(i,poly);if(!info||!(len>=100))return false;
+    // A rectangular room stays rectangular: opposite walls are one size, racks keep their distance to the top left corner.
+    if(pstate().room.mode==='rect'&&n===4){if(len<500)return false;pushPlannerHistory();const r=pstate().room;if(i%2)r.height=len;else r.width=len;r.points=[[0,0],[r.width,0],[r.width,r.height],[0,r.height]];pstate().objects.forEach(o=>{if(isWallOpening(o))syncWallOpeningFromAttachment(o)});renderPlanner();persist();return true}
     const d=len-info.length,ib=(i+1)%n,ic=(i+2)%n;if(Math.abs(d)<.5)return true;
     const np=poly.map(p=>[...p]);np[ib]=[np[ib][0]+info.ux*d,np[ib][1]+info.uy*d];
     const nextInfo=plannerWallInfo(ib,poly),perp=nextInfo&&Math.abs(nextInfo.ux*info.ux+nextInfo.uy*info.uy)<1e-6;
@@ -3993,8 +4120,10 @@ function renderCatalog(){
     for(let k=0;k<n;k++){const a=np[k],b=np[(k+1)%n];if(Math.hypot(b[0]-a[0],b[1]-a[1])<50)return false}
     const cr=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
     for(let a=0;a<n;a++)for(let b=a+2;b<n;b++){if(a===0&&b===n-1)continue;const A=np[a],B=np[(a+1)%n],C=np[b],D=np[(b+1)%n];if(cr(A,B,C)*cr(A,B,D)<0&&cr(C,D,A)*cr(C,D,B)<0)return false}
-    const mx=Math.min(...np.map(p=>p[0])),my=Math.min(...np.map(p=>p[1])),fin=np.map(p=>[Math.round(p[0]-mx),Math.round(p[1]-my)]);
+    const mx=Math.round(Math.min(...np.map(p=>p[0]))),my=Math.round(Math.min(...np.map(p=>p[1]))),fin=np.map(p=>[Math.round(p[0]-mx),Math.round(p[1]-my)]);
     pushPlannerHistory();const r=pstate().room;r.points=fin;r.mode='custom';r.width=Math.max(...fin.map(p=>p[0]));r.height=Math.max(...fin.map(p=>p[1]));
+    // The contour is kept at the origin; everything on the plan moves with it.
+    if(mx||my){pstate().objects.forEach(o=>{o.cx=Number(o.cx)-mx;o.cy=Number(o.cy)-my});const u=pstate().underlay;if(u){u.x=(Number(u.x)||0)-mx;u.y=(Number(u.y)||0)-my}}
     pstate().objects.forEach(o=>{if(isWallOpening(o))syncWallOpeningFromAttachment(o)});renderPlanner();persist();return true;
   }
   function openWallEditor(i,textEl){
@@ -4004,10 +4133,10 @@ function renderCatalog(){
     let done=false;const commit=apply=>{if(done)return;done=true;const v=Math.round(Number(inp.value));inp.remove();if(!apply||!Number.isFinite(v)||v===Math.round(info.length))return;if(editWallLength(i,v))toast(`Стена ${i+1}: ${v} мм`,'good');else toast('Такой размер сломает контур помещения','bad')};
     inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')commit(true);if(e.key==='Escape')commit(false)});inp.addEventListener('blur',()=>commit(true));
   }
-  document.addEventListener('pointerdown',e=>{if(rulerOn)return;const t=e.target.closest?.('#plannerSvg .room-cad-dimension .cad-d-text, #plannerSvg .cad-dim-openings .cad-d-text');if(!t)return;const g=t.closest('.room-cad-dimension');if(!g)return;const m=/Стена (\d+)/.exec(t.textContent+(t.querySelector('title')?.textContent||''));if(!m)return;e.preventDefault();e.stopImmediatePropagation();openWallEditor(Number(m[1])-1,t)},true);
-  const renderPlannerFloatBase=renderPlanner;renderPlanner=function(){if(pstate().magnet===false)pstate().magnet=true;renderPlannerFloatBase();{const svg=$('#plannerSvg');if(svg){const rs=rulerSvg();if(rs)svg.insertAdjacentHTML('beforeend',rs)}}syncUnderlayForm();renderCapacityStatus();const fill=$('#plannerFillRowsBtn'),so=selected();if(fill)fill.classList.toggle('hidden',!so||!['archive','group'].includes(so.kind)||groupActive());const blockBtn=$('#plannerSelectBlockBtn');if(blockBtn)blockBtn.classList.toggle('hidden',!so||!['archive','group'].includes(so.kind)||groupActive());positionPlannerFloatBar();decoratePlannerSelection();renderQuickProps();renderAlignBar();draftHud();{const sb=$('#plannerSheetPropsBtn');if(sb)sb.classList.toggle('has-sel',!!so)}};
+  document.addEventListener('pointerdown',e=>{if(rulerOn||e.button!==0||e.ctrlKey||e.metaKey)return;const t=e.target.closest?.('#plannerSvg .room-cad-dimension .cad-d-text, #plannerSvg .cad-dim-openings .cad-d-text');if(!t)return;const g=t.closest('.room-cad-dimension');if(!g)return;const m=/Стена (\d+)/.exec(t.textContent+(t.querySelector('title')?.textContent||''));if(!m)return;e.preventDefault();e.stopImmediatePropagation();openWallEditor(Number(m[1])-1,t)},true);
+  const renderPlannerFloatBase=renderPlanner;renderPlanner=function(){if(pstate().magnet===false)pstate().magnet=true;renderPlannerFloatBase();{const svg=$('#plannerSvg');if(svg){const rs=rulerSvg();if(rs)svg.insertAdjacentHTML('beforeend',rs)}}syncUnderlayForm();renderCapacityStatus();const fill=$('#plannerFillRowsBtn'),so=selected();if(fill)fill.classList.toggle('hidden',!so||!['archive','group'].includes(so.kind)||groupActive());const blockBtn=$('#plannerSelectBlockBtn');if(blockBtn)blockBtn.classList.toggle('hidden',!so||!['archive','group'].includes(so.kind)||groupActive());positionPlannerFloatBar();decoratePlannerSelection();renderQuickProps();renderAlignBar();draftHud();drawWallHighlight();{const sb=$('#plannerSheetPropsBtn');if(sb)sb.classList.toggle('has-sel',!!so)}};
   {const renderPlannerAisleOuter=renderPlanner;renderPlanner=function(){return withAisleShift(()=>renderPlannerAisleOuter())}}
-  function decoratePlannerSelection(){const svg=$('#plannerSvg');if(!svg)return;const ids=new Set(groupActive()?plannerGroupSel:[]);svg.querySelectorAll('[data-planner-object]').forEach(el=>el.classList.toggle('group-selected',ids.has(el.dataset.plannerObject)));const list=subjectList();if(!list.length||!pstate().room.created||/planner-stage-room/.test(document.body.className))return;const o=selected();if(isWallOpening(o))return;const r=subjectRect(list);let extra='';if(groupActive()){const M=cadMetrics();extra+=`<rect class="group-frame" x="${r.x-M.u*6}" y="${r.y-M.u*6}" width="${r.w+M.u*12}" height="${r.h+M.u*12}" rx="${M.u*6}"/><text class="group-frame-label" x="${r.x}" y="${r.y-M.u*11}" font-size="${M.font}">Блок: ${list.length} ${plural(list.length,'ряд','ряда','рядов')} · ${Math.round(r.w)} × ${Math.round(r.h)} мм</text>`}if(!drag||drag.type!=='pan')extra+=buildSubjectWallDims(r);svg.insertAdjacentHTML('beforeend',extra)}
+  function decoratePlannerSelection(){const svg=$('#plannerSvg');if(!svg)return;const ids=new Set(groupActive()?plannerGroupSel:[]);svg.querySelectorAll('[data-planner-object]').forEach(el=>el.classList.toggle('group-selected',ids.has(el.dataset.plannerObject)));const list=subjectList();if(!list.length||!pstate().room.created||/planner-stage-room/.test(document.body.className))return;const o=selected();if(isWallOpening(o))return;const r=subjectRect(list);let extra='';if(groupActive()){const M=cadMetrics();extra+=`<rect class="group-frame" x="${r.x-M.u*6}" y="${r.y-M.u*6}" width="${r.w+M.u*12}" height="${r.h+M.u*12}" rx="${M.u*6}"/><text class="group-frame-label" x="${r.x}" y="${r.y-M.u*11}" font-size="${M.font}">${groupCaption(list)} · ${Math.round(r.w)} × ${Math.round(r.h)} мм</text>`}if(!drag||drag.type!=='pan')extra+=buildSubjectWallDims(r);svg.insertAdjacentHTML('beforeend',extra)}
   function positionPlannerFloatBar(){
     const bar=$('#plannerObjectTools');if(!bar)return;
     const o=selected(),el=o,stage=/planner-stage-(room|review)/.test(document.body.className);
@@ -4176,7 +4305,7 @@ function renderCatalog(){
   const planner3dWebgl={
     ready:false,failed:false,renderer:null,scene:null,camera:null,root:null,materials:null,
     signature:'',width:0,height:0,pixelRatio:0,keyLight:null,resizeObserver:null,lastContext:null,
-    environment:null,interacting:false,renderFrame:0,interactionTimer:0,shadowDirty:true
+    environment:null,interacting:false,motionScale:1,renderFrame:0,interactionTimer:0,shadowDirty:true
   };
   const planner3dMeters=value=>(Number(value)||0)/1000;
   function planner3dTexture(size,draw,colorSpace=false){
@@ -4194,12 +4323,6 @@ function renderCatalog(){
     const texture=new THREE.CubeTexture(faces);texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;return texture
   }
   function planner3dMaterialPack(){
-    const powder=planner3dTexture(96,(context,size)=>{
-      const image=context.createImageData(size,size);
-      for(let i=0;i<image.data.length;i+=4){const value=118+Math.round((Math.random()-.5)*24);image.data[i]=image.data[i+1]=image.data[i+2]=value;image.data[i+3]=255}
-      context.putImageData(image,0,0)
-    });
-    powder.repeat.set(7,7);
     const floorTexture=planner3dTexture(384,(context,size)=>{
       context.fillStyle='#8d959b';context.fillRect(0,0,size,size);
       for(let i=0;i<3600;i++){const shade=118+Math.round(Math.random()*48),alpha=.025+Math.random()*.095;context.fillStyle=`rgba(${shade},${shade},${shade-4},${alpha})`;const radius=.35+Math.random()*1.35;context.beginPath();context.arc(Math.random()*size,Math.random()*size,radius,0,Math.PI*2);context.fill()}
@@ -4220,8 +4343,8 @@ function renderCatalog(){
       context.fillStyle='#77849a';context.fillRect(38,size*.60,size-76,5);context.fillRect(38,size*.69,size-76,5);context.fillRect(38,size*.78,size-76,5)
     },true);
     labelTexture.repeat.set(1,1);
-    const coated=(options={})=>new THREE.MeshStandardMaterial({roughness:.47,metalness:.26,bumpMap:powder,bumpScale:.0015,envMapIntensity:.72,...options});
-    const folders=['#183f72','#20314e','#1e6570','#713044','#315c45','#77551f'].map(color=>coated({color,metalness:.04,roughness:.7,bumpMap:null,envMapIntensity:.42}));
+    const coated=(options={})=>new THREE.MeshStandardMaterial({roughness:.47,metalness:.26,envMapIntensity:.72,...options});
+    const folders=['#183f72','#20314e','#1e6570','#713044','#315c45','#77551f'].map(color=>coated({color,metalness:.04,roughness:.7,envMapIntensity:.42}));
     return{
       floor:new THREE.MeshStandardMaterial({color:0x9ea6ad,map:floorTexture,bumpMap:floorBump,bumpScale:.018,roughness:.9,metalness:.025,envMapIntensity:.28}),
       wall:new THREE.MeshStandardMaterial({color:0xc2cad2,roughness:.88,metalness:0,envMapIntensity:.15}),
@@ -4232,20 +4355,20 @@ function renderCatalog(){
       drive:coated({color:0x969d9f,metalness:.24,roughness:.46}),
       post:coated({color:0x71797c,metalness:.4,roughness:.39}),
       base:coated({color:0x3e484f,metalness:.48,roughness:.36}),
-      rail:coated({color:0xc8cdd0,metalness:.86,roughness:.21,envMapIntensity:1.05,bumpMap:null}),
+      rail:coated({color:0xc8cdd0,metalness:.86,roughness:.21,envMapIntensity:1.05}),
       railBed:new THREE.MeshStandardMaterial({color:0x303942,roughness:.48,metalness:.55}),
       hole:new THREE.MeshStandardMaterial({color:0x20262b,roughness:.55,metalness:.32}),
       panelInset:coated({color:0x888f92,metalness:.28,roughness:.5}),
-      wheel:coated({color:0xe2e5e6,metalness:.72,roughness:.25,envMapIntensity:1.05,bumpMap:null}),
-      wheelDark:coated({color:0x34393d,metalness:.48,roughness:.31,bumpMap:null}),
+      wheel:coated({color:0xe2e5e6,metalness:.72,roughness:.25,envMapIntensity:1.05}),
+      wheelDark:coated({color:0x34393d,metalness:.48,roughness:.31}),
       folders,
       folderLabel:new THREE.MeshBasicMaterial({map:labelTexture,side:THREE.DoubleSide,toneMapped:false}),
       aisle:new THREE.MeshStandardMaterial({color:0x5fbd9c,transparent:true,opacity:.32,roughness:.82,depthWrite:false}),
       zone:new THREE.MeshStandardMaterial({color:0xe46a72,transparent:true,opacity:.32,roughness:.82,depthWrite:false}),
-      doorLeaf:coated({color:0xb9783e,metalness:.03,roughness:.62,bumpMap:null}),
-      doorFrame:coated({color:0x4f575d,metalness:.32,roughness:.42,bumpMap:null}),
-      windowFrame:coated({color:0xe8edf0,metalness:.18,roughness:.34,bumpMap:null}),
-      glass:new THREE.MeshPhysicalMaterial({color:0x91d8ee,transparent:true,opacity:.34,roughness:.12,metalness:0,transmission:.32,thickness:.012,side:THREE.DoubleSide,depthWrite:false}),
+      doorLeaf:coated({color:0xb9783e,metalness:.03,roughness:.62}),
+      doorFrame:coated({color:0x4f575d,metalness:.32,roughness:.42}),
+      windowFrame:coated({color:0xe8edf0,metalness:.18,roughness:.34}),
+      glass:new THREE.MeshStandardMaterial({color:0x91d8ee,transparent:true,opacity:.3,roughness:.12,metalness:0,side:THREE.DoubleSide,depthWrite:false}),
       column:new THREE.MeshStandardMaterial({color:0xb4bbc0,roughness:.82,metalness:.04}),
       edge:new THREE.LineBasicMaterial({color:0x5f6970,transparent:true,opacity:.55}),
       edgeDark:new THREE.LineBasicMaterial({color:0x313b43,transparent:true,opacity:.72}),
@@ -4290,13 +4413,24 @@ function renderCatalog(){
   }
   function planner3dDisposeRoot(){
     const engine=planner3dWebgl;if(!engine.root)return;
-    engine.root.traverse(object=>{if(object.geometry)object.geometry.dispose()});
+    engine.holes=null;engine.root.traverse(object=>{if(object.geometry)object.geometry.dispose();if(object.isInstancedMesh)object.dispose()});
     engine.scene.remove(engine.root);engine.root=null
   }
   function planner3dRequestRender(interactive=false){
     const engine=planner3dWebgl;
-    if(interactive){engine.interacting=true;clearTimeout(engine.interactionTimer);engine.interactionTimer=setTimeout(()=>{engine.interacting=false;if($('#planner3dModal')?.classList.contains('open'))planner3dRequestRender(false)},150)}
-    syncPlanner3dQuoteButton();if(engine.renderFrame)return;engine.renderFrame=requestAnimationFrame(()=>{engine.renderFrame=0;if(!$('#planner3dModal')?.classList.contains('open'))return;if(engine.ready&&engine.lastContext){planner3dRenderWebgl(engine.lastContext);planner3dSyncStatus(engine.lastContext)}else renderPlanner3d()})
+    if(interactive){engine.interacting=true;clearTimeout(engine.interactionTimer);engine.interactionTimer=setTimeout(()=>{engine.interacting=false;if($('#planner3dModal')?.classList.contains('open'))planner3dRequestRender(false)},220)}
+    if(engine.renderFrame)return;engine.renderFrame=requestAnimationFrame(now=>{
+      engine.renderFrame=0;if(!$('#planner3dModal')?.classList.contains('open'))return;
+      if(!engine.ready||!engine.lastContext||!engine.root){renderPlanner3d();return}
+      planner3dTuneQuality(now);planner3dDrawFrame(engine.lastContext);planner3dSyncStatus(engine.lastContext);syncPlanner3dQuoteButton()
+    })
+  }
+  // If the video card cannot keep up while the view moves, the picture gets coarser; it is sharp again once the view stops.
+  function planner3dTuneQuality(now){
+    const engine=planner3dWebgl,gap=now-(engine.lastFrameAt||0);engine.lastFrameAt=now;
+    if(!engine.interacting||gap>400){engine.slowFrames=0;return}
+    engine.slowFrames=gap>26?(engine.slowFrames||0)+1:0;
+    if(engine.slowFrames>=3&&engine.motionScale>.45){engine.motionScale=Math.max(.45,engine.motionScale*.8);engine.slowFrames=0}
   }
   function planner3dEndInteraction(){
     const engine=planner3dWebgl;clearTimeout(engine.interactionTimer);engine.interactionTimer=0;if(!engine.interacting)return;engine.interacting=false;planner3dRequestRender(false)
@@ -4314,7 +4448,7 @@ function renderCatalog(){
       const hemi=new THREE.HemisphereLight(0xffffff,0x66717a,1.35),ambient=new THREE.AmbientLight(0xfffdf7,.28),key=new THREE.DirectionalLight(0xfff4df,2.85),fill=new THREE.DirectionalLight(0xdcecff,1.15);
       key.position.set(-7,11,-6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.00016;key.shadow.normalBias=.035;key.shadow.radius=2.5;fill.position.set(7,6,5);
       scene.add(hemi,ambient,key,fill,key.target);
-      Object.assign(engine,{renderer,scene,camera,keyLight:key,materials:planner3dMaterialPack(),environment,ready:true,shadowDirty:true});
+      Object.assign(engine,{renderer,scene,camera,keyLight:key,materials:planner3dMaterialPack(),environment,ready:true,shadowDirty:true});planner3dCheckAcceleration(renderer);
       canvas.classList.add('ready');svg?.classList.add('webgl-active');stage?.classList.add('webgl-mode');
       renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();engine.failed=true;engine.ready=false;canvas.classList.remove('ready');svg?.classList.remove('webgl-active');stage?.classList.remove('webgl-mode')},{once:true});
       if(window.ResizeObserver&&stage){engine.resizeObserver=new ResizeObserver(()=>{if(engine.ready&&engine.lastContext)planner3dRequestRender(false)});engine.resizeObserver.observe(stage)}
@@ -4327,6 +4461,30 @@ function renderCatalog(){
     const rows=context.racks.map(o=>[o._sourceId||o.id,o.cx,o.cy,o.rotation,o.rackType,o.depthMm,o.heightMm,o.shelfCount,rackSectionWidths(o),o.wheelId]);
     const extras=pstate().objects.filter(o=>['column','aisle','zone','door','window'].includes(o.kind)).map(o=>[o.id,o.kind,o.cx,o.cy,o.width,o.depth,o.rotation,o.heightMm,o.sillMm,o.hingeSide,o.swingDirection,o.wallIndex,o.wallT]);
     return JSON.stringify([context.poly,rows,extras,!!context.filled,[...context.invalid].sort()])
+  }
+  // Static racks are drawn as a handful of meshes: one per material instead of dozens per rack.
+  function planner3dBatchScene(root){
+    root.updateMatrixWorld(true);const groups=new Map();
+    const collect=object=>{
+      if(object.userData.wallMid)return;
+      const kind=object.isInstancedMesh?'instanced':object.isLineSegments?'lines':object.isMesh&&!object.material.transparent?'mesh':'';
+      if(kind){const key=[kind,kind==='instanced'?object.geometry.type:'',object.material.uuid,object.castShadow,object.receiveShadow,object.renderOrder].join('|');if(!groups.has(key))groups.set(key,{kind,list:[]});groups.get(key).list.push(object)}
+      object.children.forEach(collect);
+    };
+    collect(root);
+    groups.forEach(({kind,list})=>{
+      const first=list[0];let merged;
+      if(kind==='instanced'){
+        const matrix=new THREE.Matrix4();let index=0;merged=new THREE.InstancedMesh(first.geometry.clone(),first.material,list.reduce((sum,mesh)=>sum+mesh.count,0));
+        list.forEach(mesh=>{for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,matrix);merged.setMatrixAt(index++,matrix.premultiply(mesh.matrixWorld))}});merged.computeBoundingSphere();
+      }else{
+        const parts=list.map(mesh=>(mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone()).applyMatrix4(mesh.matrixWorld)),geometry=new THREE.BufferGeometry(),total=parts.reduce((sum,part)=>sum+part.attributes.position.count,0);
+        (kind==='lines'?[['position',3]]:[['position',3],['normal',3],['uv',2]]).forEach(([name,size])=>{const data=new Float32Array(total*size);let offset=0;parts.forEach(part=>{data.set(part.attributes[name].array,offset);offset+=part.attributes[name].array.length});geometry.setAttribute(name,new THREE.BufferAttribute(data,size))});
+        parts.forEach(part=>part.dispose());merged=kind==='lines'?new THREE.LineSegments(geometry,first.material):new THREE.Mesh(geometry,first.material);
+      }
+      merged.castShadow=first.castShadow;merged.receiveShadow=first.receiveShadow;merged.renderOrder=first.renderOrder;if(first.material===planner3dWebgl.materials.hole)planner3dWebgl.holes=merged;
+      list.forEach(mesh=>{mesh.removeFromParent();mesh.geometry.dispose();if(mesh.isInstancedMesh)mesh.dispose()});root.add(merged);
+    });
   }
   function planner3dBuildFolders(parent,widths,shelfStart,shelfLevels,spans,selectedDepth){
     const materials=planner3dWebgl.materials,batches=materials.folders.map(()=>[]),labels=[];let cursor=shelfStart;
@@ -4363,11 +4521,14 @@ function renderCatalog(){
     const m=archiveVisualModel(o),materials=planner3dWebgl.materials,group=new THREE.Group(),invalid=context.invalid.has(o._sourceId||o.id);
     group.position.set(planner3dMeters(Number(o.cx)-context.center[0]),0,planner3dMeters(Number(o.cy)-context.center[1]));group.rotation.y=-(Number(o.rotation)||0)*Math.PI/180;parent.add(group);
     const batches=new Map();
+    const holes=[];
     m.boxes.forEach(b=>{
+      if(b.kind==='post-hole'){const side=b.y<0?-1:1;holes.push({x:planner3dMeters(b.x),y:planner3dMeters(b.z),z:planner3dMeters(b.y+side*.5),sx:planner3dMeters(b.sx),sy:planner3dMeters(b.sz),ry:side<0?Math.PI:0});return}
       const key=b.material;if(!batches.has(key))batches.set(key,[]);
       batches.get(key).push({x:planner3dMeters(b.x),y:planner3dMeters(b.z),z:planner3dMeters(b.y),sx:planner3dMeters(b.sx),sy:planner3dMeters(b.sz),sz:planner3dMeters(b.sy)});
     });
-    batches.forEach((items,key)=>planner3dAddInstances(group,new THREE.BoxGeometry(1,1,1),materials[key],items,{cast:key!=='hole',receive:key!=='hole'}));
+    batches.forEach((items,key)=>planner3dAddInstances(group,new THREE.BoxGeometry(1,1,1),materials[key],items,{cast:true}));
+    planner3dAddInstances(group,new THREE.PlaneGeometry(1,1),materials.hole,holes,{receive:false});
     if(invalid){const panel=m.boxes.find(b=>b.kind==='front-panel');planner3dAddBox(group,.003,planner3dMeters(panel.sz),planner3dMeters(panel.sy),planner3dMeters(panel.x),planner3dMeters(panel.z),0,materials.metalLight,{edges:true,invalid:true})}
     {const H=planner3dMeters(m.height),D=planner3dMeters(m.depth),x0=planner3dMeters(m.start-rackWidthAllowances(m.type).frontPanel),x1=planner3dMeters(m.end+14),pts=[],add=(a,b)=>pts.push(new THREE.Vector3(...a),new THREE.Vector3(...b)),y0=.004;
       for(const z of[-D/2,D/2]){add([x0,y0,z],[x1,y0,z]);add([x0,H,z],[x1,H,z])}for(const x of[x0,x1])for(const z of[-D/2,D/2])add([x,y0,z],[x,H,z]);for(const x of[x0,x1]){add([x,H,-D/2],[x,H,D/2]);add([x,y0,-D/2],[x,y0,D/2])}
@@ -4420,30 +4581,45 @@ function renderCatalog(){
     });
   }
   function planner3dUpdateWebglCamera(context,width,height){
-    const engine=planner3dWebgl,poly=context.poly,minX=Math.min(...poly.map(p=>p[0])),maxX=Math.max(...poly.map(p=>p[0])),minY=Math.min(...poly.map(p=>p[1])),maxY=Math.max(...poly.map(p=>p[1])),roomWidth=planner3dMeters(maxX-minX),roomDepth=planner3dMeters(maxY-minY),rackHeight=planner3dMeters(Math.max(0,...context.racks.map(o=>Number(o.heightMm)||1996))),sceneHeight=Math.max(rackHeight,planner3dMeters(context.wallHeight)*.72),diagonal=Math.hypot(roomWidth,roomDepth),elevation=planner3dView.elevation*Math.PI/180,azimuth=planner3dView.azimuth*Math.PI/180,distance=Math.max(diagonal*.98,sceneHeight*3.15,5.2)/Math.max(.56,planner3dView.zoom),targetY=Math.max(.62,Math.min(1.35,sceneHeight*.42));
+    const engine=planner3dWebgl,poly=context.poly,minX=Math.min(...poly.map(p=>p[0])),maxX=Math.max(...poly.map(p=>p[0])),minY=Math.min(...poly.map(p=>p[1])),maxY=Math.max(...poly.map(p=>p[1])),roomWidth=planner3dMeters(maxX-minX),roomDepth=planner3dMeters(maxY-minY),rackHeight=planner3dMeters(Math.max(0,...context.racks.map(o=>Number(o.heightMm)||1996))),sceneHeight=Math.max(rackHeight,planner3dMeters(context.wallHeight)*.72),diagonal=Math.hypot(roomWidth,roomDepth),elevation=planner3dView.elevation*Math.PI/180,azimuth=planner3dView.azimuth*Math.PI/180,distance=Math.max(diagonal*.98,sceneHeight*3.15,5.2)/Math.max(.2,planner3dView.zoom),targetY=Math.max(.62,Math.min(1.35,sceneHeight*.42));
     engine.camera.aspect=Math.max(.25,width/Math.max(1,height));engine.camera.position.set(Math.cos(azimuth)*Math.cos(elevation)*distance,targetY+Math.sin(elevation)*distance,Math.sin(azimuth)*Math.cos(elevation)*distance);// Pan in the camera plane; move position and target together to preserve the angle.
     const visibleHeight=2*distance*Math.tan(engine.camera.fov*Math.PI/360),offset=new THREE.Vector3(Math.sin(azimuth),0,-Math.cos(azimuth)).multiplyScalar(-planner3dView.panX*visibleHeight).add(new THREE.Vector3(-Math.cos(azimuth)*Math.sin(elevation),Math.cos(elevation),-Math.sin(azimuth)*Math.sin(elevation)).multiplyScalar(planner3dView.panY*visibleHeight));
-    const T=new THREE.Vector3(planner3dView.tx||0,planner3dView.ty||0,planner3dView.tz||0);offset.add(T);engine.camera.position.add(offset);engine.camera.lookAt(offset.x,targetY+offset.y,offset.z);engine.camera.updateProjectionMatrix();engine.camera.updateMatrixWorld();engine.target=new THREE.Vector3(offset.x,targetY+offset.y,offset.z);engine.panOffset=offset.clone().sub(T);engine.visibleHeight=visibleHeight;engine.camDistance=distance;
+    const T=new THREE.Vector3(planner3dView.tx||0,planner3dView.ty||0,planner3dView.tz||0);offset.add(T);engine.camera.position.add(offset);engine.camera.lookAt(offset.x,targetY+offset.y,offset.z);engine.camera.updateProjectionMatrix();engine.camera.updateMatrixWorld();engine.target=new THREE.Vector3(offset.x,targetY+offset.y,offset.z);engine.panOffset=offset.clone().sub(T);engine.visibleHeight=visibleHeight;engine.camDistance=distance;engine.baseDistance=distance*Math.max(.2,planner3dView.zoom);engine.baseTargetY=targetY;
     const shadowSpan=Math.max(7,diagonal*.78);engine.keyLight.position.set(-shadowSpan*.72,Math.max(8,rackHeight*4.5),-shadowSpan*.62);engine.keyLight.target.position.set(0,0,0);
     const shadowCamera=engine.keyLight.shadow.camera;shadowCamera.left=shadowCamera.bottom=-shadowSpan;shadowCamera.right=shadowCamera.top=shadowSpan;shadowCamera.near=.1;shadowCamera.far=Math.max(24,rackHeight*9);shadowCamera.updateProjectionMatrix();
-    engine.scene.fog.near=Math.max(13,distance*1.2);engine.scene.fog.far=Math.max(40,distance*3)
+    // Fog and the far plane depend on the distance to the room, not to the rotation point, so they do not jump.
+    const roomDistance=Math.hypot(engine.camera.position.x,engine.camera.position.y-targetY,engine.camera.position.z);engine.scene.fog.near=Math.max(13,roomDistance*1.2);engine.scene.fog.far=Math.max(40,roomDistance*3);engine.camera.far=Math.max(120,roomDistance+diagonal*2);engine.camera.updateProjectionMatrix()
   }
   function planner3dDrawAxes(camera){
     const svg=$('#planner3dAxes');if(!svg||!camera)return;const inv=camera.matrixWorldInverse,axes=[['X',[1,0,0],'#d6363f'],['Y',[0,1,0],'#1f9d55'],['Z',[0,0,1],'#2563eb']];
     const items=axes.map(([n,v,c])=>{const q=new THREE.Vector3(...v).transformDirection(inv);return{n,c,x:q.x*30,y:-q.y*30,z:q.z}}).sort((a,b)=>a.z-b.z);
     svg.innerHTML='<circle r="46" class="axes-bg"/>'+items.map(a=>`<line x1="0" y1="0" x2="${a.x.toFixed(1)}" y2="${a.y.toFixed(1)}" stroke="${a.c}" stroke-width="4" stroke-linecap="round"/><circle cx="${(a.x*1.22).toFixed(1)}" cy="${(a.y*1.22).toFixed(1)}" r="9" fill="${a.c}"/><text x="${(a.x*1.22).toFixed(1)}" y="${(a.y*1.22+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${a.n}</text>`).join('');
   }
+  // Without hardware acceleration the browser draws 3D on the processor; say so instead of just being slow.
+  function planner3dCheckAcceleration(renderer){
+    try{const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info'),name=String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));
+      if(/SwiftShader|llvmpipe|softpipe|Basic Render/i.test(name)){planner3dWebgl.motionScale=.6;setTimeout(()=>toast('В браузере выключено аппаратное ускорение, поэтому 3D работает медленно. Включите его в настройках браузера, раздел «Система»','warn'),400)}
+    }catch(_){}
+  }
   function planner3dRenderWebgl(context){
     const engine=planner3dWebgl;if(!planner3dEnsureWebgl())return false;
-    engine.lastContext=context;
-    const stage=$('#planner3dCanvas')?.closest('.planner-3d-stage'),width=Math.max(320,Math.round(stage?.clientWidth||1200)),height=Math.max(320,Math.round(stage?.clientHeight||760)),compact=width<820,targetRatio=Math.min(compact?1:1.25,window.devicePixelRatio||1),pixelRatio=Math.max(.75,targetRatio);
-    if(width!==engine.width||height!==engine.height||Math.abs(pixelRatio-engine.pixelRatio)>.01){engine.renderer.setPixelRatio(pixelRatio);engine.renderer.setSize(width,height,false);engine.width=width;engine.height=height;engine.pixelRatio=pixelRatio}
-    const signature=planner3dWebglSceneSignature(context);
-    if(signature!==engine.signature){
-      planner3dDisposeRoot();const root=new THREE.Group();engine.root=root;engine.scene.add(root);planner3dBuildRoomWebgl(context,root);context.racks.forEach(o=>planner3dBuildRackWebgl(o,root,context));engine.signature=signature;engine.shadowDirty=true
+    engine.lastContext=context;const signature=planner3dWebglSceneSignature(context);
+    if(signature!==engine.signature||!engine.root){
+      planner3dDisposeRoot();const root=new THREE.Group();engine.root=root;engine.scene.add(root);planner3dBuildRoomWebgl(context,root);context.racks.forEach(o=>planner3dBuildRackWebgl(o,root,context));planner3dBatchScene(root);planner3dBuildHitScene(context);engine.signature=signature;engine.shadowDirty=true
     }
-    planner3dUpdateWebglCamera(context,width,height);{const az=planner3dView.azimuth*Math.PI/180,cd=[Math.cos(az),Math.sin(az)];let key='';engine.root?.children.forEach(g=>{if(!g.userData||!g.userData.wallMid)return;const m=g.userData.wallMid,far=m[0]*cd[0]+m[1]*cd[1]<0,vis=g.userData.wallFar===far;g.visible=vis;key+=vis?'1':'0'});if(key!==engine.wallKey){engine.wallKey=key;engine.shadowDirty=true}}if(engine.shadowDirty)engine.renderer.shadowMap.needsUpdate=true;engine.renderer.render(engine.scene,engine.camera);engine.shadowDirty=false;planner3dDrawAxes(engine.camera);
-    const canvas=$('#planner3dCanvas'),svg=$('#planner3dSvg');canvas?.classList.add('ready');svg?.classList.add('webgl-active');stage?.classList.add('webgl-mode');return true
+    planner3dDrawFrame(context);
+    const canvas=$('#planner3dCanvas'),svg=$('#planner3dSvg'),stage=canvas?.closest('.planner-3d-stage');canvas?.classList.add('ready');svg?.classList.add('webgl-active');stage?.classList.add('webgl-mode');return true
+  }
+  // One frame of a scene that is already built: only the camera and the visible wall height change.
+  function planner3dDrawFrame(context){
+    const engine=planner3dWebgl,stage=$('#planner3dCanvas')?.closest('.planner-3d-stage'),width=Math.max(320,Math.round(stage?.clientWidth||1200)),height=Math.max(320,Math.round(stage?.clientHeight||760)),still=Math.max(.75,Math.min(width<820?1:1.25,window.devicePixelRatio||1)),pixelRatio=engine.interacting?still*engine.motionScale:still;
+    if(width!==engine.width||height!==engine.height||Math.abs(pixelRatio-engine.pixelRatio)>.01){engine.renderer.setPixelRatio(pixelRatio);engine.renderer.setSize(width,height,false);engine.width=width;engine.height=height;engine.pixelRatio=pixelRatio}
+    planner3dUpdateWebglCamera(context,width,height);
+    const az=planner3dView.azimuth*Math.PI/180,cx=Math.cos(az),cz=Math.sin(az);engine.root.children.forEach(g=>{const m=g.userData.wallMid;if(m)g.visible=g.userData.wallFar===(m[0]*cx+m[1]*cz<0)});
+    // 7 mm holes are smaller than a pixel from afar and are most of the geometry.
+    if(engine.holes)engine.holes.visible=engine.hitBoxes.some(box=>box.distanceToPoint(engine.camera.position)<7);
+    if(engine.shadowDirty){engine.renderer.shadowMap.needsUpdate=true;engine.shadowDirty=false}
+    engine.renderer.render(engine.scene,engine.camera);planner3dDrawAxes(engine.camera)
   }
   function planner3dClearWebgl(){
     const canvas=$('#planner3dCanvas'),svg=$('#planner3dSvg'),stage=canvas?.closest('.planner-3d-stage');
@@ -4545,14 +4721,14 @@ function renderCatalog(){
     Object.assign(planner3dView,normalizePlanner3dView(pstate().quote3dView));
     const modal=$('#planner3dModal');modal.dataset.bodyOverflow=document.body.style.overflow||'';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';renderPlanner3d();setTimeout(()=>$('#planner3dClose')?.focus(),30)
   }
-  function closePlanner3d(){const modal=$('#planner3dModal');if(!modal?.classList.contains('open'))return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow=modal.dataset.bodyOverflow||'';planner3dDrag?.surface?.classList.remove('dragging');planner3dDrag=null;const engine=planner3dWebgl;if(engine.renderFrame)cancelAnimationFrame(engine.renderFrame);engine.renderFrame=0;clearTimeout(engine.interactionTimer);engine.interactionTimer=0;engine.interacting=false;$('#planner3dSvg')?.classList.remove('dragging');$('#planner3dCanvas')?.classList.remove('dragging')}
+  function closePlanner3d(){const modal=$('#planner3dModal');if(!modal?.classList.contains('open'))return;planner3dStopInertia();modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow=modal.dataset.bodyOverflow||'';planner3dDrag?.surface?.classList.remove('dragging');planner3dDrag=null;const engine=planner3dWebgl;if(engine.renderFrame)cancelAnimationFrame(engine.renderFrame);engine.renderFrame=0;clearTimeout(engine.interactionTimer);engine.interactionTimer=0;engine.interacting=false;$('#planner3dSvg')?.classList.remove('dragging');$('#planner3dCanvas')?.classList.remove('dragging')}
   function togglePlanner3dFolders(){
     if(!pstate().room.created||!planner3dRackRows().length){toast('Сначала создайте помещение и добавьте стеллажи','bad');return}
     pstate().showCrownFolders3d=!pstate().showCrownFolders3d;renderPlanner3d();persist();
     toast(pstate().showCrownFolders3d?'Архив наполнен папками «Корона»':'Папки «Корона» убраны с полок','good')
   }
-  function adjustPlanner3d(azimuth=0,elevation=0,zoomFactor=1){planner3dView.azimuth=((planner3dView.azimuth+azimuth+540)%360)-180;planner3dView.elevation=Math.max(2,Math.min(89,planner3dView.elevation+elevation));planner3dView.zoom=Math.max(.2,Math.min(12,planner3dView.zoom*zoomFactor));renderPlanner3d()}
-  function resetPlanner3d(){planner3dView.azimuth=-138;planner3dView.elevation=29;planner3dView.zoom=1;planner3dView.panX=0;planner3dView.panY=0;planner3dView.tx=0;planner3dView.ty=0;planner3dView.tz=0;renderPlanner3d()}
+  function adjustPlanner3d(azimuth=0,elevation=0,zoomFactor=1){planner3dStopInertia();planner3dAnchorCenter();planner3dView.azimuth=((planner3dView.azimuth+azimuth+540)%360)-180;planner3dView.elevation=Math.max(2,Math.min(89,planner3dView.elevation+elevation));planner3dView.zoom=Math.max(.2,Math.min(12,planner3dView.zoom*zoomFactor));planner3dRequestRender(false)}
+  function resetPlanner3d(){planner3dStopInertia();planner3dView.azimuth=-138;planner3dView.elevation=29;planner3dView.zoom=1;planner3dView.panX=0;planner3dView.panY=0;planner3dView.tx=0;planner3dView.ty=0;planner3dView.tz=0;renderPlanner3d()}
   function planner3dQuoteView(){return normalizePlanner3dView(pstate().quote3dView)}
   function planner3dViewMatchesQuote(){const saved=planner3dQuoteView();return Math.abs(saved.azimuth-planner3dView.azimuth)<.05&&Math.abs(saved.elevation-planner3dView.elevation)<.05&&Math.abs(saved.zoom-planner3dView.zoom)<.002&&Math.abs(saved.panX-planner3dView.panX)<.0001&&Math.abs(saved.panY-planner3dView.panY)<.0001&&Math.abs((saved.tx||0)-(planner3dView.tx||0))<.001&&Math.abs((saved.ty||0)-(planner3dView.ty||0))<.001&&Math.abs((saved.tz||0)-(planner3dView.tz||0))<.001}
   function syncPlanner3dQuoteButton(){const button=$('#planner3dSaveQuoteView');if(!button)return;const saved=planner3dViewMatchesQuote(),label=button.querySelector('.planner-3d-quote-label');button.classList.toggle('active',saved);button.setAttribute('aria-pressed',saved?'true':'false');button.title=saved?'Этот ракурс используется в коммерческом предложении':'Сохранить текущий угол обзора и масштаб для коммерческого предложения';if(label)label.textContent=saved?'Ракурс сохранён для КП':'Сохранить ракурс для КП'}
@@ -4591,12 +4767,12 @@ function renderCatalog(){
     return clone.outerHTML
   });
   window.addEventListener('beforeprint',()=>{try{renderSummary()}catch(err){console.warn('Не удалось обновить печатную форму перед печатью',err)}});
-  function syncRoomControls(){const r=pstate().room,notice=$('#plannerRoomEditNotice'),noticeText=$('#plannerRoomEditNoticeText'),objectCount=pstate().objects.length;$('#plannerRoomWidth').value=Math.round(r.width);$('#plannerRoomHeight').value=Math.round(r.height);$('#plannerNotchWidth').value=Math.round(r.notchWidth);$('#plannerNotchHeight').value=Math.round(r.notchHeight);$$('[data-room-mode]').forEach(b=>b.classList.toggle('active',b.dataset.roomMode===roomMode));$('#plannerPresetFields').classList.toggle('hidden',roomMode==='draw');$('#plannerDrawPanel').classList.toggle('hidden',roomMode!=='draw');$$('.planner-notch-field').forEach(x=>x.classList.toggle('hidden',roomMode!=='lshape'));$('#plannerDrawActions').classList.toggle('active',pstate().drawing);$('#plannerRoomBar').classList.toggle('drawing',pstate().drawing);$('#plannerRoomBar').classList.toggle('created',!!r.created);if(notice)notice.classList.toggle('hidden',!editingExistingRoom||!objectCount);if(noticeText&&objectCount)noticeText.textContent=`${objectCount} ${objectCount===1?'объект останется':objectCount<5?'объекта останутся':'объектов останутся'} на плане. После изменения проверьте красные предупреждения.`;$('#plannerApplyRoomBtn').innerHTML=roomMode==='draw'?(pstate().drawing?'<span>✎</span> Начать контур заново':'<span>✎</span> Начать рисование'):(r.created?'<span>↻</span> Применить новые размеры':'<span>⌂</span> Создать помещение');$('#plannerOrthoToggle').checked=pstate().ortho!==false;const wl=$('#plannerWallList');wl.classList.toggle('hidden',roomMode!=='draw');wl.innerHTML=wallListMarkup()}
+  function syncRoomControls(){const r=pstate().room,notice=$('#plannerRoomEditNotice'),noticeText=$('#plannerRoomEditNoticeText'),objectCount=pstate().objects.length;$('#plannerRoomWidth').value=Math.round(r.width);$('#plannerRoomHeight').value=Math.round(r.height);$('#plannerNotchWidth').value=Math.round(r.notchWidth);$('#plannerNotchHeight').value=Math.round(r.notchHeight);$$('[data-room-mode]').forEach(b=>b.classList.toggle('active',b.dataset.roomMode===roomMode));$('#plannerPresetFields').classList.toggle('hidden',roomMode==='draw');$('#plannerDrawPanel').classList.toggle('hidden',roomMode!=='draw');$$('.planner-notch-field').forEach(x=>x.classList.toggle('hidden',roomMode!=='lshape'));$('#plannerDrawActions').classList.toggle('active',pstate().drawing);$('#plannerRoomBar').classList.toggle('drawing',pstate().drawing);$('#plannerRoomBar').classList.toggle('created',!!r.created);if(notice)notice.classList.toggle('hidden',!editingExistingRoom||!objectCount);if(noticeText&&objectCount)noticeText.textContent=`${objectCount} ${objectCount===1?'объект останется':objectCount<5?'объекта останутся':'объектов останутся'} на плане. После изменения проверьте красные предупреждения.`;$('#plannerApplyRoomBtn').innerHTML=roomMode==='draw'?(pstate().drawing?'<span>✎</span> Начать контур заново':'<span>✎</span> Начать рисование'):(r.created?'<span>↻</span> Применить новые размеры':'<span>⌂</span> Создать помещение');$('#plannerOrthoToggle').checked=pstate().ortho!==false;renderWallList()}
   function applyRoom(){const w=Math.max(500,Number($('#plannerRoomWidth').value)||6000),h=Math.max(500,Number($('#plannerRoomHeight').value)||5000),nw=Math.max(100,Number($('#plannerNotchWidth').value)||1200),nh=Math.max(100,Number($('#plannerNotchHeight').value)||1200),wasEditing=editingExistingRoom||(pstate().room.created&&pstate().objects.length>0);pushPlannerHistory();if(roomMode==='draw'){editingExistingRoom=wasEditing;pstate().drawing=true;pstate().room.created=false;pstate().draftPoints=[];pstate().selectedId=null;drawHover=null;renderPlanner();persist();toast(wasEditing?'Нарисуйте новый контур. Стеллажи сохранены и появятся после замыкания.':'Рисование включено: кликайте по углам помещения','good');return}pstate().drawing=false;pstate().draftPoints=[];pstate().room={...pstate().room,created:true,mode:roomMode,width:w,height:h,notchWidth:nw,notchHeight:nh,points:roomMode==='lshape'?lShapePoints(w,h,nw,nh):[[0,0],[w,0],[w,h],[0,h]]};pstate().zoom=1;pstate().panX=0;pstate().panY=0;pstate().studioStage=wasEditing?'room':'racks';editingExistingRoom=wasEditing;renderPlanner();persist();toast(wasEditing?'Помещение обновлено. Стеллажи сохранены — проверьте предупреждения на плане.':'Помещение создано. Переходим к расстановке стеллажей.','good')}
   function finishCustomRoom(){let pts=[...(pstate().draftPoints||[])];if(pts.length>2&&Math.hypot(pts[pts.length-1][0]-pts[0][0],pts[pts.length-1][1]-pts[0][1])<1)pts.pop();if(pts.length<3){toast('Для помещения нужно минимум три угла','bad');return}const minX=Math.min(...pts.map(p=>p[0])),minY=Math.min(...pts.map(p=>p[1])),norm=pts.map(p=>[p[0]-minX,p[1]-minY]),maxX=Math.max(...norm.map(p=>p[0])),maxY=Math.max(...norm.map(p=>p[1]));if(maxX<300||maxY<300){toast('Контур помещения слишком мал','bad');return}const wasEditing=editingExistingRoom&&pstate().objects.length>0;pushPlannerHistory();pstate().room={...pstate().room,created:true,mode:'custom',width:maxX,height:maxY,points:norm};pstate().drawing=false;pstate().draftPoints=[];drawHover=null;roomMode='draw';pstate().zoom=1;pstate().panX=0;pstate().panY=0;pstate().studioStage=wasEditing?'room':'racks';editingExistingRoom=wasEditing;renderPlanner();persist();toast(wasEditing?'Новый контур применён. Стеллажи сохранены.':'Помещение создано. Переходим к расстановке стеллажей.','good')}
   function addGroup(){const id=$('#plannerGroupConfig').value,c=state.configs.find(x=>x.id===id);if(!c){toast('Сначала добавьте секции в расчёт','bad');return;}const sections=Math.max(1,clampInt($('#plannerGroupSections').value)),mobile=Math.max(0,clampInt($('#plannerGroupMobileRows').value)),stationary=Math.max(0,clampInt($('#plannerGroupStationaryRows').value)),aisle=Math.max(0,Number($('#plannerGroupAisle').value)||0),rowDepth=actualDepth(c.depth,c.type);if(!mobile&&!stationary){toast('Укажите хотя бы один ряд','bad');return;}addObject({kind:'group',label:`Мобильный архив ${pstate().counter}`,width:actualRackWidth(Array(sections).fill(c.width),c.type),depth:(mobile+stationary)*rowDepth+aisle,sectionWidth:c.width,rowDepth,mobileRows:mobile,stationaryRows:stationary,aisle,configId:c.id,depthMm:c.depth});}
   function addConfigRow(id,point=null,countOverride=null){const c=state.configs.find(x=>x.id===id);if(!c)return;const input=document.querySelector(`.planner-row-count[data-config="${CSS.escape(id)}"]`),count=Math.max(1,clampInt(countOverride||input?.value||1)),item=configItem(id,count);if(point){item.cx=snap(point.x);item.cy=snap(point.y)}addObject(item);}
-  function addTool(kind){const defaults={column:{width:500,depth:500,label:`Колонна ${pstate().counter}`},door:{width:900,depth:900,heightMm:2100,hingeSide:'left',swingDirection:'in',label:`Дверь ${pstate().counter}`},window:{width:1200,depth:120,heightMm:1400,sillMm:900,label:`Окно ${pstate().counter}`},zone:{width:1500,depth:1000,label:`Запретная зона ${pstate().counter}`},aisle:{width:3000,depth:1200,label:`Проход ${pstate().counter}`}}[kind];if(defaults)addObject({kind,...defaults});}
+  function addTool(kind,point=null){const defaults={column:{width:500,depth:500,label:`Колонна ${pstate().counter}`},door:{width:900,depth:900,heightMm:2100,hingeSide:'left',swingDirection:'in',label:`Дверь ${pstate().counter}`},window:{width:1200,depth:120,heightMm:1400,sillMm:900,label:`Окно ${pstate().counter}`},zone:{width:1500,depth:1000,label:`Запретная зона ${pstate().counter}`},aisle:{width:3000,depth:1200,label:`Проход ${pstate().counter}`}}[kind];if(defaults)addObject({kind,...defaults,...(point?{cx:point.x,cy:point.y}:{})});}
   function setSelectedProperty(prop,value){const o=selected();if(!o)return;pushPlannerHistory();magnetGuide=null;const opening=isWallOpening(o),anchor=opening?wallOpeningAnchor(o):null;if(prop==='label')o.label=String(value||objectName(o.kind));else if(prop==='x'){if(opening)syncWallOpeningFromAttachment(o,{x:Number(value),y:anchor?.y??Number(o.cy)});else{const nr=footprint(o);o.cx=Number(value)+nr.w/2}}else if(prop==='y'){if(opening)syncWallOpeningFromAttachment(o,{x:anchor?.x??Number(o.cx),y:Number(value)});else{const nr=footprint(o);o.cy=Number(value)+nr.h/2}}else if(prop==='width'&&o.kind!=='archive'){o.width=Math.max(opening?400:50,Number(value)||(opening?400:50));if(o.kind==='door')o.depth=o.width;if(opening)syncWallOpeningFromAttachment(o)}else if(prop==='depth'&&o.kind!=='archive'&&o.kind!=='door')o.depth=Math.max(o.kind==='window'?60:50,Number(value)||(o.kind==='window'?60:50));else if(prop==='rotation'&&!opening)o.rotation=Number(value)||0;else if(prop==='heightMm')o.heightMm=Number(value)||1996;else if(prop==='openingHeight')o.heightMm=Math.max(300,Math.min(4000,Number(value)||300));else if(prop==='sillMm'&&o.kind==='window')o.sillMm=Math.max(0,Math.min(3000,Number(value)||0));else if(prop==='hingeSide'&&o.kind==='door')o.hingeSide=value==='right'?'right':'left';else if(prop==='swingDirection'&&o.kind==='door'){o.swingDirection=value==='out'?'out':'in';syncWallOpeningFromAttachment(o)}else if(prop==='shelfCount')o.shelfCount=Math.max(2,Math.min(12,clampInt(value)));else if(prop==='sections'){o.sections=Math.max(1,clampInt(value));o.width=actualRackWidth(Array(o.sections).fill(Number(o.sectionWidth)||1000),o.rackType)}else if(prop==='wheelId')o.wheelId=String(value||'d80');renderPlanner();persist()}
   {const setSelectedPropertyBase=setSelectedProperty;setSelectedProperty=function(prop,value){const o=selected(),before=o?{cx:o.cx,cy:o.cy,rotation:o.rotation,width:o.width,depth:o.depth,sections:o.sections,sectionWidths:o.sectionWidths?[...o.sectionWidths]:o.sectionWidths}:null;setSelectedPropertyBase(prop,value);if(!o||!isSolidObstacle(o)||!pstate().room.created||!['x','y','rotation','width','depth','sections'].includes(prop))return;if(overlapsSolid(o,o.cx,o.cy)){Object.assign(o,before);renderPlanner();persist();toast('Стеллажи и колонны не могут пересекаться — значение не применено','warn')}}}
   function plannerExportBounds(){const pts=[...roomPoints()];pstate().objects.forEach(o=>pts.push(...rectCorners(footprint(o))));if(!pts.length)pts.push([0,0],[6000,5000]);let minX=Math.min(...pts.map(p=>p[0]),0),minY=Math.min(...pts.map(p=>p[1]),0),maxX=Math.max(...pts.map(p=>p[0]),1000),maxY=Math.max(...pts.map(p=>p[1]),1000);const margin=Math.max(1300,(maxX-minX+maxY-minY)/10);return{x:minX-margin,y:minY-margin,w:maxX-minX+margin*2,h:maxY-minY+margin*2}}
@@ -4680,12 +4856,12 @@ function renderCatalog(){
   $('#plannerSvg').addEventListener('dblclick',e=>{if(pstate().drawing){e.preventDefault();finishCustomRoom();}});
   $('#plannerSvg').addEventListener('pointermove',e=>{if(pstate().drawing)updateDraftHover(e);});
   $('#plannerSvg').addEventListener('pointerleave',()=>{drawHover=null;const g=$('#plannerLiveDraft');if(g)g.innerHTML='';});
-  $('#plannerSvg').addEventListener('pointerdown',e=>{const vertex=e.target.closest('[data-room-vertex]'),objEl=e.target.closest('[data-planner-object]'),panRequested=!pstate().drawing&&(e.button===1||(!vertex&&!objEl&&e.button===0));if(panRequested){const svg=$('#plannerSvg'),bounds=plannerBounds(),rect=svg.getBoundingClientRect();pstate().selectedId=null;plannerGroupSel=[];drag={type:'pan',startClient:[e.clientX,e.clientY],orig:[Number(pstate().panX)||0,Number(pstate().panY)||0],scaleX:bounds.w/Math.max(1,rect.width),scaleY:bounds.h/Math.max(1,rect.height),moved:false};renderPlanner();$('#plannerSvg').classList.add('panning');e.preventDefault();return}if(vertex&&!pstate().drawing){const p=svgPoint(e);drag={type:'vertex',index:Number(vertex.dataset.roomVertex),start:p,orig:[...roomPoints()[Number(vertex.dataset.roomVertex)]],historySaved:false};e.preventDefault();return;}if(objEl&&!pstate().drawing){let o=pstate().objects.find(x=>x.id===objEl.dataset.plannerObject);if(!o)return;if((e.ctrlKey||e.metaKey)&&!isWallOpening(o)){if(!plannerGroupSel.length&&pstate().selectedId&&pstate().selectedId!==o.id)plannerGroupSel=[pstate().selectedId];const gi=plannerGroupSel.indexOf(o.id);if(gi>=0)plannerGroupSel.splice(gi,1);else plannerGroupSel.push(o.id);pstate().selectedId=plannerGroupSel.includes(o.id)?o.id:(plannerGroupSel[plannerGroupSel.length-1]||null);if(plannerGroupSel.length<2&&!plannerGroupSel.includes(pstate().selectedId))plannerGroupSel=[];renderPlanner();e.preventDefault();return}{const now=Date.now();if(plannerLastObjDown.id===o.id&&now-plannerLastObjDown.t<380&&['archive','group'].includes(o.kind)&&!e.shiftKey){plannerLastObjDown={id:null,t:0};selectBlock(o);e.preventDefault();return}plannerLastObjDown={id:o.id,t:now}}if(!plannerGroupSel.includes(o.id))plannerGroupSel=[];const inGroup=plannerGroupSel.length>1;let copied=false;if(e.shiftKey&&isMagnetRack(o)&&!inGroup){pushPlannerHistory();o={...o,id:'p'+Date.now()+Math.random().toString(16).slice(2),label:o.label+' — копия',sectionWidths:Array.isArray(o.sectionWidths)?[...o.sectionWidths]:o.sectionWidths};pstate().objects.push(o);copied=true}pstate().selectedId=o.id;const p=svgPoint(e);if(inGroup){const orig={};groupMembers().forEach(m=>orig[m.id]=[Number(m.cx),Number(m.cy)]);drag={type:'group',ids:Object.keys(orig),start:p,orig,historySaved:false,moved:false}}else drag={type:'object',id:o.id,start:p,orig:[o.cx,o.cy],historySaved:copied,copied,moved:false};renderPlanner();e.preventDefault();return;}});
+  $('#plannerSvg').addEventListener('pointerdown',e=>{const vertex=e.target.closest('[data-room-vertex]'),objEl=e.target.closest('[data-planner-object]');if(e.button===0&&(e.ctrlKey||e.metaKey)&&!pstate().drawing&&pstate().room.created){const p=svgPoint(e);drag={type:'marquee',id:objEl?.dataset.plannerObject||null,start:p,end:p,startClient:[e.clientX,e.clientY],base:subjectList().filter(o=>!isWallOpening(o)).map(o=>o.id),grow:groupActive(),moved:false};e.preventDefault();return}const panRequested=!pstate().drawing&&(e.button===1||(!vertex&&!objEl&&e.button===0));if(panRequested){const svg=$('#plannerSvg'),bounds=plannerBounds(),rect=svg.getBoundingClientRect();pstate().selectedId=null;plannerGroupSel=[];drag={type:'pan',startClient:[e.clientX,e.clientY],orig:[Number(pstate().panX)||0,Number(pstate().panY)||0],scaleX:bounds.w/Math.max(1,rect.width),scaleY:bounds.h/Math.max(1,rect.height),moved:false};renderPlanner();$('#plannerSvg').classList.add('panning');e.preventDefault();return}if(e.button!==0)return;if(vertex&&!pstate().drawing){const p=svgPoint(e);drag={type:'vertex',index:Number(vertex.dataset.roomVertex),start:p,orig:[...roomPoints()[Number(vertex.dataset.roomVertex)]],historySaved:false};e.preventDefault();return;}if(objEl&&!pstate().drawing){let o=pstate().objects.find(x=>x.id===objEl.dataset.plannerObject);if(!o)return;{const now=Date.now();if(plannerLastObjDown.id===o.id&&now-plannerLastObjDown.t<380&&['archive','group'].includes(o.kind)&&!e.shiftKey){plannerLastObjDown={id:null,t:0};selectBlock(o);e.preventDefault();return}plannerLastObjDown={id:o.id,t:now}}if(!plannerGroupSel.includes(o.id))plannerGroupSel=[];const inGroup=plannerGroupSel.length>1;let copied=false;if(e.shiftKey&&isMagnetRack(o)&&!inGroup){pushPlannerHistory();o={...o,id:'p'+Date.now()+Math.random().toString(16).slice(2),label:o.label+' — копия',sectionWidths:Array.isArray(o.sectionWidths)?[...o.sectionWidths]:o.sectionWidths};pstate().objects.push(o);copied=true}pstate().selectedId=o.id;const p=svgPoint(e);if(inGroup){const orig={};groupMembers().forEach(m=>orig[m.id]=[Number(m.cx),Number(m.cy)]);drag={type:'group',ids:Object.keys(orig),start:p,orig,historySaved:false,moved:false}}else drag={type:'object',id:o.id,start:p,orig:[o.cx,o.cy],historySaved:copied,copied,moved:false};renderPlanner();e.preventDefault();return;}});
   let plannerLastObjDown={id:null,t:0};
-  window.addEventListener('pointermove',e=>{if(!drag)return;if(drag.type==='pan'){const dx=e.clientX-drag.startClient[0],dy=e.clientY-drag.startClient[1];if(Math.abs(dx)+Math.abs(dy)<1)return;pstate().panX=drag.orig[0]-dx*drag.scaleX;pstate().panY=drag.orig[1]-dy*drag.scaleY;drag.moved=true;renderPlanner();$('#plannerSvg').classList.add('panning');e.preventDefault();return}const p=svgPoint(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(Math.abs(dx)+Math.abs(dy)<1)return;if(!drag.historySaved){pushPlannerHistory();drag.historySaved=true}drag.moved=true;if(drag.type==='object'){const o=pstate().objects.find(x=>x.id===drag.id);if(o){let cx=snap(drag.orig[0]+dx),cy=snap(drag.orig[1]+dy),hits=[];if(isWallOpening(o)){syncWallOpeningFromAttachment(o,{x:cx,y:cy});magnetGuide=null}else{const useMagnet=pstate().magnet!==false&&!e.altKey&&isMagnetRack(o);if(o.kind!=='zone'&&o.kind!=='aisle'){const fit=clampToRoom(o,cx,cy);cx=fit.cx;cy=fit.cy}if(useMagnet){const result=magnetizePosition(o,cx,cy,plannerMagnetReach());cx=result.cx;cy=result.cy;hits=result.hits;const second=magnetizePosition(o,cx,cy,plannerMagnetReach());if((second.cx!==cx||second.cy!==cy||second.hits.length>hits.length)&&!overlapsSolid(o,second.cx,second.cy)){cx=second.cx;cy=second.cy;hits=second.hits}}if(isSolidObstacle(o)){const free=resolveSolidOverlap(o,cx,cy);if(free){cx=free.cx;cy=free.cy;if(useMagnet&&(free.cx!==cx||free.cy!==cy||!hits.length)){const again=magnetizePosition(o,cx,cy,plannerMagnetReach());if(!overlapsSolid(o,again.cx,again.cy)){cx=again.cx;cy=again.cy;hits=again.hits}}}else{cx=Number(o.cx);cy=Number(o.cy);hits=[]}}o.cx=cx;o.cy=cy;magnetGuide=hits.length?{objectId:o.id,hits}:null}drag.magnetHits=hits;renderPlanner();}}else if(drag.type==='group'){groupDragMove(drag,e,dx,dy)}else if(drag.type==='vertex'){magnetGuide=null;const pts=pstate().room.points;if(pts&&pts[drag.index]){pts[drag.index]=[snap(drag.orig[0]+dx),snap(drag.orig[1]+dy)];renderPlanner();}}e.preventDefault();},{passive:false});
-  window.addEventListener('pointerup',()=>{if(drag){if(drag.type==='pan'){$('#plannerSvg')?.classList.remove('panning');drag=null;persist();return}const hits=drag.magnetHits||[],copied=!!drag.copied,id=drag.id;let moved=!!drag.moved;if(copied&&!moved){const o=pstate().objects.find(x=>x.id===id);if(o){const r=footprint(o),poly=roomPoints(),candidates=[[o.cx,o.cy+r.h],[o.cx,o.cy-r.h],[o.cx+r.w,o.cy],[o.cx-r.w,o.cy]],free=candidates.find(([cx,cy])=>validMagnetPosition(o,cx,cy,poly));if(free){o.cx=free[0];o.cy=free[1];moved=true;renderPlanner()}}}drag=null;persist();if(copied)toast(moved?`Копия стеллажа создана${hits.length?' · зазор 0 мм':''}`:'Копия создана — перетащите её на свободное место','good');else if(hits.length)toast(`Магнит: зазор 0 мм · ${[...new Set(hits.map(h=>h.source))].join(' и ')}`,'good')}});
+  window.addEventListener('pointermove',e=>{if(!drag)return;if(drag.type==='marquee'){if(!drag.moved&&Math.hypot(e.clientX-drag.startClient[0],e.clientY-drag.startClient[1])<4)return;drag.moved=true;drag.end=svgPoint(e);drawMarquee(drag);e.preventDefault();return}if(drag.type==='pan'){const dx=e.clientX-drag.startClient[0],dy=e.clientY-drag.startClient[1];if(Math.abs(dx)+Math.abs(dy)<1)return;pstate().panX=drag.orig[0]-dx*drag.scaleX;pstate().panY=drag.orig[1]-dy*drag.scaleY;drag.moved=true;renderPlanner();$('#plannerSvg').classList.add('panning');e.preventDefault();return}const p=svgPoint(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(Math.abs(dx)+Math.abs(dy)<1)return;if(!drag.historySaved){pushPlannerHistory();drag.historySaved=true}drag.moved=true;if(drag.type==='object'){const o=pstate().objects.find(x=>x.id===drag.id);if(o){let cx=snap(drag.orig[0]+dx),cy=snap(drag.orig[1]+dy),hits=[];if(isWallOpening(o)){syncWallOpeningFromAttachment(o,{x:cx,y:cy});magnetGuide=null}else{const useMagnet=pstate().magnet!==false&&!e.altKey&&isMagnetRack(o);if(o.kind!=='zone'&&o.kind!=='aisle'){const fit=clampToRoom(o,cx,cy);cx=fit.cx;cy=fit.cy}if(useMagnet){const result=magnetizePosition(o,cx,cy,plannerMagnetReach());cx=result.cx;cy=result.cy;hits=result.hits;const second=magnetizePosition(o,cx,cy,plannerMagnetReach());if((second.cx!==cx||second.cy!==cy||second.hits.length>hits.length)&&!overlapsSolid(o,second.cx,second.cy)){cx=second.cx;cy=second.cy;hits=second.hits}}if(isSolidObstacle(o)){const free=resolveSolidOverlap(o,cx,cy);if(free){cx=free.cx;cy=free.cy;if(useMagnet&&(free.cx!==cx||free.cy!==cy||!hits.length)){const again=magnetizePosition(o,cx,cy,plannerMagnetReach());if(!overlapsSolid(o,again.cx,again.cy)){cx=again.cx;cy=again.cy;hits=again.hits}}}else{cx=Number(o.cx);cy=Number(o.cy);hits=[]}}o.cx=cx;o.cy=cy;magnetGuide=hits.length?{objectId:o.id,hits}:null}drag.magnetHits=hits;renderPlanner();}}else if(drag.type==='group'){groupDragMove(drag,e,dx,dy)}else if(drag.type==='vertex'){magnetGuide=null;const pts=pstate().room.points;if(pts&&pts[drag.index]){pts[drag.index]=[snap(drag.orig[0]+dx),snap(drag.orig[1]+dy)];renderPlanner();}}e.preventDefault();},{passive:false});
+  window.addEventListener('pointerup',()=>{if(drag){if(drag.type==='marquee'){const d=drag;drag=null;finishMarquee(d);return}if(drag.type==='pan'){$('#plannerSvg')?.classList.remove('panning');drag=null;persist();return}const hits=drag.magnetHits||[],copied=!!drag.copied,id=drag.id;let moved=!!drag.moved;if(copied&&!moved){const o=pstate().objects.find(x=>x.id===id);if(o){const r=footprint(o),poly=roomPoints(),candidates=[[o.cx,o.cy+r.h],[o.cx,o.cy-r.h],[o.cx+r.w,o.cy],[o.cx-r.w,o.cy]],free=candidates.find(([cx,cy])=>validMagnetPosition(o,cx,cy,poly));if(free){o.cx=free[0];o.cy=free[1];moved=true;renderPlanner()}}}drag=null;persist();if(copied)toast(moved?`Копия стеллажа создана${hits.length?' · зазор 0 мм':''}`:'Копия создана — перетащите её на свободное место','good');else if(hits.length)toast(`Магнит: зазор 0 мм · ${[...new Set(hits.map(h=>h.source))].join(' и ')}`,'good')}});
   $('#plannerSvg').addEventListener('wheel',e=>{e.preventDefault();pstate().zoom=Math.max(.45,Math.min(4,pstate().zoom*(e.deltaY<0?1.15:.87)));renderPlanner();},{passive:false});
-  document.addEventListener('keydown',e=>{if(state.currentStep!==1||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.shiftKey?redoPlanner():undoPlanner();e.preventDefault();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){redoPlanner();e.preventDefault();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&selected()){duplicateSelected();e.preventDefault();return}const o=selected();if((e.key==='Delete'||e.key==='Backspace')&&o){deleteSelected();e.preventDefault();return;}if(!o)return;const step=e.shiftKey?100:10,isArrow=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key),isRotate=e.key.toLowerCase()==='r';if(!isArrow&&!isRotate)return;if(isRotate&&o.kind==='window')return;if(groupActive()){e.preventDefault();if(isRotate){toast('Поворачивайте ряды по одному: снимите выделение блока щелчком по пустому месту','warn');return}const dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;if(!moveSubjectBy(dx,dy))toast('Блок упирается в стену или другой стеллаж','warn');return}pushPlannerHistory();if(isWallOpening(o)){if(isRotate)o.hingeSide=o.hingeSide==='right'?'left':'right';else{const anchor=wallOpeningAnchor(o)||{x:Number(o.cx),y:Number(o.cy)},target={x:anchor.x,y:anchor.y};if(e.key==='ArrowLeft')target.x-=step;else if(e.key==='ArrowRight')target.x+=step;else if(e.key==='ArrowUp')target.y-=step;else if(e.key==='ArrowDown')target.y+=step;syncWallOpeningFromAttachment(o,target)}}else{const before={cx:o.cx,cy:o.cy,rotation:o.rotation};if(e.key==='ArrowLeft')o.cx-=step;else if(e.key==='ArrowRight')o.cx+=step;else if(e.key==='ArrowUp')o.cy-=step;else if(e.key==='ArrowDown')o.cy+=step;else if(isRotate)o.rotation=(o.rotation+90)%360;if(isSolidObstacle(o)&&pstate().room.created&&!validSolidSpot(o,o.cx,o.cy)){Object.assign(o,before);plannerUndoStack.pop();toast(overlapsSolid(o,o.cx+(e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0),o.cy+(e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0))?'Стеллажи и колонны не могут пересекаться':'Дальше стена','warn')}}renderPlanner();persist();e.preventDefault();});
+  document.addEventListener('keydown',e=>{if(state.currentStep!==1||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if($('#planner3dModal')?.classList.contains('open'))return;const mod=(e.ctrlKey||e.metaKey)&&!e.altKey;if(mod&&e.code==='KeyZ'){e.shiftKey?redoPlanner():undoPlanner();e.preventDefault();return}if(mod&&e.code==='KeyY'){redoPlanner();e.preventDefault();return}if(mod&&pstate().focus&&!pstate().drawing&&pstate().room.created){if(e.code==='KeyD'&&selected()){duplicateSelected();e.preventDefault();return}if(e.code==='KeyC'&&selected()&&!String(getSelection())){copySelection();e.preventDefault();return}if(e.code==='KeyV'&&plannerClipboard.length){pasteClipboard();e.preventDefault();return}if(e.code==='KeyA'){selectAllRacks();e.preventDefault();return}}if(mod&&!e.key.startsWith('Arrow'))return;const o=selected();if((e.key==='Delete'||e.key==='Backspace')&&o){deleteSelected();e.preventDefault();return;}if(!o)return;const step=e.shiftKey?100:10,isArrow=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key),isRotate=e.code==='KeyR';if(!isArrow&&!isRotate)return;if(isRotate){rotateSelected(e.shiftKey?270:90);e.preventDefault();return}if(groupActive()){e.preventDefault();const dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;if(!moveSubjectBy(dx,dy))toast('Блок упирается в стену или другой стеллаж','warn');return}pushPlannerHistory();if(isWallOpening(o)){{const anchor=wallOpeningAnchor(o)||{x:Number(o.cx),y:Number(o.cy)},target={x:anchor.x,y:anchor.y};if(e.key==='ArrowLeft')target.x-=step;else if(e.key==='ArrowRight')target.x+=step;else if(e.key==='ArrowUp')target.y-=step;else if(e.key==='ArrowDown')target.y+=step;syncWallOpeningFromAttachment(o,target)}}else{const before={cx:o.cx,cy:o.cy,rotation:o.rotation};if(e.key==='ArrowLeft')o.cx-=step;else if(e.key==='ArrowRight')o.cx+=step;else if(e.key==='ArrowUp')o.cy-=step;else if(e.key==='ArrowDown')o.cy+=step;if(isSolidObstacle(o)&&pstate().room.created&&!validSolidSpot(o,o.cx,o.cy)){Object.assign(o,before);plannerUndoStack.pop();toast(overlapsSolid(o,o.cx+(e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0),o.cy+(e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0))?'Стеллажи и колонны не могут пересекаться':'Дальше стена','warn')}}renderPlanner();persist();e.preventDefault();});
 
   document.addEventListener('dragstart',e=>{const card=e.target.closest('[data-library-kind]');if(!card)return;const item=descriptorFromLibraryCard(card);if(!item)return;libraryDrag={card,item};card.classList.add('dragging');e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain','planner-library-item');});
   document.addEventListener('dragend',()=>{if(libraryDrag?.card)libraryDrag.card.classList.remove('dragging');libraryDrag=null;clearDropPreview();});
@@ -4700,32 +4876,55 @@ function renderCatalog(){
   $('#plannerAddGroupBtn').onclick=addGroup;
   $('#plannerAttachBtn').onclick=attachSelected;$('#plannerRotateBtn').onclick=rotateSelected;$('#plannerPropRotateBtn').onclick=rotateSelected;$('#plannerDuplicateBtn').onclick=duplicateSelected;$('#plannerFillRowsBtn').onclick=fillRowsFromSelected;$('#plannerSelectBlockBtn').onclick=()=>selectBlock(selected());$('#plannerPropDuplicateBtn').onclick=duplicateSelected;$('#plannerDeleteBtn').onclick=deleteSelected;$('#plannerPropDeleteBtn').onclick=deleteSelected;
   $('#planner3dBtn').onclick=openPlanner3d;$('#planner3dClose').onclick=closePlanner3d;$('#planner3dModal').addEventListener('click',e=>{if(e.target===$('#planner3dModal'))closePlanner3d()});$('#planner3dRotateLeft').onclick=()=>adjustPlanner3d(-12,0,1);$('#planner3dRotateRight').onclick=()=>adjustPlanner3d(12,0,1);$('#planner3dTiltDown').onclick=()=>adjustPlanner3d(0,-6,1);$('#planner3dTiltUp').onclick=()=>adjustPlanner3d(0,6,1);$('#planner3dZoomOut').onclick=()=>adjustPlanner3d(0,0,.86);$('#planner3dZoomIn').onclick=()=>adjustPlanner3d(0,0,1.16);$('#planner3dFillArchive').onclick=togglePlanner3dFolders;$('#planner3dSaveQuoteView').onclick=savePlanner3dQuoteView;$('#planner3dReset').onclick=resetPlanner3d;
-  // 3D camera controls, same scheme as the wardrobe configurator:
-  // LMB — move the view over the floor (X/Z), Shift+LMB or middle button — up/down (Y),
-  // RMB or Alt+LMB — rotate, wheel — zoom to the point under the cursor,
-  // W/S/A/D or arrows — move, Q/E — down/up, +/− — zoom, Shift — faster.
+  // 3D camera controls:
+  // LMB — drag the scene: the point under the cursor follows the mouse, up and down included,
+  // Shift+LMB — move over the floor only, RMB, middle button or Alt+LMB — rotate around whatever is
+  // in the center of the screen, wheel — zoom to the point under the cursor,
+  // W/S/A/D — move, Q/E — down/up, arrows — rotate, +/− — zoom, Shift — faster.
   function planner3dFoldPan(){const e=planner3dWebgl;if(!e?.panOffset)return;if(Math.abs(planner3dView.panX)<1e-9&&Math.abs(planner3dView.panY)<1e-9)return;planner3dView.tx=(planner3dView.tx||0)+e.panOffset.x;planner3dView.ty=(planner3dView.ty||0)+e.panOffset.y;planner3dView.tz=(planner3dView.tz||0)+e.panOffset.z;planner3dView.panX=0;planner3dView.panY=0;e.panOffset.set(0,0,0)}
-  function planner3dClampTarget(){const v=planner3dView;v.tx=Math.max(-80,Math.min(80,v.tx||0));v.ty=Math.max(-3,Math.min(12,v.ty||0));v.tz=Math.max(-80,Math.min(80,v.tz||0))}
+  function planner3dClampTarget(){const v=planner3dView;v.tx=Math.max(-80,Math.min(80,v.tx||0));v.ty=Math.max(-60,Math.min(60,v.ty||0));v.tz=Math.max(-80,Math.min(80,v.tz||0))}
   function planner3dGroundAxes(){const a=planner3dView.azimuth*Math.PI/180,fwd=[-Math.cos(a),-Math.sin(a)],right=[-fwd[1],fwd[0]];return{fwd,right}}
   function planner3dMove(dRight,dForward,dUp){planner3dFoldPan();const{fwd,right}=planner3dGroundAxes();planner3dView.tx=(planner3dView.tx||0)+right[0]*dRight+fwd[0]*dForward;planner3dView.tz=(planner3dView.tz||0)+right[1]*dRight+fwd[1]*dForward;planner3dView.ty=(planner3dView.ty||0)+dUp;planner3dClampTarget()}
   function planner3dWorldPerPixel(surface){const e=planner3dWebgl,h=Math.max(1,surface.getBoundingClientRect().height);return e?.visibleHeight?e.visibleHeight/h:.01}
+  // Camera position and axes from the current view numbers, without waiting for the next frame.
+  function planner3dCameraFrame(){
+    const e=planner3dWebgl;if(!e.ready||!e.baseDistance)return null;planner3dFoldPan();
+    const v=planner3dView,a=v.azimuth*Math.PI/180,l=v.elevation*Math.PI/180,distance=e.baseDistance/v.zoom,target=new THREE.Vector3(v.tx||0,e.baseTargetY+(v.ty||0),v.tz||0),back=new THREE.Vector3(Math.cos(a)*Math.cos(l),Math.sin(l),Math.sin(a)*Math.cos(l));
+    return{target,distance,back,position:target.clone().addScaledVector(back,distance),right:new THREE.Vector3(Math.sin(a),0,-Math.cos(a)),up:new THREE.Vector3(-Math.cos(a)*Math.sin(l),Math.cos(l),-Math.sin(a)*Math.sin(l)),tan:Math.tan(e.camera.fov*Math.PI/360)}
+  }
+  function planner3dSetCamera(target,distance){const e=planner3dWebgl,v=planner3dView;v.zoom=Math.max(.2,Math.min(12,e.baseDistance/distance));v.tx=target.x;v.ty=target.y-e.baseTargetY;v.tz=target.z;planner3dClampTarget()}
+  function planner3dBuildHitScene(context){
+    const m=planner3dMeters,c=context.center,box=(o,height)=>{const r=footprint(o);return new THREE.Box3(new THREE.Vector3(m(r.x-c[0]),0,m(r.y-c[1])),new THREE.Vector3(m(r.x+r.w-c[0]),m(height),m(r.y+r.h-c[1])))};
+    planner3dWebgl.hitBoxes=[...context.racks.map(o=>box(o,Number(o.heightMm)||1996)),...pstate().objects.filter(o=>o.kind==='column').map(o=>box(o,context.wallHeight))];
+    planner3dWebgl.hitWalls=context.poly.map((p,i)=>{const q=context.poly[(i+1)%context.poly.length];return[m(p[0]-c[0]),m(p[1]-c[1]),m(q[0]-c[0]),m(q[1]-c[1])]});planner3dWebgl.hitWallHeight=m(context.wallHeight);
+  }
+  // What is seen at a point of the picture (x, y from −1 to 1): a rack, a column, a far wall or the floor.
+  function planner3dSeenPoint(frame,x=0,y=0){
+    const e=planner3dWebgl,direction=frame.back.clone().negate().addScaledVector(frame.right,x*frame.tan*e.camera.aspect).addScaledVector(frame.up,y*frame.tan).normalize(),ray=new THREE.Ray(frame.position,direction),point=new THREE.Vector3();let best=direction.y<-1e-4?-frame.position.y/direction.y:Infinity;
+    (e.hitBoxes||[]).forEach(box=>{if(!box.containsPoint(ray.origin)&&ray.intersectBox(box,point))best=Math.min(best,point.distanceTo(ray.origin))});
+    (e.hitWalls||[]).forEach(([ax,az,bx,bz])=>{if((ax+bx)*frame.back.x+(az+bz)*frame.back.z>=0)return;const sx=bx-ax,sz=bz-az,det=direction.x*sz-direction.z*sx;if(Math.abs(det)<1e-9)return;const qx=ax-ray.origin.x,qz=az-ray.origin.z,t=(qx*sz-qz*sx)/det,u=(qx*direction.z-qz*direction.x)/det,h=ray.origin.y+direction.y*t;if(t>0&&u>=0&&u<=1&&h>=0&&h<=e.hitWallHeight)best=Math.min(best,t)});
+    return ray.at(Math.max(.2,Math.min(best,e.baseDistance*3)),new THREE.Vector3())
+  }
+  // Put the rotation point on what is in the center of the screen. The picture itself does not change.
+  function planner3dAnchorCenter(){const frame=planner3dCameraFrame();if(!frame)return;const e=planner3dWebgl,distance=Math.max(e.baseDistance/12,Math.min(e.baseDistance/.2,planner3dSeenPoint(frame).distanceTo(frame.position)));planner3dSetCamera(frame.position.clone().addScaledVector(frame.back,-distance),distance)}
   function planner3dZoomAt(factor,clientX,clientY,surface){
-    const e=planner3dWebgl,old=planner3dView.zoom,next=Math.max(.2,Math.min(12,old*factor));if(Math.abs(next-old)<1e-6)return;
-    if(e?.ready&&e.camera&&e.target&&surface.id==='planner3dCanvas'){
-      planner3dFoldPan();const rect=surface.getBoundingClientRect(),ndc=new THREE.Vector2((clientX-rect.left)/rect.width*2-1,-(clientY-rect.top)/rect.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(ndc,e.camera);
-      const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-e.target.y),hit=new THREE.Vector3();
-      if(ray.ray.intersectPlane(plane,hit)&&hit.distanceTo(e.target)<200){const k=1-old/next;planner3dView.tx=(planner3dView.tx||0)+(hit.x-e.target.x)*k;planner3dView.tz=(planner3dView.tz||0)+(hit.z-e.target.z)*k;planner3dClampTarget()}
-    }
-    planner3dView.zoom=next;
+    const frame=surface.id==='planner3dCanvas'?planner3dCameraFrame():null;if(!frame){planner3dView.zoom=Math.max(.2,Math.min(12,planner3dView.zoom*factor));return}
+    planner3dAnchorCenter();const now=planner3dCameraFrame(),rect=surface.getBoundingClientRect(),seen=planner3dSeenPoint(now,(clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),base=planner3dWebgl.baseDistance,distance=Math.max(base/12,Math.min(base/.2,now.distance/factor));
+    planner3dSetCamera(seen.clone().addScaledVector(now.target.clone().sub(seen),distance/now.distance),distance);
+  }
+  // Drag in the plane of the screen; the camera never goes under the floor.
+  function planner3dDragScene(d,sx,sy){
+    const frame=planner3dCameraFrame();if(!frame)return;const k=2*d.depth*frame.tan/Math.max(1,d.surface.getBoundingClientRect().height),target=frame.target.clone().addScaledVector(frame.right,-sx*k).addScaledVector(frame.up,sy*k);
+    target.y=Math.max(target.y,.15-frame.back.y*frame.distance);planner3dSetCamera(target,frame.distance);
   }
   [$('#planner3dCanvas'),$('#planner3dSvg')].filter(Boolean).forEach(surface=>{
     surface.addEventListener('contextmenu',e=>e.preventDefault());
     surface.addEventListener('pointerdown',e=>{
       if(planner3dDrag||![0,1,2].includes(e.button))return;
       const rect=surface.getBoundingClientRect(),matrix=surface.id==='planner3dSvg'?surface.getScreenCTM():null,panScale=matrix?1/(Math.hypot(matrix.a,matrix.b)*760):1/Math.max(1,rect.height);
-      const mode=e.button===2||e.button===1||(e.button===0&&e.altKey)?'rotate':(e.button===0&&e.shiftKey)?'lift':'pan';planner3dStopInertia();
-      planner3dFoldPan();
-      planner3dDrag={mode,pointerId:e.pointerId,start:[e.clientX,e.clientY],last:[e.clientX,e.clientY],azimuth:planner3dView.azimuth,elevation:planner3dView.elevation,panX:planner3dView.panX,panY:planner3dView.panY,panScale,surface,svg:!!matrix};
+      const mode=e.button===2||e.button===1||(e.button===0&&e.altKey)?'rotate':(e.button===0&&e.shiftKey)?'floor':'pan';planner3dStopInertia();
+      planner3dFoldPan();const frame=matrix?null:planner3dCameraFrame(),depth=frame?Math.min(frame.distance*3,planner3dSeenPoint(frame,(e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2).sub(frame.position).dot(frame.back)*-1):0;
+      planner3dDrag={mode,pointerId:e.pointerId,start:[e.clientX,e.clientY],last:[e.clientX,e.clientY],azimuth:planner3dView.azimuth,elevation:planner3dView.elevation,panX:planner3dView.panX,panY:planner3dView.panY,panScale,depth,surface,svg:!!matrix};
       surface.classList.add('dragging');surface.dataset.mode=mode;try{surface.setPointerCapture(e.pointerId)}catch(_){ }e.preventDefault();
     });
     surface.addEventListener('lostpointercapture',e=>{if(planner3dDrag?.pointerId===e.pointerId)finishPlanner3dDrag()});
@@ -4734,13 +4933,14 @@ function renderCatalog(){
   });
   let planner3dInertia=0;
   function planner3dStopInertia(){cancelAnimationFrame(planner3dInertia);planner3dInertia=0}
-  function planner3dStartInertia(v){planner3dStopInertia();let [va,ve]=v;const step=()=>{va*=.88;ve*=.88;if(Math.abs(va)<.03&&Math.abs(ve)<.03){planner3dInertia=0;planner3dEndInteraction();return}planner3dView.azimuth=((planner3dView.azimuth+va+540)%360)-180;planner3dView.elevation=Math.max(2,Math.min(89,planner3dView.elevation+ve));planner3dRequestRender(true);planner3dInertia=requestAnimationFrame(step)};planner3dInertia=requestAnimationFrame(step)}
+  function planner3dStartInertia(v){planner3dStopInertia();let [va,ve]=v,last=performance.now();const step=now=>{const dt=Math.max(1,Math.min(100,now-last)),k=Math.exp(-dt/70);last=now;va*=k;ve*=k;if(Math.abs(va)<.05&&Math.abs(ve)<.05){planner3dInertia=0;planner3dEndInteraction();return}planner3dView.azimuth=((planner3dView.azimuth+va*dt/16+540)%360)-180;planner3dView.elevation=Math.max(2,Math.min(89,planner3dView.elevation+ve*dt/16));planner3dRequestRender(true);planner3dInertia=requestAnimationFrame(step)};planner3dInertia=requestAnimationFrame(step)}
   {let hinted=false;document.addEventListener('pointerdown',e=>{if(hinted||e.button!==2||!e.target.closest?.('#planner3dCanvas'))return;if(!/YaBrowser|OPR\/|Opera|Vivaldi/.test(navigator.userAgent))return;hinted=true;try{if(localStorage.getItem('ma3dGestureHint'))return;localStorage.setItem('ma3dGestureHint','1')}catch(_){}toast('Если правая кнопка открывает жесты браузера — вращайте колёсиком мыши (зажать и вести) или левой кнопкой с Alt','warn')},true)}
   function finishPlanner3dDrag(){if(!planner3dDrag)return;if(planner3dDrag.mode==='rotate'&&planner3dDrag.vel&&performance.now()-(planner3dDrag.lastT||0)<60)planner3dStartInertia(planner3dDrag.vel);planner3dDrag.surface?.classList.remove('dragging');if(planner3dDrag.surface)delete planner3dDrag.surface.dataset.mode;planner3dDrag=null;planner3dEndInteraction()}
   window.addEventListener('pointermove',e=>{
     const d=planner3dDrag;if(!d||d.pointerId!==e.pointerId)return;
-    const dx=e.clientX-d.start[0],dy=e.clientY-d.start[1],sx=e.clientX-d.last[0],sy=e.clientY-d.last[1];d.last=[e.clientX,e.clientY];
+    const dx=e.clientX-d.start[0],dy=e.clientY-d.start[1],sx=e.clientX-d.last[0],sy=e.clientY-d.last[1];d.last=[e.clientX,e.clientY];if(!sx&&!sy)return;
     if(d.mode==='rotate'){
+      if(!d.anchored){d.anchored=true;planner3dAnchorCenter()}
       // OrbitControls feel: a full drag across the view height turns 360°.
       const h=Math.max(300,d.surface.getBoundingClientRect().height),ka=360/h,ke=180/h;
       planner3dView.azimuth=((planner3dView.azimuth+sx*ka+540)%360)-180;planner3dView.elevation=Math.max(2,Math.min(89,planner3dView.elevation-sy*ke));
@@ -4748,9 +4948,8 @@ function renderCatalog(){
     }else if(d.svg){
       planner3dView.panX=Math.max(-6,Math.min(6,d.panX+dx*d.panScale));planner3dView.panY=Math.max(-6,Math.min(6,d.panY+dy*d.panScale));
     }else{
-      const k=planner3dWorldPerPixel(d.surface);
-      if(d.mode==='lift')planner3dMove(0,0,sy*k);
-      else{const el=Math.max(.25,Math.sin(planner3dView.elevation*Math.PI/180));planner3dMove(-sx*k,sy*k/el,0)}
+      if(d.mode==='pan')planner3dDragScene(d,sx,sy);
+      else{const k=planner3dWorldPerPixel(d.surface),el=Math.max(.25,Math.sin(planner3dView.elevation*Math.PI/180));planner3dMove(-sx*k,sy*k/el,0)}
     }
     planner3dRequestRender(true);e.preventDefault();
   },{passive:false});
@@ -4758,6 +4957,7 @@ function renderCatalog(){
   window.addEventListener('pointercancel',e=>{if(planner3dDrag?.pointerId===e.pointerId)finishPlanner3dDrag()});
   window.addEventListener('keydown',e=>{
     if(!$('#planner3dModal')?.classList.contains('open')||e.ctrlKey||e.metaKey||(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&document.activeElement?.type!=='range'))return;
+    if(/^(Arrow|Key[ZC]$|Equal|Minus|Numpad(Add|Subtract))/.test(e.code)){planner3dStopInertia();planner3dAnchorCenter()}
     const k=e.code,fast=e.shiftKey?3:1,step=Math.max(.25,(planner3dWebgl?.camDistance||8)*.08)*fast;let handled=true;
     if(k==='ArrowLeft'){planner3dView.azimuth=((planner3dView.azimuth+6*fast+540)%360)-180}
     else if(k==='ArrowRight'){planner3dView.azimuth=((planner3dView.azimuth-6*fast+540)%360)-180}
