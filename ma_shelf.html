@@ -1485,17 +1485,20 @@ body.planner-focus .planner-toolbar.planner-toolbar-narrow .planner-rail-aisle-c
 .planner-opening-props .planner-opening-note{grid-column:1/-1;color:#657287;font-size:10px;line-height:1.35}
 .planner-opening-props .field.hidden{display:none}
 .planner-svg .wall-opening-hit{fill:transparent;stroke:transparent;pointer-events:all}
-.planner-svg .wall-opening-gap{stroke:#fbfdff;stroke-width:22;stroke-linecap:square;vector-effect:non-scaling-stroke;pointer-events:none}
-.planner-svg .door-swing-fill{fill:#f7b548;fill-opacity:.15;stroke:none;pointer-events:none}
-.planner-svg .door-swing-arc{fill:none;stroke:#bd7300;stroke-width:2;stroke-dasharray:9 7;vector-effect:non-scaling-stroke;pointer-events:none}
-.planner-svg .door-leaf{stroke:#8b5200;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
-.planner-svg .door-jamb{stroke:#5f6875;stroke-width:8;stroke-linecap:square;vector-effect:non-scaling-stroke;pointer-events:none}
-.planner-svg .door-hinge{fill:#fff;stroke:#8b5200;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
-.planner-svg .window-frame{fill:#dff5ff;fill-opacity:.82;stroke:#1683a7;stroke-width:5;vector-effect:non-scaling-stroke;pointer-events:none}
-.planner-svg .window-glass{stroke:#64b7d1;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
-.planner-svg .opening-label{font-size:60px;fill:#34425a;stroke-width:9}
-.plan-object.selected .door-leaf,.plan-object.selected .window-frame{stroke:#2455d6}
-.plan-object.invalid .door-leaf,.plan-object.invalid .window-frame{stroke:#c5363f}
+.planner-svg .wall-opening-gap{fill:#fbfdff;stroke:none;pointer-events:none}
+.planner-svg .door-swing-fill{fill:#4a6fb5;fill-opacity:.07;stroke:none;pointer-events:none}
+.planner-svg .door-swing-arc{fill:none;stroke:#7488a6;stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-svg .door-threshold{fill:none;stroke:#a9b6c7;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-svg .door-leaf{fill:#fff;stroke:#344866;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-svg .door-jamb{fill:#344866;stroke:none;pointer-events:none}
+.planner-svg .window-frame{fill:#eaf4fb;stroke:#344866;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-svg .window-glass{fill:none;stroke:#4a93bd;stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-svg .window-sill{fill:none;stroke:#7488a6;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-svg .opening-label{fill:#40505e;stroke:#fbfdff;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke;text-anchor:middle;font-family:Inter,Arial,sans-serif;font-weight:600;pointer-events:none}
+.plan-object.selected .door-leaf,.plan-object.selected .window-frame{fill:#dfe8ff;stroke:#2455d6;stroke-width:2.4}
+.plan-object.selected .door-swing-arc{stroke:#2455d6}.plan-object.selected .door-swing-fill{fill-opacity:.13}
+.plan-object.invalid .door-leaf,.plan-object.invalid .window-frame{fill:#fdecec;stroke:#c5363f}
+.plan-object.invalid .door-swing-arc{stroke:#c5363f}.plan-object.invalid .door-swing-fill{fill:#c5363f}
 @media(max-width:820px){.planner-opening-props{grid-template-columns:1fr}}
 </style>
 <style id="ui-stability-v1">
@@ -4107,7 +4110,7 @@ init();
       if(!duplicate)out+=cadChain(info.a,u,n,[0,info.length],M.base+level*M.step,M,{cls:'cad-dim-overall room-cad-dimension',title:len=>`Стена ${i+1}: ${Math.round(len)} мм`});
       walls.push({i,len:info.length,ux:info.ux,uy:info.uy,mx:(info.a[0]+info.b[0])/2,my:(info.a[1]+info.b[1])/2,shown:!duplicate});
       // Wall number tag (used by the door/window "Стена N" selector)
-      const tx=(info.a[0]+info.b[0])/2-n[0]*M.u*15,ty=(info.a[1]+info.b[1])/2-n[1]*M.u*15;
+      const taken=ps.objects.filter(o=>(o.kind==='door'||isHeater(o))&&Number(o.wallIndex)===i&&Number.isFinite(Number(o.wallT))).map(o=>[Number(o.wallT)*info.length-Number(o.width)/2-M.u*12,Number(o.wallT)*info.length+Number(o.width)/2+M.u*12]),at=[info.length/2,...taken.flat().filter(c=>c>M.u*16&&c<info.length-M.u*16).sort((x,y)=>Math.abs(x-info.length/2)-Math.abs(y-info.length/2))].find(c=>!taken.some(([from,to])=>c>from+.5&&c<to-.5))??info.length/2,tx=info.a[0]+u[0]*at-n[0]*M.u*15,ty=info.a[1]+u[1]*at-n[1]*M.u*15;
       tags+=`<g class="cad-wall-tag"><circle cx="${tx}" cy="${ty}" r="${M.u*8}"/><text x="${tx}" y="${ty+M.u*3.6}" font-size="${M.u*10}">${i+1}</text><title>Стена ${i+1}</title></g>`;
     });
     out+=tags;
@@ -4205,12 +4208,15 @@ init();
     const isRack=o.kind==='archive',sectionSource=isRack?rackSectionWidths(o):[],objectWidth=isRack?actualRackWidth(sectionSource,o.rackType):Number(o.width),objectDepth=isRack?actualDepth(o.depthMm,o.rackType):Number(o.depth),r=footprint(o),sel=o.id===pstate().selectedId,cls=`plan-object ${sel?'selected':''} ${invalid?'invalid':''}`,cx=o.cx,cy=o.cy,rot=Number(o.rotation)||0;let details='',bodyClass='archive-body',labelX=0;
     if(isWallOpening(o)){
       const wallNo=Number.isInteger(Number(o.wallIndex))?Number(o.wallIndex)+1:'—',title=`${o.label} · стена ${wallNo} · проём ${Math.round(objectWidth)} × ${Math.round(Number(o.heightMm)||0)} мм`;
+      // Sizes in screen pixels (u), so that the symbol always matches the drawn wall thickness.
+      const u=cadMetrics().u,wall=u*10,jamb=u*3,size=`${Math.round(objectWidth)}×${Math.round(Number(o.heightMm)||0)}`,fits=(text,px)=>String(text).length*u*6<px,text=(x,y,angle,rows)=>`<text class="opening-label" transform="translate(${x} ${y}) rotate(${angle-rot})" font-size="${u*10.5}">${rows.map((row,i)=>`<tspan x="0" y="${u*(3.6+(i-(rows.length-1)/2)*12.5)}">${esc(row)}</tspan>`).join('')}</text>`;
       if(o.kind==='door'){
-        const w=objectWidth,d=objectDepth,wallY=-d/2,hingeLeft=o.hingeSide!=='right',hingeX=hingeLeft?-w/2:w/2,closedX=-hingeX,openY=wallY+w,sweep=hingeLeft?1:0,sector=`M ${hingeX} ${wallY} L ${closedX} ${wallY} A ${w} ${w} 0 0 ${sweep} ${hingeX} ${openY} Z`,arc=`M ${closedX} ${wallY} A ${w} ${w} 0 0 ${sweep} ${hingeX} ${openY}`;
-        return `<g class="${cls} wall-opening door-opening" data-planner-object="${o.id}" transform="translate(${cx} ${cy}) rotate(${rot})"><title>${esc(title)} · петли ${hingeLeft?'слева':'справа'} · открывание ${o.swingDirection==='out'?'наружу':'в помещение'}</title><rect class="wall-opening-hit" x="${-w/2}" y="${-d/2}" width="${w}" height="${d}"/><line class="wall-opening-gap" x1="${-w/2}" y1="${wallY}" x2="${w/2}" y2="${wallY}"/><path class="door-swing-fill" d="${sector}"/><path class="door-swing-arc" d="${arc}"/><line class="door-leaf" x1="${hingeX}" y1="${wallY}" x2="${hingeX}" y2="${openY}"/><line class="door-jamb" x1="${-w/2}" y1="${wallY-30}" x2="${-w/2}" y2="${wallY+30}"/><line class="door-jamb" x1="${w/2}" y1="${wallY-30}" x2="${w/2}" y2="${wallY+30}"/><circle class="door-hinge" cx="${hingeX}" cy="${wallY}" r="15"/><text class="object-label opening-label" x="0" y="${wallY-82}">${esc(o.label)}</text>${sel?`<circle class="planner-handle" cx="${hingeX}" cy="${openY}" r="38"/>`:''}</g>`;
+        const w=objectWidth,d=objectDepth,wallY=-d/2,hingeLeft=o.hingeSide!=='right',side=hingeLeft?1:-1,hingeX=-side*w/2,closedX=-hingeX,openY=wallY+w,sweep=hingeLeft?1:0,arcPath=`A ${w} ${w} 0 0 ${sweep} ${hingeX} ${openY}`,sector=`M ${hingeX} ${wallY} L ${closedX} ${wallY} ${arcPath} Z`,leaf=Math.max(40,u*4),out=o.swingDirection==='out',room=w*.8;
+        const name=fits(o.label,room)?o.label:'Дверь',rows=fits(size,room)?[name,size]:fits(name,room)?[name]:[],label=!rows.length?'':out?text(0,wallY-u*(rows.length>1?22:16),0,rows):text(hingeX+side*w*.44,wallY+w*.4,0,rows);
+        return `<g class="${cls} wall-opening door-opening" data-planner-object="${o.id}" transform="translate(${cx} ${cy}) rotate(${rot})"><title>${esc(title)} · петли ${hingeLeft?'слева':'справа'} · открывание ${out?'наружу':'в помещение'}</title><rect class="wall-opening-hit" x="${-w/2}" y="${-d/2}" width="${w}" height="${d}"/><path class="door-swing-fill" d="${sector}"/><rect class="wall-opening-gap" x="${-w/2}" y="${wallY-wall/2}" width="${w}" height="${wall}"/><path class="door-threshold" d="M${-w/2} ${wallY-wall/2}H${w/2}M${-w/2} ${wallY+wall/2}H${w/2}"/><path class="door-swing-arc" d="M ${closedX} ${wallY} ${arcPath}"/><rect class="door-leaf" x="${hingeLeft?hingeX:hingeX-leaf}" y="${wallY}" width="${leaf}" height="${w}"/>${[-w/2-jamb,w/2].map(x=>`<rect class="door-jamb" x="${x}" y="${wallY-wall/2-u}" width="${jamb}" height="${wall+u*2}"/>`).join('')}${label}${sel?`<circle class="planner-handle" cx="${hingeX}" cy="${openY}" r="38"/>`:''}</g>`;
       }
-      const w=objectWidth,d=Math.max(60,objectDepth),hitDepth=Math.max(220,d);
-      return `<g class="${cls} wall-opening window-opening" data-planner-object="${o.id}" transform="translate(${cx} ${cy}) rotate(${rot})"><title>${esc(title)} · подоконник ${Math.round(Number(o.sillMm)||0)} мм</title><rect class="wall-opening-hit" x="${-w/2}" y="${-hitDepth/2}" width="${w}" height="${hitDepth}"/><line class="wall-opening-gap" x1="${-w/2}" y1="0" x2="${w/2}" y2="0"/><rect class="window-frame" x="${-w/2}" y="${-d/2}" width="${w}" height="${d}"/><line class="window-glass" x1="${-w/2+22}" y1="${-d*.18}" x2="${w/2-22}" y2="${-d*.18}"/><line class="window-glass" x1="${-w/2+22}" y1="${d*.18}" x2="${w/2-22}" y2="${d*.18}"/><line class="window-glass" x1="0" y1="${-d/2}" x2="0" y2="${d/2}"/><text class="object-label opening-label" x="0" y="${-d/2-78}">${esc(o.label)}</text>${sel?`<circle class="planner-handle" cx="${w/2}" cy="0" r="38"/>`:''}</g>`;
+      const w=objectWidth,hitDepth=Math.max(220,objectDepth),wallInfo=plannerWallInfo(Number(o.wallIndex)),angle=rot*Math.PI/180,inside=wallInfo&&-Math.sin(angle)*wallInfo.nx+Math.cos(angle)*wallInfo.ny<0?-1:1,sashes=w<800?1:w<=1800?2:3,textAngle=((rot%180)+180)%180,along=textAngle>=89.99?textAngle-180:textAngle,full=`${o.label} · ${size}`,caption=[full,`Окно ${size}`,size].find(x=>fits(x,w));
+      return `<g class="${cls} wall-opening window-opening" data-planner-object="${o.id}" transform="translate(${cx} ${cy}) rotate(${rot})"><title>${esc(title)} · подоконник ${Math.round(Number(o.sillMm)||0)} мм</title><rect class="wall-opening-hit" x="${-w/2}" y="${-hitDepth/2}" width="${w}" height="${hitDepth}"/><rect class="window-frame" x="${-w/2}" y="${-wall/2}" width="${w}" height="${wall}"/><path class="window-glass" d="M${-w/2} ${-u*1.4}H${w/2}M${-w/2} ${u*1.4}H${w/2}"/>${Array.from({length:sashes-1},(_,i)=>`<rect class="door-jamb" x="${-w/2+w*(i+1)/sashes-u}" y="${-u*3}" width="${u*2}" height="${u*6}"/>`).join('')}<path class="window-sill" d="M${-w/2-u*5} ${inside*u*7.5}H${w/2+u*5}"/>${[-w/2-jamb,w/2].map(x=>`<rect class="door-jamb" x="${x}" y="${-wall/2-u}" width="${jamb}" height="${wall+u*2}"/>`).join('')}${caption?text(0,-inside*u*14,along,[caption]):''}${sel?`<circle class="planner-handle" cx="${w/2}" cy="0" r="38"/>`:''}</g>`;
     }
     if(o.kind==='group'){bodyClass='group-body';const rowDepth=Number(o.rowDepth)||600,rows=(Number(o.mobileRows)||0)+(Number(o.stationaryRows)||0);for(let i=1;i<rows;i++){const yy=-objectDepth/2+i*rowDepth;details+=`<line class="object-detail aisle-detail" x1="${-objectWidth/2}" y1="${yy}" x2="${objectWidth/2}" y2="${yy}"/>`}if(Number(o.aisle)>0){const ay=objectDepth/2-Number(o.aisle);details+=`<rect class="aisle-body" x="${-objectWidth/2}" y="${ay}" width="${objectWidth}" height="${o.aisle}"/><text class="object-label object-sub" x="0" y="${ay+o.aisle/2}">проход ${o.aisle}</text>`}}
     else if(isRack){bodyClass='rack-footprint';details=archiveTopMarkup(o);
@@ -4884,66 +4890,98 @@ init();
     if(colorSpace)texture.colorSpace=THREE.SRGBColorSpace;
     texture.anisotropy=4;texture.needsUpdate=true;return texture
   }
-  function planner3dEnvironmentMap(){
-    const faces=[['#edf3f8','#aebbc6'],['#dfe8ef','#9aa9b5'],['#ffffff','#d9e2e8'],['#aab5be','#69747d'],['#f7efe4','#aab7c2'],['#e8f0f6','#84939f']].map(([top,bottom])=>{
-      const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const context=canvas.getContext('2d'),gradient=context.createLinearGradient(0,0,0,64);
-      gradient.addColorStop(0,top);gradient.addColorStop(1,bottom);context.fillStyle=gradient;context.fillRect(0,0,64,64);return canvas
-    });
-    const texture=new THREE.CubeTexture(faces);texture.colorSpace=THREE.SRGBColorSpace;texture.needsUpdate=true;return texture
+  // What metal and paint reflect: a light room with ceiling lamps and a bright window side.
+  function planner3dEnvironmentMap(renderer){
+    const scene=new THREE.Scene(),made=[],add=(color,level,size,position)=>{const material=new THREE.MeshBasicMaterial({color:new THREE.Color(color).multiplyScalar(level),side:THREE.DoubleSide}),geometry=new THREE.BoxGeometry(...size),mesh=new THREE.Mesh(geometry,material);mesh.position.set(...position);scene.add(mesh);made.push(material,geometry)};
+    add('#e9e6df',.62,[20,8,20],[0,2.6,0]);add('#8f9294',.5,[19.8,.1,19.8],[0,-1.3,0]);
+    [-6,-2,2,6].forEach(x=>add('#fffaf0',7,[.7,.1,13],[x,6.4,0]));add('#dcebff',3.2,[.1,3,9],[-9.8,2.4,1]);add('#5c6064',.5,[.1,5,2],[9.8,1.4,-4]);add('#5c6064',.5,[2,5,.1],[3,1.4,9.8]);
+    const generator=new THREE.PMREMGenerator(renderer),texture=generator.fromScene(scene,.03).texture;generator.dispose();made.forEach(item=>item.dispose());return texture
   }
   function planner3dMaterialPack(){
-    const floorTexture=planner3dTexture(384,(context,size)=>{
-      context.fillStyle='#8d959b';context.fillRect(0,0,size,size);
-      for(let i=0;i<3600;i++){const shade=118+Math.round(Math.random()*48),alpha=.025+Math.random()*.095;context.fillStyle=`rgba(${shade},${shade},${shade-4},${alpha})`;const radius=.35+Math.random()*1.35;context.beginPath();context.arc(Math.random()*size,Math.random()*size,radius,0,Math.PI*2);context.fill()}
-      context.strokeStyle='rgba(106,113,116,.12)';context.lineWidth=2;[0,size/2,size-1].forEach(value=>{context.beginPath();context.moveTo(value,0);context.lineTo(value,size);context.stroke();context.beginPath();context.moveTo(0,value);context.lineTo(size,value);context.stroke()});
-      context.strokeStyle='rgba(255,255,255,.28)';context.lineWidth=1;context.strokeRect(2,2,size-4,size-4)
+    // Always the same pattern, so that two pictures of one project do not differ.
+    let seed=7;const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+    const speckle=(context,size,count,low,high,alpha,radius)=>{for(let i=0;i<count;i++){const shade=low+Math.round(random()*(high-low));context.fillStyle=`rgba(${shade},${shade},${shade-3},${alpha*random()})`;context.beginPath();context.arc(random()*size,random()*size,.3+random()*radius,0,7);context.fill()}};
+    // One picture is 1.2 m wide: four porcelain tiles 600 x 600 mm.
+    const tile=(context,size,draw)=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++)draw(i*size/2,j*size/2,size/2)};
+    const floorTexture=planner3dTexture(1024,(context,size)=>{
+      tile(context,size,(x,y,w)=>{const tone=Math.round(random()*4);context.fillStyle=`rgb(${163+tone},${162+tone},${158+tone})`;context.fillRect(x,y,w,w)});
+      speckle(context,size,9000,95,205,.22,1.1);
+      for(let i=0;i<26;i++){const x=random()*size,y=random()*size,w=60+random()*150,cloud=context.createRadialGradient(x,y,0,x,y,w),light=random()>.5;cloud.addColorStop(0,light?'rgba(255,255,255,.03)':'rgba(70,70,72,.025)');cloud.addColorStop(1,'rgba(128,128,128,0)');context.fillStyle=cloud;context.fillRect(x-w,y-w,w*2,w*2)}
+      tile(context,size,(x,y,w)=>{context.strokeStyle='#6a6964';context.lineWidth=5;context.strokeRect(x,y,w,w)});
     },true);
-    floorTexture.repeat.set(4.2,4.2);
-    const floorBump=planner3dTexture(192,(context,size)=>{
-      const image=context.createImageData(size,size);for(let i=0;i<image.data.length;i+=4){const value=116+Math.round(Math.random()*26);image.data[i]=image.data[i+1]=image.data[i+2]=value;image.data[i+3]=255}context.putImageData(image,0,0);
-      context.strokeStyle='rgb(72,72,72)';context.lineWidth=2;[0,size/2,size-1].forEach(value=>{context.beginPath();context.moveTo(value,0);context.lineTo(value,size);context.stroke();context.beginPath();context.moveTo(0,value);context.lineTo(size,value);context.stroke()})
-    });
-    floorBump.repeat.set(4.2,4.2);
-    const labelTexture=planner3dTexture(256,(context,size)=>{
-      context.fillStyle='#f7f4e9';context.fillRect(0,0,size,size);
-      context.strokeStyle='#b7ae90';context.lineWidth=8;context.strokeRect(8,8,size-16,size-16);
-      context.fillStyle='#1d3859';context.fillRect(23,25,size-46,24);
-      context.fillStyle='#17314f';context.font='700 31px Arial';context.textAlign='center';context.textBaseline='middle';context.fillText('КОРОНА',size/2,size*.44);
-      context.fillStyle='#77849a';context.fillRect(38,size*.60,size-76,5);context.fillRect(38,size*.69,size-76,5);context.fillRect(38,size*.78,size-76,5)
+    floorTexture.repeat.set(1/1.2,1/1.2);floorTexture.anisotropy=8;
+    const floorRoughness=planner3dTexture(512,(context,size)=>{context.fillStyle='rgb(128,128,128)';context.fillRect(0,0,size,size);speckle(context,size,2600,105,160,.5,2.4);tile(context,size,(x,y,w)=>{context.strokeStyle='#fff';context.lineWidth=2;context.strokeRect(x,y,w,w)})});
+    floorRoughness.repeat.copy(floorTexture.repeat);
+    const plaster=planner3dTexture(512,(context,size)=>{context.fillStyle='#808080';context.fillRect(0,0,size,size);speckle(context,size,12000,70,190,.4,1.7)});plaster.repeat.set(1.4,1.4);
+    const paint=planner3dTexture(256,(context,size)=>{context.fillStyle='#808080';context.fillRect(0,0,size,size);speckle(context,size,9000,60,200,.5,.8)});paint.repeat.set(5,5);
+    const wood=planner3dTexture(512,(context,size)=>{
+      context.fillStyle='#c39a6b';context.fillRect(0,0,size,size);
+      for(let i=0;i<230;i++){const x=random()*size,wave=3+random()*9,phase=random()*7,dark=random()>.42;context.strokeStyle=dark?`rgba(112,72,36,${.05+random()*.17})`:`rgba(240,208,160,${.05+random()*.14})`;context.lineWidth=.6+random()*2.6;context.beginPath();for(let y=0;y<=size;y+=16)context.lineTo(x+Math.sin(y/size*Math.PI*2+phase)*wave,y);context.stroke()}
     },true);
-    labelTexture.repeat.set(1,1);
-    const coated=(options={})=>new THREE.MeshStandardMaterial({roughness:.47,metalness:.26,envMapIntensity:.72,...options});
-    const folders=['#183f72','#20314e','#1e6570','#713044','#315c45','#77551f'].map(color=>coated({color,metalness:.04,roughness:.7,envMapIntensity:.42}));
+    const sky=planner3dTexture(256,(context,size)=>{
+      const light=context.createLinearGradient(0,0,0,size);light.addColorStop(0,'#93bfe8');light.addColorStop(.5,'#c6dff3');light.addColorStop(.74,'#ebf3f5');light.addColorStop(1,'#dfe6dc');context.fillStyle=light;context.fillRect(0,0,size,size);
+      for(let i=0;i<34;i++){context.fillStyle=`rgba(${142+random()*30},${166+random()*22},${146+random()*20},.42)`;context.beginPath();context.arc(i*8,size*(.9+random()*.08),18+random()*22,0,7);context.fill()}
+    },true);sky.wrapS=sky.wrapT=THREE.ClampToEdgeWrapping;
+    // Darkening where two surfaces meet: strongest at the bottom of the picture.
+    const shade=planner3dTexture(64,(context,size)=>{const dark=context.createLinearGradient(0,size,0,0);dark.addColorStop(0,'rgba(38,36,33,.3)');dark.addColorStop(.3,'rgba(38,36,33,.11)');dark.addColorStop(1,'rgba(38,36,33,0)');context.fillStyle=dark;context.fillRect(0,0,size,size)},true);shade.wrapS=shade.wrapT=THREE.ClampToEdgeWrapping;
+    const spine=planner3dTexture(256,(context,size)=>{
+      context.clearRect(0,0,size,size);context.fillStyle='#f3f0e6';context.fillRect(34,24,size-68,118);context.fillStyle='#23405f';context.fillRect(34,24,size-68,20);
+      context.fillStyle='#22364d';context.font='700 34px Arial';context.textAlign='center';context.textBaseline='middle';context.fillText('КОРОНА',size/2,70,size-88);
+      context.fillStyle='#8b93a0';[94,108,122].forEach((y,i)=>context.fillRect(56,y,size-112-i*22,5));
+      context.fillStyle='#c9cdd0';context.beginPath();context.ellipse(size/2,204,44,15,0,0,7);context.fill();context.fillStyle='#17191c';context.beginPath();context.ellipse(size/2,204,29,9.5,0,0,7);context.fill()
+    },true);spine.wrapS=spine.wrapT=THREE.ClampToEdgeWrapping;
+    const standard=options=>new THREE.MeshStandardMaterial(options),coated=options=>standard({roughness:.42,metalness:.08,envMapIntensity:.8,...options});
+    const folders=['#1f3a5f','#262b33','#2f5d62','#6a2c36','#3b5a43','#6d5530'].map(color=>standard({color,metalness:0,roughness:.62,envMapIntensity:.6}));
     return{
-      floor:new THREE.MeshStandardMaterial({color:0x9ea6ad,map:floorTexture,bumpMap:floorBump,bumpScale:.018,roughness:.9,metalness:.025,envMapIntensity:.28}),
-      wall:new THREE.MeshStandardMaterial({color:0xc2cad2,roughness:.88,metalness:0,envMapIntensity:.15}),
-      wallSide:new THREE.MeshStandardMaterial({color:0xb4bec7,roughness:.86,metalness:.015,envMapIntensity:.18}),
-      metal:coated({color:0xc5c7c8,metalness:.22,roughness:.49}),
-      metalLight:coated({color:0xdcdedf,metalness:.2,roughness:.46}),
-      metalDark:coated({color:0x727a7e,metalness:.35,roughness:.42}),
-      drive:coated({color:0x969d9f,metalness:.24,roughness:.46}),
-      post:coated({color:0x71797c,metalness:.4,roughness:.39}),
-      base:coated({color:0x3e484f,metalness:.48,roughness:.36}),
-      rail:coated({color:0xc8cdd0,metalness:.86,roughness:.21,envMapIntensity:1.05}),
-      railBed:new THREE.MeshStandardMaterial({color:0x303942,roughness:.48,metalness:.55}),
-      hole:new THREE.MeshStandardMaterial({color:0x20262b,roughness:.55,metalness:.32}),
-      panelInset:coated({color:0x888f92,metalness:.28,roughness:.5}),
-      wheel:coated({color:0xe2e5e6,metalness:.72,roughness:.25,envMapIntensity:1.05}),
-      wheelDark:coated({color:0x34393d,metalness:.48,roughness:.31}),
+      floor:standard({color:0xd2d1ce,map:floorTexture,roughnessMap:floorRoughness,roughness:.78,metalness:0,envMapIntensity:.75}),
+      wall:standard({color:0xe3ded3,bumpMap:plaster,bumpScale:.35,roughness:.94,metalness:0,envMapIntensity:.62}),
+      wallCut:standard({color:0x6b7178,roughness:.9,metalness:0,envMapIntensity:.5}),
+      slab:standard({color:0xaaa9a5,roughness:.95,metalness:0,envMapIntensity:.5}),
+      skirting:standard({color:0xf2f0ea,roughness:.5,metalness:0,envMapIntensity:.7}),
+      shade:new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}),
+      metal:coated({color:0xc3c8c9}),
+      metalLight:coated({color:0xd3d7d7,bumpMap:paint,bumpScale:.12}),
+      metalDark:coated({color:0x5d656a,metalness:.3}),
+      drive:coated({color:0x969d9f,metalness:.24}),
+      post:coated({color:0x71797c,metalness:.4}),
+      base:coated({color:0x343c42,metalness:.35}),
+      rail:standard({color:0xd5d9dc,metalness:.95,roughness:.24,envMapIntensity:1.1}),
+      railBed:standard({color:0x4a5157,roughness:.5,metalness:.6}),
+      hole:standard({color:0x20262b,roughness:.55,metalness:.32}),
+      wheel:standard({color:0xe4e7e9,metalness:.95,roughness:.16,envMapIntensity:1.15}),
+      wheelDark:standard({color:0x1d2023,metalness:.05,roughness:.46}),
       folders,
-      folderLabel:new THREE.MeshBasicMaterial({map:labelTexture,side:THREE.DoubleSide,toneMapped:false}),
-      aisle:new THREE.MeshStandardMaterial({color:0x5fbd9c,transparent:true,opacity:.32,roughness:.82,depthWrite:false}),
-      zone:new THREE.MeshStandardMaterial({color:0xe46a72,transparent:true,opacity:.32,roughness:.82,depthWrite:false}),
-      doorLeaf:coated({color:0xb9783e,metalness:.03,roughness:.62}),
-      doorFrame:coated({color:0x4f575d,metalness:.32,roughness:.42}),
-      windowFrame:coated({color:0xe8edf0,metalness:.18,roughness:.34}),
-      glass:new THREE.MeshStandardMaterial({color:0x91d8ee,transparent:true,opacity:.3,roughness:.12,metalness:0,side:THREE.DoubleSide,depthWrite:false}),
-      column:new THREE.MeshStandardMaterial({color:0xb4bbc0,roughness:.82,metalness:.04}),
+      folderSpine:standard({map:spine,alphaTest:.5,roughness:.7,metalness:0,envMapIntensity:.6}),
+      aisle:standard({color:0x5fbd9c,transparent:true,opacity:.32,roughness:.82,depthWrite:false}),
+      zone:standard({color:0xe46a72,transparent:true,opacity:.32,roughness:.82,depthWrite:false}),
+      doorLeaf:standard({color:0xffffff,map:wood,roughness:.5,metalness:0,envMapIntensity:.6}),
+      doorFrame:standard({color:0xb48f63,roughness:.55,metalness:0,envMapIntensity:.6}),
+      steel:standard({color:0xc6cacc,metalness:.95,roughness:.28}),
+      windowFrame:standard({color:0xf6f7f7,roughness:.32,metalness:0,envMapIntensity:.85}),
+      sky:new THREE.MeshBasicMaterial({map:sky,toneMapped:false,side:THREE.DoubleSide}),
+      glass:standard({color:0xe6f3fb,transparent:true,opacity:.16,roughness:.04,metalness:0,depthWrite:false}),
+      radiator:standard({color:0xf3f3f0,roughness:.35,metalness:.02,envMapIntensity:.85}),
+      column:standard({color:0xd8d3c8,bumpMap:plaster,bumpScale:.35,roughness:.94,metalness:0,envMapIntensity:.6}),
+      contact:new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}),
+      ground:new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}),
       edge:new THREE.LineBasicMaterial({color:0x5f6970,transparent:true,opacity:.55}),
       edgeDark:new THREE.LineBasicMaterial({color:0x313b43,transparent:true,opacity:.72}),
-      rackOutline:new THREE.LineBasicMaterial({color:0x2c3742,transparent:true,opacity:.78}),
+      rackOutline:new THREE.LineBasicMaterial({color:0x2c3742,transparent:true,opacity:.34}),
       invalidEdge:new THREE.LineBasicMaterial({color:0xd32d3a,transparent:false,opacity:1})
     }
+  }
+  function planner3dMeshFromFaces(parent,faces,material,options={}){
+    const position=[],normal=[],uv=[];faces.forEach(({points,direction,map})=>[0,1,2,0,2,3].slice(0,points.length===3?3:6).forEach(index=>{position.push(...points[index]);normal.push(...direction);uv.push(...map[index])}));
+    const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3));geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normal,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    const mesh=new THREE.Mesh(geometry,material);mesh.castShadow=options.cast===true;mesh.receiveShadow=options.receive!==false;if(options.order)mesh.renderOrder=options.order;parent.add(mesh);return mesh
+  }
+  // Upright block over four floor points [x,z]; options.inner: the two points on the room side, where the end faces step back 2 mm so that joints do not show.
+  // texture coordinates are in metres, so walls of any size look alike.
+  function planner3dAddPrism(parent,corners,y0,y1,material,options={}){
+    const area=corners.reduce((sum,p,i)=>{const q=corners[(i+1)%4];return sum+p[0]*q[1]-q[0]*p[1]},0),ring=area>0?corners:[...corners].reverse(),flat=ring.map(p=>[p[0],p[1]]),faces=[];
+    ring.forEach((p,i)=>{let q=ring[(i+1)%4];const pIn=options.inner?.includes(p),qIn=options.inner?.includes(q);if(options.inner&&pIn!==qIn){const pull=(from,to)=>{const k=.002/Math.max(.01,Math.hypot(to[0]-from[0],to[1]-from[1]));return[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k]};if(pIn)p=pull(p,q);else q=pull(q,p)}const dx=q[0]-p[0],dz=q[1]-p[1],length=Math.hypot(dx,dz);if(length<1e-6)return;faces.push({points:[[p[0],y0,p[1]],[p[0],y1,p[1]],[q[0],y1,q[1]],[q[0],y0,q[1]]],direction:[dz/length,0,-dx/length],map:[[0,y0],[0,y1],[length,y1],[length,y0]]})});
+    faces.push({points:[...ring].reverse().map(p=>[p[0],y1,p[1]]),direction:[0,1,0],map:[...flat].reverse()},{points:ring.map(p=>[p[0],y0,p[1]]),direction:[0,-1,0],map:flat});
+    return planner3dMeshFromFaces(parent,faces,material,options)
   }
   function planner3dAddBox(parent,sizeX,sizeY,sizeZ,x,y,z,material,options={}){
     const geometry=new THREE.BoxGeometry(Math.max(.001,sizeX),Math.max(.001,sizeY),Math.max(.001,sizeZ));
@@ -4980,6 +5018,14 @@ init();
     const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,Math.max(.001,length),segments),material);
     mesh.position.copy(a.add(b).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh
   }
+  // Soft darkening on a flat surface next to walls and under objects. Shapes are drawn outside the canvas; only their blurred shadow lands on it.
+  function planner3dContactTexture(box,shapes){
+    const scale=Math.min(110,1024/Math.max(box.w,box.h)),canvas=document.createElement('canvas');canvas.width=Math.max(8,Math.round(box.w*scale));canvas.height=Math.max(8,Math.round(box.h*scale));
+    const context=canvas.getContext('2d'),away=canvas.width+4000;context.shadowOffsetX=away;context.lineJoin='round';
+    shapes.forEach(({points,blur,alpha,line})=>{context.shadowColor=`rgba(30,29,27,${alpha})`;context.shadowBlur=blur*scale;context.beginPath();points.forEach(([x,z],i)=>context[i?'lineTo':'moveTo']((x-box.x)*scale-away,(z-box.z)*scale));context.closePath();if(line){context.lineWidth=line*scale;context.stroke()}else context.fill()});
+    const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture
+  }
+  function planner3dSetMap(material,texture){material.map?.dispose();material.map=texture;material.needsUpdate=true}
   function planner3dDisposeRoot(){
     const engine=planner3dWebgl;if(!engine.root)return;
     engine.holes=null;engine.root.traverse(object=>{if(object.geometry)object.geometry.dispose();if(object.isInstancedMesh)object.dispose()});
@@ -5010,13 +5056,13 @@ init();
     if(engine.ready)return true;
     try{
       const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance',stencil:false});
-      renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
-      renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.setClearColor(0xc3ccd5,1);
-      const scene=new THREE.Scene(),environment=planner3dEnvironmentMap();scene.background=new THREE.Color(0xc3ccd5);scene.environment=environment;scene.fog=new THREE.Fog(0xc3ccd5,14,30);
+      renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+      renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.setClearColor(0xe3e7ea,1);
+      const scene=new THREE.Scene(),environment=planner3dEnvironmentMap(renderer);scene.environment=environment;scene.background=planner3dTexture(256,(context,size)=>{const light=context.createLinearGradient(0,0,0,size);light.addColorStop(0,'#cfd8df');light.addColorStop(.55,'#e9edef');light.addColorStop(1,'#d9dddf');context.fillStyle=light;context.fillRect(0,0,size,size)},true);
       const camera=new THREE.PerspectiveCamera(37,1,.06,120);
-      const hemi=new THREE.HemisphereLight(0xffffff,0x66717a,1.35),ambient=new THREE.AmbientLight(0xfffdf7,.28),key=new THREE.DirectionalLight(0xfff4df,2.85),fill=new THREE.DirectionalLight(0xdcecff,1.15);
-      key.position.set(-7,11,-6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.00016;key.shadow.normalBias=.035;key.shadow.radius=2.5;fill.position.set(7,6,5);
-      scene.add(hemi,ambient,key,fill,key.target);
+      const hemi=new THREE.HemisphereLight(0xffffff,0x8a8781,.55),key=new THREE.DirectionalLight(0xfff3e2,2.1),fill=new THREE.DirectionalLight(0xdfeaff,.55);
+      key.position.set(-7,11,-6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.00016;key.shadow.normalBias=.02;key.shadow.radius=5;fill.position.set(7,6,5);
+      scene.add(hemi,key,fill,key.target);
       Object.assign(engine,{renderer,scene,camera,keyLight:key,materials:planner3dMaterialPack(),environment,ready:true,shadowDirty:true});planner3dCheckAcceleration(renderer);
       canvas.classList.add('ready');svg?.classList.add('webgl-active');stage?.classList.add('webgl-mode');
       renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();engine.failed=true;engine.ready=false;canvas.classList.remove('ready');svg?.classList.remove('webgl-active');stage?.classList.remove('webgl-mode')},{once:true});
@@ -5058,27 +5104,26 @@ init();
   function planner3dBuildFolders(parent,widths,shelfStart,shelfLevels,spans,selectedDepth){
     const materials=planner3dWebgl.materials,batches=materials.folders.map(()=>[]),labels=[];let cursor=shelfStart;
     widths.forEach((rawWidth,sectionIndex)=>{
-      const sectionWidth=planner3dMeters(rawWidth),inset=Math.min(.045,sectionWidth*.055),usable=Math.max(.14,sectionWidth-inset*2),count=Math.max(4,Math.min(9,Math.floor(usable/.082))),gap=.006,folderWidth=Math.max(.035,(usable-gap*(count-1))/count);
+      const sectionWidth=planner3dMeters(rawWidth),inset=Math.min(.045,sectionWidth*.055),usable=Math.max(.14,sectionWidth-inset*2),count=Math.max(4,Math.min(16,Math.floor(usable/.078))),gap=.003,folderWidth=Math.max(.035,(usable-gap*(count-1))/count);
       spans.forEach((span,sideIndex)=>{
         const side=span[0]<0?-1:1,availableDepth=Math.max(.08,span[1]-span[0]),folderDepth=Math.min(Math.max(.16,selectedDepth*.72),availableDepth-.035),spine=side<0?span[0]+.018:span[1]-.018,centerZ=spine-side*folderDepth/2;
         for(let shelf=0;shelf<shelfLevels.length-1;shelf++){
           const gapY=Math.max(.21,shelfLevels[shelf+1]-shelfLevels[shelf]),folderHeight=Math.max(.16,Math.min(.325,gapY-.052)),baseY=shelfLevels[shelf]+.018;
           for(let folder=0;folder<count;folder++){
-            const x=cursor+inset+folder*(folderWidth+gap)+folderWidth/2,tone=(sectionIndex*3+shelf+folder+sideIndex)%materials.folders.length,rz=((folder+sectionIndex)%7===0?.012:0)*(folder%2?1:-1);
-            batches[tone].push({x,y:baseY+folderHeight/2,z:centerZ,sx:folderWidth,sy:folderHeight,sz:folderDepth,rz});
-            const labelWidth=Math.max(.018,folderWidth*.56),labelHeight=Math.min(.13,folderHeight*.45),labelZ=spine+side*.004;
-            labels.push({x,y:baseY+folderHeight*.57,z:labelZ,sx:labelWidth,sy:labelHeight,sz:1,ry:side<0?Math.PI:0})
+            const x=cursor+inset+folder*(folderWidth+gap)+folderWidth/2,mix=((sectionIndex*31+shelf*17+folder*7+sideIndex*13)*2654435761>>>0)%1000/1000,tone=(sectionIndex+shelf*2+sideIndex+(mix>.8?1+folder%3:0))%materials.folders.length,rz=mix<.08?.02:0,height=folderHeight-mix*.006,push=mix*.012;
+            batches[tone].push({x,y:baseY+height/2,z:centerZ-side*push,sx:folderWidth,sy:height,sz:folderDepth,rz});
+            labels.push({x,y:baseY+height/2,z:spine+side*(.0015-push),sx:folderWidth*.96,sy:height*.96,sz:1,ry:side<0?Math.PI:0,rz:side<0?-rz:rz})
           }
         }
       });
       cursor+=sectionWidth
     });
     batches.forEach((items,index)=>planner3dAddInstances(parent,new THREE.BoxGeometry(1,1,1),materials.folders[index],items,{cast:false,receive:true}));
-    const labelMesh=planner3dAddInstances(parent,new THREE.PlaneGeometry(1,1),materials.folderLabel,labels,{cast:false,receive:false});if(labelMesh)labelMesh.renderOrder=4
+    planner3dAddInstances(parent,new THREE.PlaneGeometry(1,1),materials.folderSpine,labels,{cast:false,receive:true})
   }
   function planner3dBuildWheel(parent,w){
     const materials=planner3dWebgl.materials,x=planner3dMeters(w.x),centerY=planner3dMeters(w.z),radius=planner3dMeters(w.radius);
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.012,10,48),materials.wheel);ring.position.set(x,centerY,0);ring.rotation.y=Math.PI/2;ring.castShadow=true;parent.add(ring);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.011,14,72),materials.wheel);ring.position.set(x,centerY,0);ring.rotation.y=Math.PI/2;ring.castShadow=true;parent.add(ring);
     const hub=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.042,18),materials.wheelDark);hub.position.set(x,centerY,0);hub.rotation.z=Math.PI/2;hub.castShadow=true;parent.add(hub);
     planner3dCylinderBetween(parent,[planner3dMeters(w.front),centerY,0],[x,centerY,0],.014,materials.wheel,12);
     for(let i=0;i<w.spokes;i++){const angle=i*2*Math.PI/w.spokes;planner3dCylinderBetween(parent,[x,centerY,0],[x,centerY+Math.sin(angle)*radius*.95,Math.cos(angle)*radius*.95],.009,materials.wheel,10)}
@@ -5111,54 +5156,97 @@ init();
     const info=plannerWallInfo(index,context.poly);if(!info)return[];
     const openings=pstate().objects.filter(o=>isWallOpening(o)&&Number(o.wallIndex)===index&&wallOpeningAttachmentValid(o)).map(o=>{const half=Math.min(.499,Math.max(0,Number(o.width)||900)/(2*info.length)),center=Math.max(half,Math.min(1-half,Number(o.wallT)||.5));return{o,start:center-half,end:center+half}}).sort((a,b)=>a.start-b.start),cuts=[0,1];
     openings.forEach(item=>cuts.push(item.start,item.end));const sorted=[...new Set(cuts.map(value=>Math.round(value*1e8)/1e8))].sort((a,b)=>a-b),bands=[];
-    for(let i=0;i<sorted.length-1;i++){const t0=sorted[i],t1=sorted[i+1];if(t1-t0<1e-7)continue;const mid=(t0+t1)/2,opening=openings.find(item=>mid>item.start-1e-7&&mid<item.end+1e-7);if(!opening){bands.push({t0,t1,bottom:0,top:wallTopMm});continue}const o=opening.o,low=o.kind==='window'?Math.max(0,Number(o.sillMm)||0):0,high=Math.min(wallTopMm,low+Math.max(300,Number(o.heightMm)||(o.kind==='door'?2100:1400)));if(low>0)bands.push({t0,t1,bottom:0,top:Math.min(low,wallTopMm)});if(high<wallTopMm)bands.push({t0,t1,bottom:Math.max(0,high),top:wallTopMm})}
+    for(let i=0;i<sorted.length-1;i++){const t0=sorted[i],t1=sorted[i+1];if(t1-t0<1e-7)continue;const mid=(t0+t1)/2,opening=openings.find(item=>mid>item.start-1e-7&&mid<item.end+1e-7);if(!opening){bands.push({t0,t1,bottom:0,top:wallTopMm});continue}const o=opening.o,low=o.kind==='window'?Math.max(0,Number(o.sillMm)||0):0,high=Math.min(wallTopMm,low+Math.max(300,Number(o.heightMm)||(o.kind==='door'?2100:1400)));if(low>0)bands.push({t0,t1,opening:true,bottom:0,top:Math.min(low,wallTopMm)});if(high<wallTopMm)bands.push({t0,t1,opening:true,bottom:Math.max(0,high),top:wallTopMm})}
     return bands.filter(b=>b.top-b.bottom>1);
   }
-  function planner3dBuildWallOpeningWebgl(o,parent,context){
-    const anchor=wallOpeningAnchor(o);if(!anchor)return;const materials=planner3dWebgl.materials,info=anchor.info,center=context.center,base=[planner3dMeters(anchor.x-center[0]),planner3dMeters(anchor.y-center[1])],along=offset=>[base[0]+info.ux*offset,base[1]+info.uy*offset],width=planner3dMeters(Math.max(400,Number(o.width)||900)),height=Math.min(planner3dMeters(context.wallHeight),planner3dMeters(Math.max(300,Number(o.heightMm)||(o.kind==='door'?2100:1400)))),frame=Math.min(.07,Math.max(.045,width*.045)),frameDepth=.085;
+  // A door or a window inside a wall. The wall runs outward from the room contour; nearWall: a wall cut low, where only the bottom of a door is left.
+  function planner3dBuildWallOpeningWebgl(o,parent,context,cutHeight){
+    const anchor=wallOpeningAnchor(o);if(!anchor)return;const materials=planner3dWebgl.materials,info=anchor.info,center=context.center,wall=PLANNER3D_WALL,limit=Math.min(cutHeight,planner3dMeters(context.wallHeight)),base=[planner3dMeters(anchor.x-center[0]),planner3dMeters(anchor.y-center[1])],width=planner3dMeters(Math.max(400,Number(o.width)||900)),height=planner3dMeters(Math.max(300,Number(o.heightMm)||(o.kind==='door'?2100:1400)));
+    // along the wall, outward from the room
+    const at=(x,out)=>[base[0]+info.ux*x-info.nx*out,base[1]+info.uy*x-info.ny*out],block=(x0,x1,out0,out1,y0,y1,material,options)=>y1>limit+.001?null:planner3dAddPrism(parent,[at(x0,out0),at(x1,out0),at(x1,out1),at(x0,out1)],y0,y1,material,options),half=width/2;
     if(o.kind==='window'){
-      const sill=Math.max(0,planner3dMeters(Number(o.sillMm)||0)),top=Math.min(planner3dMeters(context.wallHeight),sill+height),openingHeight=Math.max(.12,top-sill),innerHeight=Math.max(.06,openingHeight-frame*2),innerWidth=Math.max(.08,width-frame*2),glass=planner3dAddSegment(parent,along(-innerWidth/2),along(innerWidth/2),.014,innerHeight,materials.glass,sill+frame+innerHeight/2);glass.castShadow=false;glass.renderOrder=2;
-      planner3dAddSegment(parent,along(-width/2),along(-width/2+frame),frameDepth,openingHeight,materials.windowFrame,sill+openingHeight/2).castShadow=true;planner3dAddSegment(parent,along(width/2-frame),along(width/2),frameDepth,openingHeight,materials.windowFrame,sill+openingHeight/2).castShadow=true;planner3dAddSegment(parent,along(-width/2),along(width/2),frameDepth,frame,materials.windowFrame,sill+frame/2).castShadow=true;planner3dAddSegment(parent,along(-width/2),along(width/2),frameDepth,frame,materials.windowFrame,top-frame/2).castShadow=true;planner3dAddSegment(parent,along(-frame/2),along(frame/2),frameDepth,innerHeight,materials.windowFrame,sill+frame+innerHeight/2).castShadow=true;return
+      const sill=Math.max(0,planner3dMeters(Number(o.sillMm)||0)),top=Math.min(limit,sill+height);if(top-sill<.2)return;const F=.045,out0=wall-.085,out1=wall-.025,frame=(x0,x1,y0,y1,near=out0,far=out1,size=F,material=materials.windowFrame)=>{block(x0,x0+size,near,far,y0,y1,material);block(x1-size,x1,near,far,y0,y1,material);block(x0+size,x1-size,near,far,y0,y0+size,material);block(x0+size,x1-size,near,far,y1-size,y1,material)};
+      frame(-half,half,sill,top);const sashes=width<.8?1:width<=1.8?2:3,span=(width-F*2)/sashes;
+      for(let i=0;i<sashes;i++){const x0=-half+F+span*i+.004,x1=x0+span-.008,y0=sill+F+.004,y1=top-F-.004;frame(x0,x1,y0,y1,out0-.018,out1-.012,.05);block(x0+.05,x1-.05,out0+.018,out0+.024,y0+.05,y1-.05,materials.glass,{receive:false,order:2});
+        const hx=i===0&&sashes>1?x1-.025:x0+.025;if(sashes<3||i!==1){const y=(y0+y1)/2;block(hx-.012,hx+.012,out0-.03,out0-.018,y-.035,y+.035,materials.steel);block(hx-.008,hx+.008,out0-.048,out0-.03,y-.12,y+.012,materials.steel)}}
+      const A=at(-half,wall-.012),B=at(half,wall-.012),flip=info.ux*info.ny-info.uy*info.nx<0,P=flip?[A,B]:[B,A];planner3dMeshFromFaces(parent,[{points:[[P[0][0],sill,P[0][1]],[P[1][0],sill,P[1][1]],[P[1][0],top,P[1][1]],[P[0][0],top,P[0][1]]],direction:[info.nx,0,info.ny],map:[[0,0],[1,0],[1,1],[0,1]]}],materials.sky,{receive:false});
+      if(sill>.05)block(-half-.05,half+.05,-.05,out0,sill-.004,sill+.026,materials.windowFrame,{cast:false});
+      return
     }
-    const doorHeight=height,hingeLeft=o.hingeSide!=='right';planner3dAddSegment(parent,along(-width/2),along(-width/2+frame),frameDepth,doorHeight,materials.doorFrame,doorHeight/2).castShadow=true;planner3dAddSegment(parent,along(width/2-frame),along(width/2),frameDepth,doorHeight,materials.doorFrame,doorHeight/2).castShadow=true;planner3dAddSegment(parent,along(-width/2),along(width/2),frameDepth,frame,materials.doorFrame,doorHeight+frame/2).castShadow=true;
-    const rotation=(Number(o.rotation)||0)*Math.PI/180,xDir=[Math.cos(rotation),Math.sin(rotation)],swingDir=[-Math.sin(rotation),Math.cos(rotation)],hinge=[base[0]+xDir[0]*(hingeLeft?-width/2:width/2),base[1]+xDir[1]*(hingeLeft?-width/2:width/2)],closedDir=hingeLeft?xDir:[-xDir[0],-xDir[1]],openAngle=68*Math.PI/180,leafVector=[closedDir[0]*width*Math.cos(openAngle)+swingDir[0]*width*Math.sin(openAngle),closedDir[1]*width*Math.cos(openAngle)+swingDir[1]*width*Math.sin(openAngle)],leafEnd=[hinge[0]+leafVector[0],hinge[1]+leafVector[1]],leaf=planner3dAddSegment(parent,hinge,leafEnd,.045,Math.max(.2,doorHeight-.025),materials.doorLeaf,Math.max(.1,doorHeight-.025)/2);leaf.castShadow=true;
-    const length=Math.hypot(leafVector[0],leafVector[1])||1,unit=[leafVector[0]/length,leafVector[1]/length],normal=[-unit[1],unit[0]],handleCenter=[hinge[0]+leafVector[0]*.84,1.02,hinge[1]+leafVector[1]*.84],handleStart=[handleCenter[0]-normal[0]*.065,handleCenter[1],handleCenter[2]-normal[1]*.065],handleEnd=[handleCenter[0]+normal[0]*.065,handleCenter[1],handleCenter[2]+normal[1]*.065];planner3dCylinderBetween(parent,handleStart,handleEnd,.009,materials.doorFrame,12);[handleStart,handleEnd].forEach(position=>{const knob=new THREE.Mesh(new THREE.SphereGeometry(.017,14,10),materials.doorFrame);knob.position.set(...position);knob.castShadow=true;parent.add(knob)})
+    const low=limit<height,top=low?limit:height,J=.04,outward=o.swingDirection==='out',face=outward?wall:0,sign=outward?1:-1;
+    block(-half,-half+J,-.004,wall+.004,0,top,materials.doorFrame);block(half-J,half,-.004,wall+.004,0,top,materials.doorFrame);
+    [[-.022,0],[wall,wall+.022]].forEach(([a,b])=>{block(-half-.06,-half+.012,a,b,0,low?top:top+.06,materials.doorFrame);block(half-.012,half+.06,a,b,0,low?top:top+.06,materials.doorFrame);if(!low)block(-half+.012,half-.012,a,b,top-.012,top+.06,materials.doorFrame)});
+    if(!low)block(-half+J,half-J,-.004,wall+.004,top-J,top,materials.doorFrame);block(-half+J,half-J,0,wall,0,.012,materials.doorFrame);
+    // Which end of the wall holds the hinges: the same side as on the plan.
+    const rotation=(Number(o.rotation)||0)*Math.PI/180,sameWay=Math.cos(rotation)*info.ux+Math.sin(rotation)*info.uy>=0?1:-1,hingeX=(o.hingeSide!=='right'?-1:1)*sameWay*(half-J),dir=hingeX<0?1:-1,open=72*Math.PI/180,length=width-J*2-.006,T=.04;
+    const leafAt=(run,side)=>at(hingeX+dir*(run*Math.cos(open)+side*Math.sin(open)),face+sign*(run*Math.sin(open)-side*Math.cos(open))),leafTop=low?top:top-J-.004,quad=(r0,r1,s0,s1,y0,y1,material)=>planner3dAddPrism(parent,[leafAt(r0,s0),leafAt(r1,s0),leafAt(r1,s1),leafAt(r0,s1)],y0,y1,material,{cast:true});
+    quad(0,length,0,T,.012,leafTop,materials.doorLeaf);
+    if(!low&&height>1.3)[[-.012,0,-.055,-1],[T,T+.012,T+.055,1]].forEach(([a,b,tip,way])=>{const run=length-.06,y=1;quad(run-.022,run+.022,a,b,y-.09,y+.05,materials.steel);const p=leafAt(run,way<0?0:T),q=leafAt(run,tip),e=leafAt(run-.115,tip);planner3dCylinderBetween(parent,[p[0],y,p[1]],[q[0],y,q[1]],.009,materials.steel,12);planner3dCylinderBetween(parent,[q[0],y,q[1]],[e[0],y,e[1]],.009,materials.steel,12)})
+  }
+  const PLANNER3D_WALL=.12,PLANNER3D_WALL_LOW=.14;
+  // Corners of the outer side of the walls, room coordinates in metres.
+  function planner3dOuterContour(poly,center,thickness){
+    const walls=poly.map((_,i)=>plannerWallInfo(i,poly));
+    return poly.map((p,i)=>{const now=walls[i],before=walls[(i+poly.length-1)%poly.length],x=planner3dMeters(p[0]-center[0]),z=planner3dMeters(p[1]-center[1]);if(!now||!before)return[x,z];const k=thickness/Math.max(.35,1+now.nx*before.nx+now.ny*before.ny);return[x-(now.nx+before.nx)*k,z-(now.ny+before.ny)*k]})
   }
   function planner3dBuildRoomWebgl(context,parent){
-    const materials=planner3dWebgl.materials,shape=new THREE.Shape(),scalePoint=p=>[planner3dMeters(p[0]-context.center[0]),-planner3dMeters(p[1]-context.center[1])];
-    context.poly.forEach((point,index)=>{const [x,y]=scalePoint(point);if(index===0)shape.moveTo(x,y);else shape.lineTo(x,y)});shape.closePath();
-    const floor=new THREE.Mesh(new THREE.ShapeGeometry(shape),materials.floor);floor.rotation.x=-Math.PI/2;floor.position.y=-.006;floor.receiveShadow=true;parent.add(floor);
-    const azimuth=planner3dView.azimuth*Math.PI/180,cameraDirection=[Math.cos(azimuth),Math.sin(azimuth)],wallHeight=planner3dMeters(context.wallHeight);
-    context.poly.forEach((point,index)=>{
-      const next=context.poly[(index+1)%context.poly.length],a=[planner3dMeters(point[0]-context.center[0]),planner3dMeters(point[1]-context.center[1])],b=[planner3dMeters(next[0]-context.center[0]),planner3dMeters(next[1]-context.center[1])],middle=[(a[0]+b[0])/2,(a[1]+b[1])/2],thickness=.065;
+    const materials=planner3dWebgl.materials,wallHeight=planner3dMeters(context.wallHeight),inner=context.poly.map(p=>[planner3dMeters(p[0]-context.center[0]),planner3dMeters(p[1]-context.center[1])]),outer=planner3dOuterContour(context.poly,context.center,PLANNER3D_WALL),shapeOf=points=>{const shape=new THREE.Shape();points.forEach(([x,z],index)=>shape[index?'lineTo':'moveTo'](x,-z));shape.closePath();return shape};
+    planner3dWebgl.cornerShades=[];
+    const lay=(geometry,material,y,order=0)=>{const mesh=new THREE.Mesh(geometry,material);mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.receiveShadow=true;mesh.renderOrder=order;parent.add(mesh);return mesh};
+    const floor=lay(new THREE.ShapeGeometry(shapeOf(inner)),materials.floor,0);lay(new THREE.ExtrudeGeometry(shapeOf(outer),{depth:.1,bevelEnabled:false}),materials.slab,-.101);
+    // Soft shadows that a lamp cannot give: along the walls, under racks and columns, and under the whole model.
+    const boxOf=(points,pad)=>{const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),x=Math.min(...xs)-pad,z=Math.min(...zs)-pad;return{x,z,w:Math.max(...xs)+pad-x,h:Math.max(...zs)+pad-z}},turned=(o,width,depth)=>{const a=(Number(o.rotation)||0)*Math.PI/180,x=planner3dMeters(Number(o.cx)-context.center[0]),z=planner3dMeters(Number(o.cy)-context.center[1]);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*width/2*Math.cos(a)-j*depth/2*Math.sin(a),z+i*width/2*Math.sin(a)+j*depth/2*Math.cos(a)])};
+    const standing=[...context.racks.map(o=>turned(o,planner3dMeters(actualRackWidth(rackSectionWidths(o),o.rackType)),planner3dMeters(actualDepth(o.depthMm,o.rackType)))),...pstate().objects.filter(o=>o.kind==='column').map(o=>turned(o,planner3dMeters(o.width),planner3dMeters(o.depth)))];
+    const floorBox=boxOf(inner,0);planner3dSetMap(materials.contact,planner3dContactTexture(floorBox,[{points:inner,blur:.55,alpha:.42,line:.1},...standing.flatMap(points=>[{points,blur:.5,alpha:.3},{points,blur:.12,alpha:.5}])]));
+    const contact=new THREE.ShapeGeometry(shapeOf(inner)),place=contact.attributes.position,map=contact.attributes.uv;for(let i=0;i<place.count;i++)map.setXY(i,(place.getX(i)-floorBox.x)/floorBox.w,1-(-place.getY(i)-floorBox.z)/floorBox.h);lay(contact,materials.contact,.002,1);
+    const groundBox=boxOf(outer,3);planner3dSetMap(materials.ground,planner3dContactTexture(groundBox,[{points:outer,blur:2.4,alpha:.3},{points:outer,blur:.5,alpha:.45}]));const ground=lay(new THREE.PlaneGeometry(groundBox.w,groundBox.h),materials.ground,-.102);ground.position.x=groundBox.x+groundBox.w/2;ground.position.z=groundBox.z+groundBox.h/2;ground.receiveShadow=false;
+    context.poly.forEach((_,index)=>{
+      const next=(index+1)%inner.length,a=inner[index],b=inner[next],A=outer[index],B=outer[next],info=plannerWallInfo(index,context.poly);if(!info)return;
+      const lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],onInner=t=>lerp(a,b,t),shifted=(t,out)=>{const p=onInner(t);return[p[0]-info.nx*out,p[1]-info.ny*out]},onOuter=t=>t<=1e-7?A:t>=1-1e-7?B:shifted(t,PLANNER3D_WALL),openings=pstate().objects.filter(o=>isWallOpening(o)&&Number(o.wallIndex)===index&&wallOpeningAttachmentValid(o));
+      const convex=i=>{const p=plannerWallInfo((i+inner.length-1)%inner.length,context.poly),q=plannerWallInfo(i,context.poly);return!!p&&!!q&&q.ux*p.nx+q.uy*p.ny>.2};
       // Build the tall and the low version once; the camera update just toggles visibility.
-      [true,false].forEach(far=>{const g=new THREE.Group();g.userData.wallMid=middle;g.userData.wallFar=far;const height=far?wallHeight:.14,wallTopMm=height*1000;
-      planner3dWallBands(context,index,wallTopMm).forEach(band=>{const p0=[a[0]+(b[0]-a[0])*band.t0,a[1]+(b[1]-a[1])*band.t0],p1=[a[0]+(b[0]-a[0])*band.t1,a[1]+(b[1]-a[1])*band.t1],bandHeight=planner3dMeters(band.top-band.bottom);planner3dAddSegment(g,p0,p1,thickness,bandHeight,far?materials.wall:materials.wallSide,planner3dMeters(band.bottom)+bandHeight/2)});parent.add(g)})
+      [true,false].forEach(far=>{
+        const g=new THREE.Group();g.userData.wallMid=[-info.nx,-info.ny];g.userData.wallFar=far;const height=far?wallHeight:PLANNER3D_WALL_LOW,bands=planner3dWallBands(context,index,height*1000);
+        const shade=(p,q,y0,y1,map)=>planner3dMeshFromFaces(g,[{points:[[p[0],y0,p[1]],[q[0],y0,q[1]],[q[0],y1,q[1]],[p[0],y1,p[1]]],direction:[info.nx,0,info.ny],map}],materials.shade,{receive:false,order:1});
+        bands.forEach(band=>{
+          const y0=planner3dMeters(band.bottom),y1=planner3dMeters(band.top),lap=band.opening?.002/planner3dMeters(info.length):0,t0=band.t0-lap,t1=band.t1+lap,corners=[onInner(t0),onInner(t1),onOuter(t1),onOuter(t0)],inside={inner:corners.slice(0,2)},topped=height-y1<.002;
+          planner3dAddPrism(g,corners,y0,topped?y1-.003:y1,materials.wall,inside);if(topped)planner3dAddPrism(g,corners,y1-.003,y1,materials.wallCut);if(y0>.001)return;
+          planner3dAddPrism(g,[shifted(band.t0,0),shifted(band.t1,0),shifted(band.t1,-.014),shifted(band.t0,-.014)],0,Math.min(.07,y1),materials.skirting);
+          if(!far)return;const tall=Math.min(y1,.75);shade(shifted(band.t0,-.002),shifted(band.t1,-.002),0,tall,[[0,0],[1,0],[1,tall/.75],[0,tall/.75]]);
+          const reach=Math.min(.6,(band.t1-band.t0)*planner3dMeters(info.length)),part=reach/planner3dMeters(info.length),end=reach/.6;if(!topped)return;
+          const corner=(mesh,other)=>{const wall=plannerWallInfo(other,context.poly);mesh.userData.cornerOf=[-wall.nx,-wall.ny];planner3dWebgl.cornerShades.push(mesh)};if(band.t0<1e-7&&convex(index))corner(shade(shifted(0,-.003),shifted(part,-.003),0,y1-.003,[[0,0],[0,end],[1,end],[1,0]]),(index+inner.length-1)%inner.length);if(band.t1>1-1e-7&&convex(next))corner(shade(shifted(1,-.003),shifted(1-part,-.003),0,y1-.003,[[0,0],[0,end],[1,end],[1,0]]),next);
+        });
+        openings.forEach(o=>planner3dBuildWallOpeningWebgl(o,g,context,height));parent.add(g)
+      })
     });
     pstate().objects.filter(o=>['aisle','zone'].includes(o.kind)).forEach(o=>{
       const width=planner3dMeters(Math.max(50,Number(o.width)||500)),depth=planner3dMeters(Math.max(50,Number(o.depth)||500)),material=o.kind==='aisle'?materials.aisle:materials.zone;
       const mesh=planner3dAddBox(parent,width,.008,depth,planner3dMeters(Number(o.cx)-context.center[0]),.005,planner3dMeters(Number(o.cy)-context.center[1]),material,{cast:false,receive:false});mesh.rotation.y=-(Number(o.rotation)||0)*Math.PI/180
     });
-    pstate().objects.filter(isWallOpening).forEach(o=>planner3dBuildWallOpeningWebgl(o,parent,context));
     plannerRailPlans().forEach(plan=>plan.axes.forEach(axis=>{
       const from=railPoint(plan.horizontal,axis,plan.pathStart),to=railPoint(plan.horizontal,axis,plan.pathEnd),a=[planner3dMeters(from[0]-context.center[0]),planner3dMeters(from[1]-context.center[1])],b=[planner3dMeters(to[0]-context.center[0]),planner3dMeters(to[1]-context.center[1])];
-      planner3dAddSegment(parent,a,b,.052,.013,materials.railBed,.008);planner3dAddSegment(parent,a,b,.018,.014,materials.rail,.017)
+      planner3dAddSegment(parent,a,b,.052,.013,materials.railBed,.007);planner3dAddSegment(parent,a,b,.018,.014,materials.rail,.017)
     }));
-    pstate().objects.filter(isHeater).forEach(o=>{const mesh=planner3dAddBox(parent,planner3dMeters(Number(o.width)||1000),.5,planner3dMeters(Number(o.depth)||100),planner3dMeters(Number(o.cx)-context.center[0]),.37,planner3dMeters(Number(o.cy)-context.center[1]),materials.column,{edges:true,invalid:context.invalid.has(o.id)});mesh.rotation.y=-(Number(o.rotation)||0)*Math.PI/180});
+    pstate().objects.filter(isHeater).forEach(o=>{
+      const group=new THREE.Group(),width=planner3dMeters(Number(o.width)||1000),depth=planner3dMeters(Number(o.depth)||100),count=Math.max(4,Math.round(width/.08)),step=width/count,body=Math.min(.085,depth*.8);group.position.set(planner3dMeters(Number(o.cx)-context.center[0]),0,planner3dMeters(Number(o.cy)-context.center[1]));group.rotation.y=-(Number(o.rotation)||0)*Math.PI/180;parent.add(group);
+      const items=[];for(let i=0;i<count;i++){const x=-width/2+step*(i+.5);items.push({x,y:.37,z:0,sx:step*.86,sy:.5,sz:body*.62},{x,y:.37,z:0,sx:step*.3,sy:.53,sz:body})}planner3dAddInstances(group,new THREE.BoxGeometry(1,1,1),materials.radiator,items,{cast:true});
+      [.17,.57].forEach(y=>planner3dCylinderBetween(group,[-width/2-.03,y,0],[width/2+.03,y,0],.017,materials.radiator,14));planner3dCylinderBetween(group,[width/2+.03,0,0],[width/2+.03,.58,0],.011,materials.radiator,12);
+      if(context.invalid.has(o.id))planner3dAddBox(group,width,.54,body,0,.37,0,materials.radiator,{edges:true,invalid:true})
+    });
     pstate().objects.filter(o=>o.kind==='column').forEach(o=>{
-      const width=planner3dMeters(Math.max(50,Number(o.width)||500)),depth=planner3dMeters(Math.max(50,Number(o.depth)||500)),mesh=planner3dAddBox(parent,width,wallHeight,depth,planner3dMeters(Number(o.cx)-context.center[0]),wallHeight/2,planner3dMeters(Number(o.cy)-context.center[1]),materials.column,{edges:true,invalid:context.invalid.has(o.id)});
+      const width=planner3dMeters(Math.max(50,Number(o.width)||500)),depth=planner3dMeters(Math.max(50,Number(o.depth)||500)),mesh=planner3dAddBox(parent,width,wallHeight,depth,planner3dMeters(Number(o.cx)-context.center[0]),wallHeight/2,planner3dMeters(Number(o.cy)-context.center[1]),materials.column,{edges:context.invalid.has(o.id),invalid:context.invalid.has(o.id)});planner3dAddBox(mesh,width+.028,.07,depth+.028,0,.035-wallHeight/2,0,materials.skirting,{cast:false});planner3dAddBox(mesh,width,.003,depth,0,wallHeight/2,0,materials.wallCut,{cast:false});
       mesh.rotation.y=-(Number(o.rotation)||0)*Math.PI/180
     });
   }
   function planner3dUpdateWebglCamera(context,width,height){
-    const engine=planner3dWebgl,poly=context.poly,minX=Math.min(...poly.map(p=>p[0])),maxX=Math.max(...poly.map(p=>p[0])),minY=Math.min(...poly.map(p=>p[1])),maxY=Math.max(...poly.map(p=>p[1])),roomWidth=planner3dMeters(maxX-minX),roomDepth=planner3dMeters(maxY-minY),rackHeight=planner3dMeters(Math.max(0,...context.racks.map(o=>Number(o.heightMm)||1996))),sceneHeight=Math.max(rackHeight,planner3dMeters(context.wallHeight)*.72),diagonal=Math.hypot(roomWidth,roomDepth),elevation=planner3dView.elevation*Math.PI/180,azimuth=planner3dView.azimuth*Math.PI/180,distance=Math.max(diagonal*.98,sceneHeight*3.15,5.2)/Math.max(.2,planner3dView.zoom),targetY=Math.max(.62,Math.min(1.35,sceneHeight*.42));
+    const engine=planner3dWebgl,poly=context.poly,minX=Math.min(...poly.map(p=>p[0])),maxX=Math.max(...poly.map(p=>p[0])),minY=Math.min(...poly.map(p=>p[1])),maxY=Math.max(...poly.map(p=>p[1])),roomWidth=planner3dMeters(maxX-minX),roomDepth=planner3dMeters(maxY-minY),rackHeight=planner3dMeters(Math.max(0,...context.racks.map(o=>Number(o.heightMm)||1996))),sceneHeight=Math.max(rackHeight,planner3dMeters(context.wallHeight)*.72),diagonal=Math.hypot(roomWidth,roomDepth),elevation=planner3dView.elevation*Math.PI/180,azimuth=planner3dView.azimuth*Math.PI/180,distance=Math.max(diagonal*1.16,sceneHeight*3.15,5.2)/Math.max(.2,planner3dView.zoom),targetY=Math.max(.62,Math.min(1.35,sceneHeight*.42));
     engine.camera.aspect=Math.max(.25,width/Math.max(1,height));engine.camera.position.set(Math.cos(azimuth)*Math.cos(elevation)*distance,targetY+Math.sin(elevation)*distance,Math.sin(azimuth)*Math.cos(elevation)*distance);// Pan in the camera plane; move position and target together to preserve the angle.
     const visibleHeight=2*distance*Math.tan(engine.camera.fov*Math.PI/360),offset=new THREE.Vector3(Math.sin(azimuth),0,-Math.cos(azimuth)).multiplyScalar(-planner3dView.panX*visibleHeight).add(new THREE.Vector3(-Math.cos(azimuth)*Math.sin(elevation),Math.cos(elevation),-Math.sin(azimuth)*Math.sin(elevation)).multiplyScalar(planner3dView.panY*visibleHeight));
     const T=new THREE.Vector3(planner3dView.tx||0,planner3dView.ty||0,planner3dView.tz||0);offset.add(T);engine.camera.position.add(offset);engine.camera.lookAt(offset.x,targetY+offset.y,offset.z);engine.camera.updateProjectionMatrix();engine.camera.updateMatrixWorld();engine.target=new THREE.Vector3(offset.x,targetY+offset.y,offset.z);engine.panOffset=offset.clone().sub(T);engine.visibleHeight=visibleHeight;engine.camDistance=distance;engine.baseDistance=distance*Math.max(.2,planner3dView.zoom);engine.baseTargetY=targetY;
-    const shadowSpan=Math.max(7,diagonal*.78);engine.keyLight.position.set(-shadowSpan*.72,Math.max(8,rackHeight*4.5),-shadowSpan*.62);engine.keyLight.target.position.set(0,0,0);
+    const shadowSpan=Math.max(7,diagonal*.78);engine.keyLight.position.set(-shadowSpan*.5,Math.max(8,rackHeight*4.5),-shadowSpan*.4);engine.keyLight.target.position.set(0,0,0);
     const shadowCamera=engine.keyLight.shadow.camera;shadowCamera.left=shadowCamera.bottom=-shadowSpan;shadowCamera.right=shadowCamera.top=shadowSpan;shadowCamera.near=.1;shadowCamera.far=Math.max(24,rackHeight*9);shadowCamera.updateProjectionMatrix();
-    // Fog and the far plane depend on the distance to the room, not to the rotation point, so they do not jump.
-    const roomDistance=Math.hypot(engine.camera.position.x,engine.camera.position.y-targetY,engine.camera.position.z);engine.scene.fog.near=Math.max(13,roomDistance*1.2);engine.scene.fog.far=Math.max(40,roomDistance*3);engine.camera.far=Math.max(120,roomDistance+diagonal*2);engine.camera.updateProjectionMatrix()
+    // The far plane depends on the distance to the room, not to the rotation point, so it does not jump.
+    const roomDistance=Math.hypot(engine.camera.position.x,engine.camera.position.y-targetY,engine.camera.position.z);engine.camera.far=Math.max(120,roomDistance+diagonal*2);engine.camera.updateProjectionMatrix()
   }
   function planner3dDrawAxes(camera){
     const svg=$('#planner3dAxes');if(!svg||!camera)return;const inv=camera.matrixWorldInverse,axes=[['X',[1,0,0],'#d6363f'],['Y',[0,1,0],'#1f9d55'],['Z',[0,0,1],'#2563eb']];
@@ -5168,7 +5256,7 @@ init();
   // Without hardware acceleration the browser draws 3D on the processor; say so instead of just being slow.
   function planner3dCheckAcceleration(renderer){
     try{const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info'),name=String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));
-      if(/SwiftShader|llvmpipe|softpipe|Basic Render/i.test(name)){planner3dWebgl.motionScale=.6;setTimeout(()=>toast('В браузере выключено аппаратное ускорение, поэтому 3D работает медленно. Включите его в настройках браузера, раздел «Система»','warn'),400)}
+      if(/SwiftShader|llvmpipe|softpipe|Basic Render/i.test(name)){planner3dWebgl.motionScale=.6;planner3dWebgl.software=true;setTimeout(()=>toast('В браузере выключено аппаратное ускорение, поэтому 3D работает медленно. Включите его в настройках браузера, раздел «Система»','warn'),400)}
     }catch(_){}
   }
   function planner3dRenderWebgl(context){
@@ -5182,10 +5270,10 @@ init();
   }
   // One frame of a scene that is already built: only the camera and the visible wall height change.
   function planner3dDrawFrame(context){
-    const engine=planner3dWebgl,stage=$('#planner3dCanvas')?.closest('.planner-3d-stage'),width=Math.max(320,Math.round(stage?.clientWidth||1200)),height=Math.max(320,Math.round(stage?.clientHeight||760)),still=Math.max(.75,Math.min(width<820?1:1.25,window.devicePixelRatio||1)),pixelRatio=engine.interacting?still*engine.motionScale:still;
+    const engine=planner3dWebgl,stage=$('#planner3dCanvas')?.closest('.planner-3d-stage'),width=Math.max(320,Math.round(stage?.clientWidth||1200)),height=Math.max(320,Math.round(stage?.clientHeight||760)),screen=window.devicePixelRatio||1,moving=Math.max(.75,Math.min(width<820?1:1.25,screen))*engine.motionScale,still=engine.software?Math.min(1.25,screen):Math.min(2,Math.max(1.5,screen)),pixelRatio=engine.interacting?moving:still;
     if(width!==engine.width||height!==engine.height||Math.abs(pixelRatio-engine.pixelRatio)>.01){engine.renderer.setPixelRatio(pixelRatio);engine.renderer.setSize(width,height,false);engine.width=width;engine.height=height;engine.pixelRatio=pixelRatio}
     planner3dUpdateWebglCamera(context,width,height);
-    const az=planner3dView.azimuth*Math.PI/180,cx=Math.cos(az),cz=Math.sin(az);engine.root.children.forEach(g=>{const m=g.userData.wallMid;if(m)g.visible=g.userData.wallFar===(m[0]*cx+m[1]*cz<0)});
+    const az=planner3dView.azimuth*Math.PI/180,cx=Math.cos(az),cz=Math.sin(az);engine.root.children.forEach(g=>{const m=g.userData.wallMid;if(m)g.visible=g.userData.wallFar===(m[0]*cx+m[1]*cz<.001)});engine.cornerShades.forEach(mesh=>{const n=mesh.userData.cornerOf;mesh.visible=n[0]*cx+n[1]*cz<.001});
     // 7 mm holes are smaller than a pixel from afar and are most of the geometry.
     if(engine.holes)engine.holes.visible=engine.hitBoxes.some(box=>box.distanceToPoint(engine.camera.position)<7);
     if(engine.shadowDirty){engine.renderer.shadowMap.needsUpdate=true;engine.shadowDirty=false}
@@ -5367,7 +5455,7 @@ init();
   const plannerExportCssReadableBase=plannerExportCss;plannerExportCss=function(){return plannerExportCssReadableBase()+`.room-dim-pill{fill:#fff;stroke:#d97b84;stroke-width:2.2;vector-effect:non-scaling-stroke}.dim-line{stroke-width:2.4}.dim-ext{stroke-width:1.15}.dim-text{font-size:118px;font-weight:950;dominant-baseline:middle;stroke-width:10}.clearance-pill{fill-opacity:1;stroke-width:2.2}.clearance-line{stroke-width:2.2}.clearance-text{font-size:104px;font-weight:950;stroke-width:11}.clearance-kind-text{font-size:46px;font-weight:900;stroke-width:7}.rack-dim-pill{fill:#f7faff;stroke:#7896c2;stroke-width:1.8;vector-effect:non-scaling-stroke}.rack-dim-text{font-size:102px;font-weight:950;stroke-width:11}.rack-dim-depth-note{font-size:88px}`};
   const plannerExportCssDeclutterBase=plannerExportCss;plannerExportCss=function(){return plannerExportCssDeclutterBase()+`.dim-text,.clearance-text,.rack-dim-text{font-family:Arial,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums;font-stretch:condensed;letter-spacing:-2px;paint-order:normal;stroke:none}.dim-text{fill:#b91f2c;font-size:126px;font-weight:900}.room-dim-pill,.clearance-pill,.rack-dim-pill{display:none}.clearance-text{font-size:112px;font-weight:900}.clearance-kind-text{display:none}.rack-dim-text{fill:#173f7a;font-size:100px;font-weight:900}.rack-dim-depth-note{fill:#0b326d;font-size:94px;font-weight:600;letter-spacing:0}.dim-line,.clearance-line,.rack-dim-line{opacity:.88}`};
   const plannerExportCssCadBase=plannerExportCss;plannerExportCss=function(){return plannerExportCssCadBase()+`*{shape-rendering:geometricPrecision;text-rendering:geometricPrecision}.dim-line{stroke:#18324f!important;stroke-width:1.45!important;opacity:1!important}.dim-ext{stroke:#71839a!important;stroke-width:.9!important;stroke-dasharray:none!important}.dim-text,.clearance-text,.rack-dim-text,.rail-projection-text{font-family:"Arial Narrow",Arial,sans-serif!important;font-variant-numeric:tabular-nums lining-nums!important;font-weight:700!important;letter-spacing:1px!important;paint-order:stroke fill!important;stroke:#fff!important;stroke-linejoin:round!important}.dim-text{fill:#142b45!important;font-size:92px!important;stroke-width:10px!important}.clearance-line{stroke-width:1.35!important;opacity:.96!important}.clearance-ext{stroke-width:.85!important}.clearance-text{font-size:72px!important;stroke-width:8px!important}.rack-dim-line{stroke:#1d4f91!important;stroke-width:1.35!important;opacity:1!important}.rack-dim-ext{stroke:#7890ae!important;stroke-width:.85!important}.rack-dim-text{fill:#153e73!important;font-size:70px!important;stroke-width:8px!important}.rack-dim-depth-note{fill:#102f59!important;font-size:66px!important}.rail-projection-text{font-size:68px!important;stroke-width:8px!important}[id$="plannerDimArrowStart"] path,[id$="plannerDimArrowEnd"] path{fill:#18324f!important}`};
-  const plannerExportCssOpeningsBase=plannerExportCss;plannerExportCss=function(){return plannerExportCssOpeningsBase()+`.wall-opening-hit{fill:transparent;stroke:transparent}.wall-opening-gap{stroke:#fff;stroke-width:22;stroke-linecap:square;vector-effect:non-scaling-stroke}.door-swing-fill{fill:#f7b548;fill-opacity:.15;stroke:none}.door-swing-arc{fill:none;stroke:#bd7300;stroke-width:2;stroke-dasharray:9 7;vector-effect:non-scaling-stroke}.door-leaf{stroke:#8b5200;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke}.door-jamb{stroke:#5f6875;stroke-width:8;vector-effect:non-scaling-stroke}.door-hinge{fill:#fff;stroke:#8b5200;stroke-width:3;vector-effect:non-scaling-stroke}.window-frame{fill:#dff5ff;stroke:#1683a7;stroke-width:5;vector-effect:non-scaling-stroke}.window-glass{stroke:#64b7d1;stroke-width:3;vector-effect:non-scaling-stroke}.opening-label{font-size:60px;fill:#34425a;stroke-width:9}.plan-object.invalid .door-leaf,.plan-object.invalid .window-frame{stroke:#c5363f}`};
+  const plannerExportCssOpeningsBase=plannerExportCss;plannerExportCss=function(){return plannerExportCssOpeningsBase()+`.wall-opening-hit{fill:transparent;stroke:transparent}.wall-opening-gap{fill:#fbfdff;stroke:none;pointer-events:none}.door-swing-fill{fill:#4a6fb5;fill-opacity:.07;stroke:none;pointer-events:none}.door-swing-arc{fill:none;stroke:#7488a6;stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none}.door-threshold{fill:none;stroke:#a9b6c7;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.door-leaf{fill:#fff;stroke:#344866;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}.door-jamb{fill:#344866;stroke:none;pointer-events:none}.window-frame{fill:#eaf4fb;stroke:#344866;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}.window-glass{fill:none;stroke:#4a93bd;stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none}.window-sill{fill:none;stroke:#7488a6;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}.opening-label{fill:#40505e;stroke:#fbfdff;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke;text-anchor:middle;font-family:Inter,Arial,sans-serif;font-weight:600;pointer-events:none}.plan-object.invalid .door-leaf,.plan-object.invalid .window-frame{fill:#fdecec;stroke:#c5363f}.plan-object.invalid .door-swing-arc{stroke:#c5363f}.plan-object.invalid .door-swing-fill{fill:#c5363f}`};
   {const plannerExportCssRack=plannerExportCss;plannerExportCss=function(){return plannerExportCssRack()+`.rack-body{fill:#f7f9fc;stroke:#2a3647;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}.rack-section-shell{fill:#f3f5f8;stroke:#55606e;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.rack-section-shell.main-rack-section{fill:#e9f0fd}.rack-sheet-fold{fill:none;stroke:#c9d0d9;stroke-width:.8;vector-effect:non-scaling-stroke;pointer-events:none}.rack-center-line{stroke:#8f99a6;stroke-width:.9;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}.rack-upright{fill:#5d6876;stroke:none;pointer-events:none}.rack-rear-panel-tech{fill:#7d8794;stroke:#2a3647;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.rack-drive-panel{fill:#aeb7c2;stroke:#2a3647;stroke-width:1.4;vector-effect:non-scaling-stroke;pointer-events:none}.rack-drive-accent{stroke:#8590a0;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.rack-wheel-shaft{fill:#6b7582;pointer-events:none}.rack-wheel-rim{fill:#dfe4ea;stroke:#2a3647;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}.rack-wheel-rim-line{stroke:#9aa4b1;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}.rack-wheel-hub{fill:#4a5462;pointer-events:none}.rack-wheel-grip{fill:#2f3742;pointer-events:none}.plan-object.selected .rack-body{stroke:#2357d6;stroke-width:2.6}.plan-object.selected .rack-section-shell{stroke:#5c7fd6;stroke-width:1.1}.plan-object.invalid .rack-body{stroke:#c5363f;stroke-width:3}.plan-object.invalid .rack-section-shell{stroke:#c5363f;stroke-width:1.2}`}}
   {const plannerExportCssTags=plannerExportCss;plannerExportCss=function(){return plannerExportCssTags()+`.cad-wall-tag circle{fill:#fff;stroke:#2a3b55;stroke-width:1.5;vector-effect:non-scaling-stroke}.cad-wall-tag text{fill:#2a3b55;font-weight:800;font-family:Arial,sans-serif;text-anchor:middle}`}}
   {const plannerExportCssRail=plannerExportCss;plannerExportCss=function(){return plannerExportCssRail()+`.cad-dim-rail .cad-d-line,.cad-dim-rail .cad-d-serif{stroke:#0e8a7a}.cad-rail-text{fill:#0b6f62}.cad-rail-caption{fill:#0b6f62;font-family:Arial,sans-serif;font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px}`}}
@@ -5482,13 +5570,13 @@ init();
   function planner3dBuildHitScene(context){
     const m=planner3dMeters,c=context.center,box=(o,height)=>{const r=footprint(o);return new THREE.Box3(new THREE.Vector3(m(r.x-c[0]),0,m(r.y-c[1])),new THREE.Vector3(m(r.x+r.w-c[0]),m(height),m(r.y+r.h-c[1])))};
     planner3dWebgl.hitBoxes=[...context.racks.map(o=>box(o,Number(o.heightMm)||1996)),...pstate().objects.filter(o=>o.kind==='column').map(o=>box(o,context.wallHeight))];
-    planner3dWebgl.hitWalls=context.poly.map((p,i)=>{const q=context.poly[(i+1)%context.poly.length];return[m(p[0]-c[0]),m(p[1]-c[1]),m(q[0]-c[0]),m(q[1]-c[1])]});planner3dWebgl.hitWallHeight=m(context.wallHeight);
+    planner3dWebgl.hitWalls=context.poly.map((p,i)=>{const q=context.poly[(i+1)%context.poly.length];return[m(p[0]-c[0]),m(p[1]-c[1]),m(q[0]-c[0]),m(q[1]-c[1]),-(plannerWallInfo(i,context.poly)?.nx||0),-(plannerWallInfo(i,context.poly)?.ny||0)]});planner3dWebgl.hitWallHeight=m(context.wallHeight);
   }
   // What is seen at a point of the picture (x, y from −1 to 1): a rack, a column, a far wall or the floor.
   function planner3dSeenPoint(frame,x=0,y=0){
     const e=planner3dWebgl,direction=frame.back.clone().negate().addScaledVector(frame.right,x*frame.tan*e.camera.aspect).addScaledVector(frame.up,y*frame.tan).normalize(),ray=new THREE.Ray(frame.position,direction),point=new THREE.Vector3();let best=direction.y<-1e-4?-frame.position.y/direction.y:Infinity;
     (e.hitBoxes||[]).forEach(box=>{if(!box.containsPoint(ray.origin)&&ray.intersectBox(box,point))best=Math.min(best,point.distanceTo(ray.origin))});
-    (e.hitWalls||[]).forEach(([ax,az,bx,bz])=>{if((ax+bx)*frame.back.x+(az+bz)*frame.back.z>=0)return;const sx=bx-ax,sz=bz-az,det=direction.x*sz-direction.z*sx;if(Math.abs(det)<1e-9)return;const qx=ax-ray.origin.x,qz=az-ray.origin.z,t=(qx*sz-qz*sx)/det,u=(qx*direction.z-qz*direction.x)/det,h=ray.origin.y+direction.y*t;if(t>0&&u>=0&&u<=1&&h>=0&&h<=e.hitWallHeight)best=Math.min(best,t)});
+    (e.hitWalls||[]).forEach(([ax,az,bx,bz,nx,nz])=>{if(nx*frame.back.x+nz*frame.back.z>=.001)return;const sx=bx-ax,sz=bz-az,det=direction.x*sz-direction.z*sx;if(Math.abs(det)<1e-9)return;const qx=ax-ray.origin.x,qz=az-ray.origin.z,t=(qx*sz-qz*sx)/det,u=(qx*direction.z-qz*direction.x)/det,h=ray.origin.y+direction.y*t;if(t>0&&u>=0&&u<=1&&h>=0&&h<=e.hitWallHeight)best=Math.min(best,t)});
     return ray.at(Math.max(.2,Math.min(best,e.baseDistance*3)),new THREE.Vector3())
   }
   // Put the rotation point on what is in the center of the screen. The picture itself does not change.
