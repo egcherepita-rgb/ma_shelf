@@ -2481,15 +2481,10 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
 /* hint: wall sizes can be clicked */
 .planner-canvas-wrap:has(>#plannerSizeHint){position:relative}
 #plannerSizeHint{position:absolute;inset:0;z-index:25;overflow:hidden;pointer-events:none}
-.size-hint{position:absolute;display:flex;align-items:center;gap:6px;width:max-content;animation:size-hint-in .4s cubic-bezier(.23,1,.32,1)}
-.size-hint span{display:block;padding:6px 10px;border:1px solid #cfd7de;border-radius:8px;background:rgba(255,255,255,.94);color:var(--muted);font-size:12px;line-height:1.35}.size-hint b{display:block;font-weight:500;color:#40505e}
-.size-hint svg{flex:none;width:28px;height:11px;fill:none;stroke:#8a97a6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.size-hint.left{transform:translate(4px,-50%)}.size-hint.right{flex-direction:row-reverse;transform:translate(calc(-100% - 4px),-50%)}.size-hint.right svg{transform:scaleX(-1)}
-.size-hint.up{flex-direction:column;gap:14px;transform:translate(-50%,16px)}.size-hint.up svg{transform:rotate(90deg)}
-.size-hint.down{flex-direction:column-reverse;gap:14px;transform:translate(-50%,calc(-100% - 16px))}.size-hint.down svg{transform:rotate(-90deg)}
+.size-hint{position:absolute;padding:5px 9px;border:1px solid #cfd7de;border-radius:8px;background:rgba(255,255,255,.94);color:#40505e;font-size:12px;line-height:1.35;white-space:nowrap}
+#plannerSizeHint{animation:size-hint-in .4s cubic-bezier(.23,1,.32,1)}#plannerSizeHint svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#8a97a6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #plannerSvg .size-hinted{fill:#4a6fb5!important}
 @keyframes size-hint-in{from{opacity:0}}
-@media (max-width:900px){.size-hint span{padding:5px 8px}.size-hint svg{width:22px}}
 </style>
 </head>
 <body>
@@ -4678,14 +4673,36 @@ init();
     if(!wrap||!pstate().room.created||!pstate().focus||state.currentStep!==1){hideSizeHint();return}
     const box=wrap.getBoundingClientRect(),labels=wallSizeLabels().map(t=>({t,r:t.getBoundingClientRect()})).filter(({r})=>r.width&&r.left>=box.left&&r.right<=box.right&&r.top>=box.top&&r.bottom<=box.bottom);
     labels.forEach(({t})=>t.classList.add('size-hinted'));
-    const flat=labels.find(({r})=>r.width>=r.height),upright=labels.find(({r})=>r.width<r.height),items=[];
-    if(flat)items.push({r:flat.r,flat:true,text:'<b>Нажмите на размер стены</b>и введите нужную длину'});
-    if(upright)items.push({r:upright.r,flat:false,text:flat?'<b>Этот размер тоже</b>можно изменить':'<b>Нажмите на размер стены</b>и введите нужную длину'});
+    const flat=labels.find(({r})=>r.width>=r.height),uprights=labels.filter(({r})=>r.width<r.height).sort((a,b)=>a.r.left-b.r.left),upright=uprights[0],items=[];
+    if(flat)items.push({r:flat.r,flat:true,text:'Нажмите на размер, чтобы изменить'});
+    if(upright)items.push({r:upright.r,others:uprights.slice(1).map(u=>u.r),flat:false,text:flat?'Этот размер тоже<br>можно изменить':'Нажмите на размер,<br>чтобы изменить'});
     let layer=$('#plannerSizeHint');if(!items.length){layer?.remove();return}
     if(!layer){layer=document.createElement('div');layer.id='plannerSizeHint';layer.setAttribute('role','status');wrap.append(layer)}
-    // The windows point at the sizes from inside the room, so they never cover the numbers.
-    const html=items.map(({r,flat,text})=>{const x=r.left+r.width/2-box.left,y=r.top+r.height/2-box.top,side=flat?(y<box.height/2?'up':'down'):(x<box.width/2?'left':'right'),px={up:x,down:x,left:r.right-box.left,right:r.left-box.left}[side],py={up:r.bottom-box.top,down:r.top-box.top,left:y,right:y}[side];return `<div class="size-hint ${side}" style="left:${Math.round(px)}px;top:${Math.round(py)}px"><svg viewBox="0 0 36 14" aria-hidden="true"><path d="M35 7H3M9 1.5 3 7l6 5.5"/></svg><span>${text}</span></div>`}).join('');
-    if(layer.innerHTML!==html)layer.innerHTML=html;
+    const key=items.map(i=>i.text).join('|');if(layer.dataset.key!==key){layer.dataset.key=key;layer.innerHTML='<svg aria-hidden="true"><path/></svg>'+items.map(i=>`<span class="size-hint">${i.text}</span>`).join('')}
+    // The windows stand outside the room and must not cover sizes, dimension lines or the tools on the sheet.
+    const local=r=>({l:r.left-box.left,t:r.top-box.top,r:r.right-box.left,b:r.bottom-box.top}),poly=roomPoints().map(p=>{const m=$('#plannerSvg').getScreenCTM();return[m.a*p[0]+m.e-box.left,m.d*p[1]+m.f-box.top]}),px=poly.map(p=>p[0]),py=poly.map(p=>p[1]),room={l:Math.min(...px)-4,t:Math.min(...py)-4,r:Math.max(...px)+4,b:Math.max(...py)+4};
+    const narrow=innerWidth<=1000,notice=local({left:narrow?0:innerWidth/2-225,right:narrow?innerWidth:innerWidth/2+225,top:innerHeight-(narrow?145:165),bottom:innerHeight-(narrow?80:118)});
+    const busy=[room,notice,...[...wrap.querySelectorAll('.planner-tool-palette,.planner-sheet-btns,#plannerSvg .room-cad-dimension :is(line,path,.cad-d-text)')].map(e=>e.getBoundingClientRect()).filter(r=>r.width||r.height).map(local)];
+    const free=(x,y,w,h)=>x>=4&&y>=4&&x+w<=box.width-4&&y+h<=box.height-4&&!busy.some(o=>x<o.r+2&&x+w>o.l-2&&y<o.b+2&&y+h>o.t-2);
+    let arrows='';const arrow=(x1,y1,x2,y2)=>{const k=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/k*6,uy=(y2-y1)/k*6;arrows+=`M${x1} ${y1}L${x2} ${y2}M${x2-ux-uy*.8} ${y2-uy+ux*.8}L${x2} ${y2}L${x2-ux+uy*.8} ${y2-uy-ux*.8}`};
+    layer.querySelectorAll('.size-hint').forEach((el,i)=>{
+      const item=items[i];if(!item.flat){const text=arrows||!flat?item.text:'Нажмите на размер,<br>чтобы изменить';if(el.innerHTML!==text)el.innerHTML=text}
+      const w=el.offsetWidth,h=el.offsetHeight,gap=20,list=[];
+      [item.r,...(item.others||[])].forEach(source=>{const q=local(source),cx=(q.l+q.r)/2,cy=(q.t+q.b)/2;
+      if(item.flat){
+        const above=cy<(room.t+room.b)/2;
+        [gap,14].forEach(g=>list.push(above?[cx-w/2,q.t-g-h,cx,q.t-g,cx,q.t-3]:[cx-w/2,q.b+g,cx,q.b+g,cx,q.b+3]));
+        for(let d=0;d<=h;d+=2){const y=above?q.b-h-d:q.t+d,ay=Math.max(y+6,Math.min(y+h-6,cy));list.push([q.r+gap+4,y,q.r+gap+4,ay,q.r+4,cy],[q.l-gap-4-w,y,q.l-gap-4,ay,q.l-4,cy])}
+      }else{
+        const left=cx<(room.l+room.r)/2;
+        list.push(left?[q.l-gap-w,cy-h/2,q.l-gap,cy,q.l-3,cy]:[q.r+gap,cy-h/2,q.r+gap,cy,q.r+3,cy]);
+        for(let y=q.b+gap;y+h<=box.height-4;y+=2)for(let k=0;k<=1;k+=.125){const x=left?cx-w+8+(w-16)*k:cx-8-(w-16)*k;list.push([x,y,cx,y,cx,q.b+3])}
+        for(let y=q.t-gap-h;y>=4;y-=2)for(let k=0;k<=1;k+=.125){const x=left?cx-w+8+(w-16)*k:cx-8-(w-16)*k;list.push([x,y,cx,y+h,cx,q.t-3])}
+      }});
+      const at=list.find(c=>free(c[0],c[1],w,h));el.style.visibility=at?'':'hidden';if(!at)return;
+      el.style.left=at[0]+'px';el.style.top=at[1]+'px';busy.push({l:at[0],t:at[1],r:at[0]+w,b:at[1]+h});arrow(...at.slice(2).map(v=>Math.round(v*2)/2));
+    });
+    layer.querySelector('path').setAttribute('d',arrows||'M0 0');
   }
   {const renderPlannerAisleOuter=renderPlanner;renderPlanner=function(){draftHud();const out=withAisleShift(()=>renderPlannerAisleOuter());placeSizeHint();return out}}
   function decoratePlannerSelection(){const svg=$('#plannerSvg');if(!svg)return;const ids=new Set(groupActive()?plannerGroupSel:[]);svg.querySelectorAll('[data-planner-object]').forEach(el=>el.classList.toggle('group-selected',ids.has(el.dataset.plannerObject)));const list=subjectList();if(!list.length||!pstate().room.created||/planner-stage-room/.test(document.body.className))return;const o=selected();if(isWallOpening(o))return;const r=subjectRect(list);let extra='';if(groupActive()){const M=cadMetrics();extra+=`<rect class="group-frame" x="${r.x-M.u*6}" y="${r.y-M.u*6}" width="${r.w+M.u*12}" height="${r.h+M.u*12}" rx="${M.u*6}"/><text class="group-frame-label" x="${r.x}" y="${r.y-M.u*11}" font-size="${M.font}">${groupCaption(list)} · ${Math.round(r.w)} × ${Math.round(r.h)} мм</text>`}if(!drag||drag.type!=='pan')extra+=buildSubjectWallDims(r);svg.insertAdjacentHTML('beforeend',extra)}
