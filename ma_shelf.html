@@ -2481,15 +2481,15 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
 /* hint: wall sizes can be clicked */
 .planner-canvas-wrap:has(>#plannerSizeHint){position:relative}
 #plannerSizeHint{position:absolute;inset:0;z-index:25;overflow:hidden;pointer-events:none}
-.size-hint{position:absolute;display:flex;align-items:center;gap:6px;width:max-content;animation:size-hint-in .22s cubic-bezier(.23,1,.32,1)}
-.size-hint span{display:block;padding:9px 13px;border-radius:9px;background:var(--graphite);color:#fff;font-size:13px;line-height:1.35;box-shadow:0 6px 18px rgba(27,39,49,.24)}.size-hint b{display:block;font-weight:700}
-.size-hint svg{flex:none;width:36px;height:14px;fill:none;stroke:var(--primary);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.size-hint{position:absolute;display:flex;align-items:center;gap:6px;width:max-content;animation:size-hint-in .4s cubic-bezier(.23,1,.32,1)}
+.size-hint span{display:block;padding:6px 10px;border:1px solid #cfd7de;border-radius:8px;background:rgba(255,255,255,.94);color:var(--muted);font-size:12px;line-height:1.35}.size-hint b{display:block;font-weight:500;color:#40505e}
+.size-hint svg{flex:none;width:28px;height:11px;fill:none;stroke:#8a97a6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .size-hint.left{transform:translate(4px,-50%)}.size-hint.right{flex-direction:row-reverse;transform:translate(calc(-100% - 4px),-50%)}.size-hint.right svg{transform:scaleX(-1)}
 .size-hint.up{flex-direction:column;gap:14px;transform:translate(-50%,16px)}.size-hint.up svg{transform:rotate(90deg)}
 .size-hint.down{flex-direction:column-reverse;gap:14px;transform:translate(-50%,calc(-100% - 16px))}.size-hint.down svg{transform:rotate(-90deg)}
-#plannerSvg .size-hinted{fill:var(--primary)!important}
+#plannerSvg .size-hinted{fill:#4a6fb5!important}
 @keyframes size-hint-in{from{opacity:0}}
-@media (max-width:900px){.size-hint span{padding:7px 10px;font-size:12px}.size-hint svg{width:26px}}
+@media (max-width:900px){.size-hint span{padding:5px 8px}.size-hint svg{width:22px}}
 </style>
 </head>
 <body>
