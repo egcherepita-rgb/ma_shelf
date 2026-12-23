@@ -4799,17 +4799,18 @@ init();
   // Parametric web geometry redrawn from the six supplied SketchUp previews.
   // Keep commercial dimensions/allowances separate: this only describes visible parts (mm).
   function archiveVisualModel(o){
-    const widths=rackSectionWidths(o),type=o.rackType||'mobile',parts=rackWidthAllowances(type),width=actualRackWidth(widths,type),selectedDepth=Math.max(1,Number(o.depthMm)||300),depth=actualDepth(selectedDepth,type),height=Math.max(700,Number(o.heightMm)||1996),shelves=Math.max(2,Math.min(12,clampInt(o.shelfCount||6))),start=-width/2+parts.left,end=start+widths.reduce((sum,w)=>sum+w,0),double=type!=='stationary_single',gap=double?depth-2*selectedDepth:0,spans=double?[[-depth/2,-gap/2],[gap/2,depth/2]]:[[-depth/2,depth/2]],levels=Array.from({length:shelves},(_,i)=>82+(height-94)*i/(shelves-1)),boxes=[];
+    const widths=rackSectionWidths(o),type=o.rackType||'mobile',parts=rackWidthAllowances(type),width=actualRackWidth(widths,type),selectedDepth=Math.max(1,Number(o.depthMm)||300),depth=actualDepth(selectedDepth,type),height=Math.max(700,Number(o.heightMm)||1996),shelves=Math.max(2,Math.min(12,clampInt(o.shelfCount||6))),start=-width/2+parts.left,end=start+widths.reduce((sum,w)=>sum+w,0),double=type!=='stationary_single',spans=double?[[-depth/2,0],[0,depth/2]]:[[-depth/2,depth/2]],levels=Array.from({length:shelves},(_,i)=>82+(height-94)*i/(shelves-1)),boxes=[];
     const box=(kind,x,y,z,sx,sy,sz,material='metalLight',section=-1)=>boxes.push({kind,x,y,z,sx,sy,sz,material,section});
     let cursor=start;const boundaries=[start];
     widths.forEach((w,section)=>{
       spans.forEach(([a,b])=>{
-        const cy=(a+b)/2,d=b-a;
+        // The two halves of a double rack stand back to back: no clearance on the middle line.
+        const y0=a===0?a:a+3,y1=b===0?b:b-3,cy=(y0+y1)/2,d=y1-y0;
         levels.forEach(z=>{
           // Thin folded sheet, with downward returns rather than a solid slab.
-          box('shelf',cursor+w/2,cy,z,w-28,d-6,1.5,'metalLight',section);
+          box('shelf',cursor+w/2,cy,z,w-28,d,1.5,'metalLight',section);
           for(const y of [a+3,b-3])box('shelf-return',cursor+w/2,y,z-13,w-28,2,26,'metal',section);
-          for(const x of [cursor+15,cursor+w-15])box('shelf-return',x,cy,z-13,2,d-6,26,'metal',section);
+          for(const x of [cursor+15,cursor+w-15])box('shelf-return',x,cy,z-13,2,d,26,'metal',section);
         });
       });
       cursor+=w;boundaries.push(cursor);
@@ -4818,7 +4819,7 @@ init();
     boundaries.forEach((x,index)=>{
       const frameX=index===widths.length?x+14:x;
       spans.forEach(([a,b])=>{
-        box('end-frame',frameX,(a+b)/2,(height+55)/2,1.5,b-a-10,height-55,'metal',index);
+        const y0=a===0?a:a+5,y1=b===0?b:b-5;box('end-frame',frameX,(y0+y1)/2,(height+55)/2,1.5,y1-y0,height-55,'metal',index);
         for(const y of [a+13,b-13]){
           box('post',frameX,y,(height+55)/2,28,2,height-55,'metalLight',index);
           for(let z=155;z<height-70;z+=50)box('post-hole',frameX,y+(y<0?-1.5:1.5),z,7,1,13,'hole',index);

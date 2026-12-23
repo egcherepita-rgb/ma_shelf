@@ -29,6 +29,13 @@ test('main and additional bays share their connecting end frame and have one fro
  assert.equal(m.boxes.filter(b=>b.kind==='end-frame').length,8);
  assert.equal(new Set(m.boxes.filter(b=>b.kind==='end-frame').map(b=>b.x)).size,4);
 });
+test('the two halves of a double rack stand back to back',()=>{
+ for(const rackType of ['mobile','stationary_double'])for(const depthMm of [250,300,400,500]){
+  const m=archiveVisualModel({rackType,depthMm,sectionWidths:[1000,700],heightMm:1996,shelfCount:6});
+  assert.equal(m.spans[0][1],m.spans[1][0]);
+  for(const kind of ['shelf','end-frame']){const parts=m.boxes.filter(b=>b.kind===kind),near=Math.max(...parts.filter(b=>b.y<0).map(b=>b.y+b.sy/2)),far=Math.min(...parts.filter(b=>b.y>0).map(b=>b.y-b.sy/2));assert(Math.abs(near)<.01&&Math.abs(far)<.01,kind+' leaves a gap')}
+ }
+});
 test('all embedded JavaScript parses',()=>{
  for(const [i,match] of [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].entries())if(match[1].trim())new vm.Script(match[1],{filename:'inline-'+i+'.js'});
 });
