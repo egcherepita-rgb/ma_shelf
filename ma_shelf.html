@@ -2490,6 +2490,92 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
 #plannerSvg .size-hinted{fill:#4a6fb5!important}
 @keyframes size-hint-in{from{opacity:0}}
 </style>
+<style id="ui-build-modes">
+/* four ways to build a room */
+html:root body #plannerStep .planner-mode-switch{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:0!important;background:none!important}
+html:root body #plannerStep .planner-mode-switch button{position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:10px!important;text-align:left}
+html:root body #plannerStep .planner-mode-switch .room-mode-icon{width:44px!important;height:36px!important;flex:none!important}
+html:root body #plannerStep .planner-mode-switch .room-mode-copy b{font-size:13px!important;line-height:1.2!important;white-space:normal!important}
+html:root body #plannerStep .planner-mode-switch .room-mode-copy small{display:none!important}
+html:root body #plannerStep .planner-mode-switch .room-mode-check{position:absolute!important;top:10px;right:10px}
+html:root body #plannerStep .planner-mode-switch button:not(.active) .room-mode-check{display:none!important}
+.planner-build-panel{display:grid;gap:10px;margin-top:4px}.planner-build-panel.hidden{display:none}
+.planner-build-panel .bm-body{display:grid;gap:8px}
+.bm-steps{margin:0 0 2px;padding:0;list-style:none;counter-reset:bm;display:grid;gap:9px}
+.bm-steps li{counter-increment:bm;display:grid;grid-template-columns:22px 1fr;gap:9px;color:#5a6875;font-size:13px;line-height:1.4}
+.bm-steps li::before{content:counter(bm);width:22px;height:22px;display:grid;place-items:center;border:1.5px solid #b3bec8;border-radius:50%;font-size:12px;font-weight:700;color:#5a6875}
+.bm-steps li.now{color:var(--ink)}.bm-steps li.now::before{background:var(--primary);border-color:var(--primary);color:#fff}
+.bm-steps li.done::before{content:"✓";background:#157a5b;border-color:#157a5b;color:#fff}
+html:root body #plannerStep .planner-build-panel .btn{width:100%;min-height:42px;border-radius:10px;font-size:13.5px!important;white-space:normal}
+.bm-file{position:relative;display:flex;align-items:center;justify-content:center}.bm-file input{position:absolute;inset:0;opacity:0;cursor:pointer}.bm-file:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+.bm-check{display:flex;align-items:center;gap:9px;min-height:32px;font-size:13px;color:var(--ink);cursor:pointer}.bm-check input{width:18px;height:18px;accent-color:var(--primary)}
+.bm-range{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:12.5px;color:#5a6875}.bm-range input{width:100%;accent-color:var(--primary)}
+/* sketching on the sheet */
+#plannerSvg.sketching,#plannerSvg.photo-scaling{cursor:crosshair;touch-action:none}#plannerSvg.sketching>*:not(.sketch-line):not(rect):not(defs){opacity:.28;pointer-events:none}
+.sketch-line{fill:rgba(35,87,214,.07);stroke:#2357d6;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-empty-overlay.is-sketch{pointer-events:none!important}.planner-empty-overlay.is-sketch>div{pointer-events:none!important}
+#plannerSvg.photo-scaling .planner-underlay{opacity:1}#plannerSvg.photo-scaling :is(.room-fill,.plan-object,.room-cad-dimension,.cad-wall-tag,.room-vertex,.room-edge-hit){opacity:.12;pointer-events:none}
+.photo-marks line{stroke:#d4452b;stroke-width:2.5;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}.photo-mark circle{fill:rgba(255,255,255,.55);stroke:#d4452b;stroke-width:2.5;vector-effect:non-scaling-stroke}.photo-mark path{stroke:#d4452b;stroke-width:1.5;vector-effect:non-scaling-stroke}.photo-marks{pointer-events:none}
+/* entering sizes one wall after another */
+.planner-canvas-wrap:has(>.planner-sizer){position:relative}
+.planner-sizer{position:absolute;z-index:30;width:246px;padding:12px;border:1px solid var(--primary);border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(24,40,66,.2)}
+.sz-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.sz-head b{font-size:14px;color:var(--ink)}.sz-head small{font-size:12px;color:#5a6875}
+.sz-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:7px}.sz-row input{width:100%;min-width:0;height:42px;padding:0 9px;border:1px solid var(--edge);border-radius:9px;font:700 16px/1 inherit;font-family:inherit;color:var(--ink);background:#fff}.sz-row input:focus{outline:2px solid var(--primary);border-color:var(--primary)}.sz-row em{font-style:normal;font-size:12.5px;color:#5a6875}
+html:root body .planner-sizer .sz-row .btn{height:42px!important;min-height:42px!important;padding:0 12px!important;border-radius:9px!important}
+.sz-skip{height:28px!important;min-height:0!important;margin-top:6px;padding:0;border:0;background:none;color:var(--primary);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}.sz-skip:hover{text-decoration:underline}
+.planner-svg .sizer-wall{stroke:#2357d6;stroke-width:9;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.planner-svg .size-clash-wall{stroke:#e39a1b;stroke-width:8;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}.planner-svg .size-clash-wall.is-new{stroke:#c5363f}
+.planner-svg .cad-wall-tag[data-kind=fixed] circle{fill:#157a5b;stroke:#157a5b}.planner-svg .cad-wall-tag[data-kind=fixed] text{fill:#fff}
+.planner-svg .cad-wall-tag[data-kind=calc] circle{fill:#d9efe6;stroke:#157a5b}.planner-svg .cad-wall-tag[data-kind=rough] circle{stroke-dasharray:3 2.5}
+html:root body #plannerStep .planner-wall-list.sized .wl-row{grid-template-columns:22px minmax(56px,1fr) auto 32px auto!important;gap:6px!important}
+.planner-wall-list.sized .wl-row .wl-name{display:none!important}
+.planner-wall-list .wl-row[data-kind=fixed] .wl-num{background:#157a5b;border-color:#157a5b;color:#fff}.planner-wall-list .wl-row[data-kind=calc] .wl-num{background:#d9efe6;border-color:#157a5b;color:#0d5a42}.planner-wall-list .wl-row[data-kind=rough] .wl-num{border-style:dashed}
+.wl-lock{width:32px;height:32px!important;min-height:0!important;padding:0;display:grid;place-items:center;border:1px solid var(--edge);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}.wl-lock svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wl-lock .lk-shut,.wl-lock[aria-pressed=true] .lk-open{display:none}.wl-lock[aria-pressed=true] .lk-shut{display:inline}.wl-lock[aria-pressed=true]{background:#157a5b;border-color:#157a5b;color:#fff}.wl-lock:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.size-clash{display:grid;gap:7px;margin:4px 0 8px;padding:12px;border:1px solid #e0a73d;border-radius:12px;background:#fff8e8}.size-clash b{font-size:14px;color:#6d4600}.size-clash p{margin:0;font-size:13px;line-height:1.4;color:#4d3a16}
+html:root body #plannerStep .size-clash .btn{width:100%;min-height:40px;white-space:normal;font-size:13px!important}
+/* stretching a block */
+.planner-svg .stretch-handle{cursor:ns-resize;touch-action:none}.planner-svg .stretch-handle.is-side{cursor:ew-resize}
+.stretch-handle .sh-hit{fill:transparent}.stretch-handle .sh-body{fill:#2357d6;stroke:#fff;stroke-width:2}.stretch-handle path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.stretch-handle:hover .sh-body,.stretch-handle.is-on .sh-body{fill:#173fa3}
+.stretch-tag{pointer-events:none}.stretch-tag rect{fill:#22303c}.stretch-tag text{fill:#fff;font:700 14px Inter,Arial,sans-serif;text-anchor:middle;white-space:pre}.stretch-tag .st-sub{font-size:12px;font-weight:500;fill:#cfdae3}.stretch-tag.is-stop rect{fill:#8a4b00}.stretch-tag.is-stop .st-sub{fill:#ffe6c2}
+/* comparison */
+.compare-modal{max-width:1080px!important;padding:20px 22px 22px}.cp-head{display:flex;align-items:center;gap:10px}.cp-head h2{flex:1;margin:0;font-size:20px}
+.cp-verdict{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:14px 0 16px}.cp-verdict b{font-size:34px;line-height:1;letter-spacing:-.02em;color:#157a5b}.cp-verdict span{font-size:15px;color:var(--ink);max-width:56ch}
+.cp-verdict.is-few b{font-size:22px;color:var(--ink)}#plannerCompareBtn{grid-column:1/-1}
+.cp-sides{display:grid;grid-template-columns:1fr 1fr;gap:26px}.cp-side h3{margin:0 0 8px;font-size:15px}.cp-side svg{display:block;width:100%;height:min(42vh,380px);background:#f3f5f7;border-radius:10px}
+.cp-side p{margin:6px 0 1px;font-size:15px}.cp-side p b{font-size:21px}.cp-side small{font-size:13px;color:#5a6875}.cp-bar{height:10px;margin-top:12px;border-radius:5px;background:#e6eaee}.cp-bar i{display:block;height:100%;border-radius:5px;background:#8996a3}.is-now .cp-bar i{background:#157a5b}
+.cp-room{fill:#fff;stroke:#344866;stroke-width:3;vector-effect:non-scaling-stroke}.cp-stat{fill:#c9d1d9;stroke:#5d6b79;stroke-width:1;vector-effect:non-scaling-stroke}.cp-mobile{fill:#bcd0fa;stroke:#2357d6;stroke-width:1;vector-effect:non-scaling-stroke}.cp-mid{stroke:#5d6b79;stroke-width:.8;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}.cp-col{fill:#6b7886}.cp-door{stroke:#fff;stroke-width:5;vector-effect:non-scaling-stroke}
+.cp-note{margin:16px 0 0;font-size:12.5px;line-height:1.45;color:#5a6875;max-width:92ch}
+/* 3D: walk, aisles, comparison */
+html:root body #planner3dWalkBtn{display:inline-flex;align-items:center;gap:6px;font-size:13px!important}#planner3dWalkBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html:root body #planner3dWalkBtn[aria-pressed=true]{background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important}
+#planner3dModal.is-walk .planner-3d-control-group:not(.planner-3d-walk-group):not(.planner-3d-fill-group){display:none}
+.planner-3d-canvas.over-row{cursor:pointer!important}.planner-3d-stage.walking .planner-3d-pivot,.planner-3d-stage.walking .planner-3d-axes{display:none!important}
+.planner-3d-stage.walking .planner-3d-status{display:none}
+.planner-3d-aisle,.planner-3d-compare{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #c4ced7;border-radius:12px;background:#fff;box-shadow:0 7px 20px rgba(29,52,90,.12)}.planner-3d-aisle.hidden,.planner-3d-compare.hidden,.planner-3d-compare .hidden{display:none}
+.planner-3d-aisle{left:50%;bottom:62px;transform:translateX(-50%)}.planner-3d-aisle b{min-width:212px;text-align:center;font-size:14px;color:var(--ink)}
+html:root body .planner-3d-aisle .btn{width:44px!important;min-width:44px!important;height:42px!important;min-height:42px!important;padding:0!important;display:grid;place-items:center}.planner-3d-aisle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.planner-3d-compare{left:16px;top:16px;gap:4px;padding:4px}.planner-3d-compare button{height:38px;padding:0 13px;border:0;border-radius:8px;background:none;color:var(--ink);font:600 13.5px/1 inherit;font-family:inherit;cursor:pointer}.planner-3d-compare button:hover{background:var(--soft)}.planner-3d-compare button[aria-pressed=true]{background:var(--primary);color:#fff}.planner-3d-compare button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.planner-3d-compare span{padding:0 10px 0 6px;font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+/* phone: the plan stays on the screen below the panel while the room is being built */
+@media (max-width:900px){
+html:root body.planner-focus.planner-stage-room #plannerStep #plannerRoomBar{flex:0 0 auto!important;height:auto!important;max-height:46vh!important;overflow-y:auto!important}
+html:root body.planner-focus.planner-stage-room #plannerStep .planner-workspace{flex:1 1 0!important;height:auto!important;min-height:0!important;display:block!important}
+html:root body.planner-focus.planner-stage-room #plannerStep .planner-stage-card{height:100%!important}
+html:root body.planner-focus.planner-stage-room #plannerStep .planner-canvas-wrap{flex:1 1 0!important;min-height:0!important}
+html:root body.planner-focus.planner-stage-room #plannerStep #plannerSvg{height:100%!important;min-height:0!important}
+html:root body.planner-focus.planner-stage-room #plannerStep .planner-room-builder-title{display:none!important}
+html:root body #plannerStep .planner-mode-switch{grid-template-columns:repeat(4,1fr)!important;gap:5px!important}
+html:root body #plannerStep .planner-mode-switch button{align-items:center!important;padding:7px 3px!important;gap:4px!important;text-align:center}
+html:root body #plannerStep .planner-mode-switch .room-mode-copy b{font-size:12px!important;text-align:center!important}html:root body #plannerStep .planner-mode-switch .room-mode-check{display:none!important}
+html:root body #plannerStep .planner-mode-switch .room-mode-copy b{font-size:11px!important;letter-spacing:-.02em!important}
+html:root body.planner-focus.planner-stage-room #plannerStep .planner-status{display:none!important}
+html:root body #plannerStep .planner-sizer{position:fixed;left:8px!important;right:8px;top:68px!important;width:auto}
+.planner-3d-axes,#planner3dAxes{top:64px!important}
+.planner-empty-overlay.is-sketch>div{padding:12px 16px!important}.planner-empty-overlay.is-sketch .planner-empty-icon{display:none}
+.planner-3d-aisle{bottom:54px}.planner-3d-aisle b{min-width:176px;font-size:13px}.planner-3d-compare{left:9px;top:9px}.planner-3d-compare button{padding:0 9px;font-size:12.5px}
+.compare-modal{padding:14px}.cp-head{flex-wrap:wrap}.cp-head h2{flex:1 1 calc(100% - 60px);order:-2;font-size:18px}.cp-head .close-btn{order:-1}.cp-sides{grid-template-columns:1fr;gap:20px}.cp-side svg{height:240px}.cp-verdict b{font-size:28px}
+}
+</style>
 </head>
 <body>
 <header class="app-header">
@@ -2698,7 +2784,7 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
         <div class="planner-room-builder" id="plannerRoomBar">
           <div class="planner-room-builder-head">
             <div class="planner-room-builder-title"><b>Форма помещения</b><small>Быстрый размер или точный контур по стенам</small></div>
-            <div class="planner-mode-switch" aria-label="Форма помещения"><button class="active" type="button" data-room-mode="rect">Прямоугольник</button><button type="button" data-room-mode="draw">Нарисовать стенами</button></div>
+            <div class="planner-mode-switch" aria-label="Форма помещения"><button class="active" type="button" data-room-mode="rect">Прямоугольник</button><button type="button" data-room-mode="draw">Нарисовать стенами</button><button type="button" data-room-mode="sketch">Набросать от руки</button><button type="button" data-room-mode="photo">По плану или фото</button></div>
           </div>
           <div class="planner-room-edit-notice hidden" id="plannerRoomEditNotice"><span>✎</span><div><b>Редактирование помещения</b><small id="plannerRoomEditNoticeText">Расставленные стеллажи будут сохранены.</small></div></div>
           <div class="planner-room-builder-body">
@@ -2715,6 +2801,8 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
                 <div class="planner-wall-entry"><div class="field"><label for="plannerWallLength">Длина стены, мм</label><input class="input" id="plannerWallLength" type="number" min="100" step="50" value="1200" aria-describedby="plannerWallLengthHint"><small id="plannerWallLengthHint" class="planner-field-hint">Введите размер и нажмите направление.</small></div><div class="planner-direction-pad" aria-label="Направление стены"><button type="button" data-wall-dir="right" title="Добавить стену вправо">→</button><button type="button" data-wall-dir="down" title="Добавить стену вниз">↓</button><button type="button" data-wall-dir="left" title="Добавить стену влево">←</button><button type="button" data-wall-dir="up" title="Добавить стену вверх">↑</button></div></div>
               </details>
             </div>
+            <div class="planner-build-panel hidden" id="plannerSketchPanel"><div class="bm-body"></div><label class="bm-check"><input type="checkbox" id="plannerSketchSquare"> Только прямые углы</label></div>
+            <div class="planner-build-panel hidden" id="plannerPhotoPanel"><div class="bm-body"></div></div>
             <div class="planner-contour-tools hidden" id="plannerContourTools"><div class="ct-head"><b>Изменить контур</b><small>Тяните стену или угол прямо на плане</small></div><div class="ct-btns"><button type="button" class="btn" data-contour-tool="corner" aria-pressed="false">Угол</button><button type="button" class="btn" data-contour-tool="niche" aria-pressed="false">Ниша</button><button type="button" class="btn" data-contour-tool="ledge" aria-pressed="false">Выступ</button></div></div>
             <div class="planner-wall-list hidden" id="plannerWallList"></div>
             <label class="planner-ceiling hidden" id="plannerCeilingBox"><span><b>Высота потолка</b><small>Нужна для проверки норм</small></span><input class="input" id="plannerCeiling" type="number" min="1500" max="20000" step="10" placeholder="Не задана" aria-label="Высота потолка, мм"><em>мм</em></label>
@@ -2833,7 +2921,7 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
           </aside>
         </div>
 
-        <div class="planner-validation"><div class="planner-review-head"><span>✓</span><div><b>Проверка проекта</b><small>Проверьте предупреждения и сохраните схему</small></div></div><div class="planner-issues" id="plannerIssues"></div><div class="planner-export-actions"><button class="btn" id="plannerSvgBtn" type="button">Скачать SVG</button><button class="btn" id="plannerPngBtn" type="button">Скачать PNG</button><button class="btn primary" id="plannerPrintBtn" type="button">Печать / PDF</button></div></div>
+        <div class="planner-validation"><div class="planner-review-head"><span>✓</span><div><b>Проверка проекта</b><small>Проверьте предупреждения и сохраните схему</small></div></div><div class="planner-issues" id="plannerIssues"></div><div class="planner-export-actions"><button class="btn hidden" id="plannerCompareBtn" type="button">Сравнить со стационарными стеллажами</button><button class="btn" id="plannerSvgBtn" type="button">Скачать SVG</button><button class="btn" id="plannerPngBtn" type="button">Скачать PNG</button><button class="btn primary" id="plannerPrintBtn" type="button">Печать / PDF</button></div></div>
       </div>
       <div class="step-footer planner-first-footer"><div class="planner-footer-left"><button class="btn planner-studio-only" id="plannerStudioBackBtn" type="button">← Назад</button><button class="btn" id="plannerSaveProjectBtn" type="button">↓ Сохранить проект</button></div><div class="right"><button class="btn planner-skip-btn" id="plannerSkipCalculationBtn" type="button">Перейти к расчёту без плана</button><button class="btn primary planner-studio-only" id="plannerStudioNextBtn" type="button">Далее →</button><button class="btn primary planner-next-btn" id="plannerToCalculationBtn" type="button">Сформировать расчёт по плану →</button></div></div>
     </section>
@@ -2884,6 +2972,7 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
   </div>
 </div>
 <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal"><div class="modal-head"><h2 id="helpTitle">Справка и габариты</h2><button class="close-btn" data-close-modal>×</button></div><div class="modal-body"><div class="notice info"><div class="notice-icon">ⓘ</div><div><h4>Высота секций</h4><p>Рабочая высота стоек: 1900 / 2280 / 2660 / 3040 мм. Полная высота: 1996 / 2376 / 2756 / 3136 мм. Высота рельса — 16 мм, с фальшполом — 41 мм.</p></div></div><div class="help-images" style="margin-top:14px"><img id="dimensionTopImg" class="zoomable" data-zoom alt="Габариты сверху"><img id="dimensionFrontImg" class="zoomable" data-zoom alt="Габариты спереди"></div></div></div></div>
+<div class="modal-backdrop" id="plannerCompareModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="plannerCompareTitle"><div class="modal compare-modal"><div class="cp-head"><h2 id="plannerCompareTitle">Что даёт мобильный архив</h2><button class="btn primary" id="plannerCompare3d" type="button">Посмотреть в 3D</button><button class="close-btn" id="plannerCompareClose" type="button" aria-label="Закрыть сравнение">×</button></div><div id="plannerCompareBody"></div></div></div>
 <div class="modal-backdrop planner-3d-modal-backdrop" id="planner3dModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="planner3dTitle">
   <div class="modal planner-3d-modal">
     <div class="planner-3d-head">
@@ -2892,6 +2981,7 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
         <div class="planner-3d-control-group"><button class="btn" id="planner3dRotateLeft" type="button" title="Повернуть влево" aria-label="Повернуть влево">↶</button><button class="btn" id="planner3dRotateRight" type="button" title="Повернуть вправо" aria-label="Повернуть вправо">↷</button></div>
         <div class="planner-3d-control-group"><button class="btn" id="planner3dTiltDown" type="button" title="Опустить камеру" aria-label="Опустить камеру">↓</button><button class="btn" id="planner3dTiltUp" type="button" title="Поднять камеру" aria-label="Поднять камеру">↑</button></div>
         <div class="planner-3d-control-group"><button class="btn" id="planner3dZoomOut" type="button" title="Отдалить" aria-label="Отдалить">−</button><button class="btn" id="planner3dZoomIn" type="button" title="Приблизить" aria-label="Приблизить">＋</button></div>
+        <div class="planner-3d-control-group planner-3d-walk-group"><button class="btn" id="planner3dWalkBtn" type="button" aria-pressed="false" title="Пройтись по помещению на высоте глаз"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6-3-3 1-5 4 1 2 3 3 1M9 12l-3 1M12 15l3 2 1 4"/></svg><span>Прогулка</span></button></div>
         <div class="planner-3d-control-group planner-3d-fill-group"><button class="btn planner-3d-fill" id="planner3dFillArchive" type="button" aria-pressed="false" title="Расставить папки «Корона» на полках"><span aria-hidden="true">▥</span><span class="planner-3d-fill-label">Наполнить архив</span></button></div>
         <div class="planner-3d-control-group planner-3d-quote-group"><button class="btn planner-3d-quote" id="planner3dSaveQuoteView" type="button" aria-pressed="true" title="Использовать текущий угол обзора и масштаб в коммерческом предложении"><span aria-hidden="true">✓</span><span class="planner-3d-quote-label">Ракурс сохранён для КП</span></button></div>
         <div class="planner-3d-control-group"><button class="btn planner-3d-reset" id="planner3dReset" type="button" title="Вернуть исходный ракурс">Исходный вид</button></div>
@@ -2902,6 +2992,8 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
       <canvas class="planner-3d-canvas" id="planner3dCanvas" aria-label="Реалистичная трёхмерная визуализация помещения и расставленных стеллажей"></canvas>
       <svg class="planner-3d-svg" id="planner3dSvg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Трёхмерный вид помещения и расставленных стеллажей"></svg>
       <div class="planner-3d-helper"><b>Левая кнопка — перемещение · правая — вращение вокруг центра экрана · колесо — приближение</b><span>· Shift + левая — движение по полу · W A S D, Q/E — движение · ← → ↑ ↓ — поворот · R — сброс</span></div><span class="planner-3d-pivot" aria-hidden="true"></span><svg class="planner-3d-axes" id="planner3dAxes" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+      <div class="planner-3d-compare hidden" id="planner3dCompare" role="group" aria-label="Какие стеллажи показать"><button type="button" data-compare3d="was" aria-pressed="false">Стационарные</button><button type="button" data-compare3d="now" aria-pressed="true">Мобильный архив</button><span class="hidden"></span></div>
+      <div class="planner-3d-aisle hidden" id="planner3dAisleBar" role="group" aria-label="Открыть проход между рядами"><button type="button" class="btn" id="planner3dAislePrev" aria-label="Открыть предыдущий проход"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b></b><button type="button" class="btn" id="planner3dAisleNext" aria-label="Открыть следующий проход"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <div class="planner-3d-status" id="planner3dStatus"></div>
     </div>
   </div>
@@ -3484,13 +3576,15 @@ init();
   const planner3dView=normalizePlanner3dView(state.planner?.quote3dView);
   const catalogState={type:'mobile',depth:300,sectionWidths:[1000],height:1996,shelfCount:6,wheelId:'d80'};
   const pstate=()=>state.planner;
+  // The way the room was built decides which panel is open.
+  const roomModeOf=()=>{const r=pstate().room;return['sketch','photo'].includes(r.method)?r.method:r.mode==='lshape'?'lshape':r.mode==='custom'?'draw':'rect'};
   const plannerUndoStack=[],plannerRedoStack=[];
   preparePlannerProjectSave=()=>{ensurePlannerState();state.planner=normalizePlannerProjectState(state.planner)};
   refreshPlannerAfterProjectLoad=()=>{
     ensurePlannerState();
     Object.assign(planner3dView,normalizePlanner3dView(pstate().quote3dView));
     plannerUndoStack.length=0;plannerRedoStack.length=0;
-    roomMode=pstate().room.mode==='lshape'?'lshape':pstate().room.mode==='custom'?'draw':'rect';
+    roomMode=roomModeOf();
     drag=null;libraryDrag=null;drawHover=null;magnetGuide=null;editingExistingRoom=false;librarySignature='';
   };
   function plannerSnapshot(){return JSON.stringify(pstate())}
@@ -3500,7 +3594,7 @@ init();
   // Several edits made by one click are one step of the history.
   function plannerAction(fn){if(plannerHistoryHold)return fn();const before=plannerSnapshot();plannerHistoryHold=true;try{return fn()}finally{plannerHistoryHold=false;if(plannerSnapshot()!==before){if(plannerUndoStack[plannerUndoStack.length-1]!==before)plannerUndoStack.push(before);if(plannerUndoStack.length>60)plannerUndoStack.shift();plannerRedoStack.length=0}updatePlannerHistoryButtons()}}
   function pushPlannerHistory(){if(plannerHistoryHold)return;const snap=plannerSnapshot();if(plannerUndoStack[plannerUndoStack.length-1]!==snap)plannerUndoStack.push(snap);if(plannerUndoStack.length>60)plannerUndoStack.shift();plannerRedoStack.length=0;updatePlannerHistoryButtons()}
-  function restorePlannerSnapshot(raw){const {zoom,panX,panY,focus,studioStage}=pstate();state.planner=JSON.parse(raw);Object.assign(state.planner,{zoom,panX,panY,focus,studioStage:state.planner.room?.created&&!state.planner.drawing?studioStage:'room'});plannerGroupSel=[];ensurePlannerState();roomMode=pstate().room.mode==='lshape'?'lshape':pstate().room.mode==='custom'?'draw':'rect';drawHover=null;drag=null;magnetGuide=null;renderPlanner();persist()}
+  function restorePlannerSnapshot(raw){const {zoom,panX,panY,focus,studioStage}=pstate();state.planner=JSON.parse(raw);Object.assign(state.planner,{zoom,panX,panY,focus,studioStage:state.planner.room?.created&&!state.planner.drawing?studioStage:'room'});plannerGroupSel=[];ensurePlannerState();roomMode=roomModeOf();drawHover=null;drag=null;magnetGuide=null;renderPlanner();persist()}
   function undoPlanner(){if(!plannerUndoStack.length)return;plannerRedoStack.push(plannerSnapshot());restorePlannerSnapshot(plannerUndoStack.pop());toast('Последнее действие отменено')}
   function redoPlanner(){if(!plannerRedoStack.length)return;plannerUndoStack.push(plannerSnapshot());restorePlannerSnapshot(plannerRedoStack.pop());toast('Действие возвращено')}
   function clearPlannerRoom(){if(!pstate().room.created&&!pstate().drawing&&!pstate().objects.length&&!pstate().draftPoints.length){toast('Помещение уже пустое');return}if(!confirm('Очистить помещение и удалить все объекты на плане? Это действие можно отменить кнопкой «Назад».'))return;pushPlannerHistory();const keepFocus=!!pstate().focus;state.planner=plannerDefaults();state.planner.focus=keepFocus;state.planner.studioStage='room';roomMode='rect';resetPlannerCatalog();magnetGuide=null;const planConfigs=state.configs.filter(c=>c.fromPlan).length;if(planConfigs){state.configs=state.configs.filter(c=>!c.fromPlan);state.wheelQty={};if(state.foundationAuto!==false&&state.directQty)Object.values(FOUNDATION_ARTICLES).forEach(a=>delete state.directQty['common:'+a]);try{reconcileManualWheels();renderConfigs();renderRails();renderAccessories();renderAside()}catch(err){console.warn(err)}}renderPlanner();persist();toast(planConfigs?'Помещение очищено, стеллажи этого плана убраны и из расчёта':'Помещение очищено','good')}
@@ -3712,6 +3806,7 @@ init();
   let drawFrame=null;
   function plannerBounds(){
     if(drag?.type==='contour'&&drag.view)return drag.view;
+    if(photoScaling()||photoOpen()&&!pstate().drawing&&!pstate().room.created&&pstate().underlay?.src){drawFrame=null;return plannerBoundsFor(photoFrame())}
     if(!pstate().drawing){drawFrame=null;return plannerBoundsFor([...roomPoints(),...pstate().objects.flatMap(o=>rectCorners(footprint(o)))])}
     if(!drawFrame){const u=pstate().underlay,w=Number(u?.widthMm)||0;drawFrame=[[0,0],[9000,6000]];if(u?.src&&w){const x=Number(u.x)||0,y=Number(u.y)||0;drawFrame=[[x,y],[x+w,y+(u.ratio?w/u.ratio:w)]]}}
     let view=plannerBoundsFor(drawFrame);
@@ -3728,7 +3823,7 @@ init();
     if(viewportAspect>0&&Number.isFinite(viewportAspect)){if(worldAspect<viewportAspect)w=h*viewportAspect;else if(worldAspect>viewportAspect)h=w/viewportAspect}
     return{x:cx-w/2,y:cy-h/2,w,h};
   }
-  function snap(v){return pstate().snap?Math.round(v/pstate().grid)*pstate().grid:Math.round(v);}
+  function snap(v){const g=photoTracing()?10:pstate().grid;return pstate().snap?Math.round(v/g)*g:Math.round(v);}
   function svgPoint(evt){const svg=$('#plannerSvg'),pt=svg.createSVGPoint();pt.x=evt.clientX;pt.y=evt.clientY;const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const q=pt.matrixTransform(m.inverse());return{x:q.x,y:q.y};}
   function nextObjectPosition(w,h){const poly=roomPoints();if(!poly.length)return{cx:snap(w/2+300),cy:snap(h/2+300)};const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),offset=(pstate().objects.length%6)*150;return{cx:snap((minX+maxX)/2+offset),cy:snap((minY+maxY)/2+offset)}}
   function rackDepthAxis(o){const r=(Number(o.rotation)||0)*Math.PI/180;return[-Math.sin(r),Math.cos(r)]}
@@ -3745,13 +3840,16 @@ init();
     return![...pstate().objects,...extra].some(x=>x.id!==r.id&&!isWallOpening(x)&&x.kind!=='aisle'&&overlap(z,footprint(x)));
   }
   function blockEnd(src,sign){let last=src;for(let k=0;k<80;k++){const pos=adjacentRackSpot(last,src,sign),next=pstate().objects.find(x=>x.id!==last.id&&['archive','group'].includes(x.kind)&&Math.abs(Number(x.cx)-pos.cx)<2&&Math.abs(Number(x.cy)-pos.cy)<2&&Number(x.rotation||0)===Number(src.rotation||0));if(!next)break;last=next}return last}
+  // Rows that can be added flush to the block in one direction while the working aisle and the space in front of the handwheels stay free.
+  function growRows(src,sign,limit=60){
+    const aisle=src.rackType==='mobile'?plannerRailAisleMm():0,start=blockEnd(src,sign),otherEnd=blockEnd(src,-sign),otherFree=aisle>0&&stripBeyond(otherEnd,-sign,aisle),list=[];let last=start;
+      for(let k=0;k<limit;k++){const pos=adjacentRackSpot(last,src,sign),probe={...src,id:'__probe'+k,cx:pos.cx,cy:pos.cy};if(!spotIsFree(probe,list.map(x=>x.id))||list.some(x=>overlap(footprint(probe),footprint(x))))break;if(aisle>0&&!otherFree&&!stripBeyond(probe,sign,aisle,list))break;if(!wheelZoneFree(probe,WHEEL_ZONE_MIN_MM,list))break;list.push(probe);last=probe}
+      return list;
+  }
   function fillRowsFromSelected(){
     const src=selected();if(!src||!['archive','group'].includes(src.kind)||!pstate().room.created){toast('Выберите стеллаж на плане','bad');return}
     const aisle=src.rackType==='mobile'?plannerRailAisleMm():0;
-    const plan=sign=>{const start=blockEnd(src,sign),otherEnd=blockEnd(src,-sign),otherFree=aisle>0&&stripBeyond(otherEnd,-sign,aisle),list=[];let last=start;
-      for(let k=0;k<60;k++){const pos=adjacentRackSpot(last,src,sign),probe={...src,id:'__probe'+k,cx:pos.cx,cy:pos.cy};if(!spotIsFree(probe,list.map(x=>x.id))||list.some(x=>overlap(footprint(probe),footprint(x))))break;if(aisle>0&&!otherFree&&!stripBeyond(probe,sign,aisle,list))break;if(!wheelZoneFree(probe,WHEEL_ZONE_MIN_MM,list))break;list.push(probe);last=probe}
-      return list};
-    const plus=plan(1),minus=plan(-1),best=plus.length>=minus.length?plus:minus;
+    const plus=growRows(src,1),minus=growRows(src,-1),best=plus.length>=minus.length?plus:minus;
     if(!best.length){toast(aisle?`Места для ещё одного ряда нет: нужен рабочий проход ${aisle} мм`:'Места для ещё одного ряда нет','warn');return}
     pushPlannerHistory();best.forEach(probe=>{const n=pstate().counter++;pstate().objects.push({...src,id:'p'+Date.now()+Math.random().toString(16).slice(2),label:`${objectName(src.kind)} ${n}`,cx:probe.cx,cy:probe.cy})});
     renderPlanner();persist();toast(`Добавлено: ${best.length} ${plural(best.length,'ряд','ряда','рядов')}${aisle?` · рабочий проход ${aisle} мм сохранён`:''}`,'good');
@@ -4011,7 +4109,7 @@ init();
   }
   // While drawing, a corrected wall carries all the walls after it along.
   function editDraftWallLength(i,len){const pts=pstate().draftPoints||[],a=pts[i],b=pts[i+1];if(!a||!b||!(len>=100))return false;const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)return false;const dx=(b[0]-a[0])/L*(len-L),dy=(b[1]-a[1])/L*(len-L);pushPlannerHistory();pstate().draftPoints=pts.map((p,k)=>k>i?[Math.round(p[0]+dx),Math.round(p[1]+dy)]:p);drawHover=null;renderPlanner();persist();return true}
-  document.addEventListener('change',e=>{const input=e.target.closest?.('#plannerWallList [data-wall-length]');if(!input)return;const i=Number(input.dataset.wallLength),v=Math.round(Number(input.value)),before=wallListRows()[i];if(v===before){input.value=before;return}const ok=input.value!==''&&Number.isFinite(v)&&(pstate().drawing?editDraftWallLength(i,v):editWallLength(i,v));if(ok)toast(`Стена ${i+1}: ${v} мм`,'good');else{input.value=before;toast('Такой размер не подходит: контур помещения нарушится','bad')}});
+  document.addEventListener('change',e=>{const input=e.target.closest?.('#plannerWallList [data-wall-length]');if(!input)return;const i=Number(input.dataset.wallLength),v=Math.round(Number(input.value)),before=wallListRows()[i];if(v===before&&!(sizedRoom()&&!pstate().room.fixed[i])){input.value=before;return}const ok=input.value!==''&&Number.isFinite(v)&&(pstate().drawing?editDraftWallLength(i,v):editWallLength(i,v));if(ok==='clash')input.value=before;else if(ok)toast(`Стена ${i+1}: ${v} мм`,'good');else{input.value=before;toast('Такой размер не подходит: контур помещения нарушится','bad')}});
   document.addEventListener('keydown',e=>{const input=e.target.closest?.('#plannerWallList [data-wall-length]');if(!input)return;if(e.key==='Enter'){e.preventDefault();input.blur();input.focus();input.select()}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();input.value=wallListRows()[Number(input.dataset.wallLength)];input.blur()}},true);
   {const focusRow=row=>{const next=row?Number(row.dataset.wallRow):null;if(next===wallHighlight)return;wallHighlight=next;drawWallHighlight()},active=()=>document.activeElement?.closest?.('#plannerWallList [data-wall-row]')||null;
   document.addEventListener('focusin',e=>{const row=e.target.closest?.('#plannerWallList [data-wall-row]');if(row){focusRow(row);e.target.select?.()}else if(wallHighlight!==null)focusRow(null)});
@@ -4275,7 +4373,7 @@ init();
     const created=!!pstate().room.created,racks=pstate().objects.filter(o=>o.kind==='archive').length;
     if(stage==='racks'&&!created){if(showWarning)toast('Сначала создайте помещение','bad');return false}
     if(stage==='review'&&(!created||!racks)){if(showWarning)toast(!created?'Сначала создайте помещение':'Добавьте хотя бы один стеллаж на план','bad');return false}
-    if(stage==='room'&&created){editingExistingRoom=pstate().objects.length>0;roomMode=pstate().room.mode==='lshape'?'lshape':pstate().room.mode==='custom'?'draw':'rect';magnetGuide=null}
+    if(stage==='room'&&created){editingExistingRoom=pstate().objects.length>0;roomMode=roomModeOf();magnetGuide=null}
     else if(stage!=='room')editingExistingRoom=false;
     pstate().studioStage=stage;pstate().focus=true;renderPlanner();persist();return true;
   }
@@ -4341,7 +4439,7 @@ init();
     tune('.dim-text',13.4,2.25);tune('.clearance-text',11.4,2);tune('.rack-dim-text',11.2,1.95);tune('.rack-dim-depth-note',10.7,1.9);tune('.rail-projection-text',11.2,1.9);
   }
   const renderPlannerCadBase=renderPlanner;renderPlanner=function(){renderPlannerCadBase();applyPlannerCadScreenScale()};
-  const renderPlannerMagnetBase=renderPlanner;renderPlanner=function(){renderPlannerMagnetBase();const svg=$('#plannerSvg'),o=selected(),enabled=pstate().magnet!==false,toggle=$('#plannerMagnetToggle'),switchEl=toggle?.closest('.planner-magnet-switch'),badge=$('#plannerMagnetBadge');if(toggle)toggle.checked=enabled;if(switchEl)switchEl.classList.toggle('on',enabled);if(badge)badge.classList.toggle('hidden',!enabled||!pstate().room.created);if(svg&&o)svg.insertAdjacentHTML('beforeend',buildMagnetGuides(o,magnetGuide));syncPlannerToolbarDensity();if($('#planner3dModal')?.classList.contains('open'))renderPlanner3d()};
+  const renderPlannerMagnetBase=renderPlanner;renderPlanner=function(){renderPlannerMagnetBase();const svg=$('#plannerSvg'),o=selected(),enabled=pstate().magnet!==false,toggle=$('#plannerMagnetToggle'),switchEl=toggle?.closest('.planner-magnet-switch'),badge=$('#plannerMagnetBadge');if(toggle)toggle.checked=enabled;if(switchEl)switchEl.classList.toggle('on',enabled);if(badge)badge.classList.toggle('hidden',!enabled||!pstate().room.created);if(svg&&o)svg.insertAdjacentHTML('beforeend',buildMagnetGuides(o,magnetGuide));syncPlannerToolbarDensity()};
 
   // Quick properties for doors, windows, columns, zones and aisles (visual toggles + size presets),
   // in the spirit of the wardrobe configurator's door overlay.
@@ -4461,9 +4559,9 @@ init();
   function capacityOf(list){const racks=list.filter(o=>o.kind==='archive'),m=racks.reduce((s,o)=>s+rackShelfMeters(o),0);return{meters:m,folders:Math.floor(m/FOLDER_WIDTH_M),rows:racks.length}}
   function mobileGainFor(list){const racks=list.filter(o=>o.kind==='archive'&&o.rackType==='mobile');if(racks.length<2)return null;const D=rackDepthMm(racks[0]),A=plannerRailAisleMm(),span=racks.length*D+A,stat=Math.max(1,Math.floor((span+A)/(D+A)));return racks.length/stat}
   function fmtInt(n){return Math.round(n).toLocaleString('ru-RU')}
-  function capacityHtml(list,title){const c=capacityOf(list);if(!c.rows)return'';const g=mobileGainFor(list);return `<div class="cap-card"><span class="qp-title">${title}</span><div class="cap-nums"><div><b>${fmtInt(c.meters)}</b><small>пог. м полок</small></div><div><b>≈ ${fmtInt(c.folders)}</b><small>папок по 75 мм</small></div></div>${g&&g>1.05?`<div class="cap-gain">Мобильный блок вмещает примерно <b>в ${g.toFixed(1).replace('.',',')} раза больше</b>, чем стационарные стеллажи на той же площади</div>`:''}</div>`}
+  function capacityHtml(list,title){const c=capacityOf(list);if(!c.rows)return'';const g=mobileGainFor(list);return `<div class="cap-card"><span class="qp-title">${title}</span><div class="cap-nums"><div><b>${fmtInt(c.meters)}</b><small>пог. м полок</small></div><div><b>≈ ${fmtInt(c.folders)}</b><small>папок по 75 мм</small></div></div>${g&&g>1.05?`<div class="cap-gain">Мобильный блок вмещает примерно <b>в ${g.toFixed(1).replace('.',',')} раза больше</b>, чем стационарные стеллажи на месте этого блока</div>`:''}</div>`}
   // ===== 7. Underlay =====
-  function plannerUnderlaySvg(){const u=pstate().underlay;if(!u||!u.src||u.hidden)return'';const w=Math.max(100,Number(u.widthMm)||6000),h=u.ratio?w/u.ratio:w;return `<image class="planner-underlay" href="${u.src}" x="${Number(u.x)||0}" y="${Number(u.y)||0}" width="${w}" height="${h}" preserveAspectRatio="none" opacity="${Math.max(.05,Math.min(1,Number(u.opacity)||.45))}" pointer-events="none"/>`}
+  function plannerUnderlaySvg(){const u=pstate().underlay;if(!u||!u.src||u.hidden||pstate().room.method==='photo'&&pstate().room.created&&plannerStudioStage()!=='room')return'';const w=Math.max(100,Number(u.widthMm)||6000),h=u.ratio?w/u.ratio:w;return `<image class="planner-underlay" href="${u.src}" x="${Number(u.x)||0}" y="${Number(u.y)||0}" width="${w}" height="${h}" preserveAspectRatio="none" opacity="${Math.max(.05,Math.min(1,Number(u.opacity)||.45))}" pointer-events="none"/>`}
   function syncUnderlayForm(){const u=pstate().underlay||{},box=$('#plannerUnderlayBox');if(!box)return;box.classList.toggle('has-image',!!u.src);const set=(id,v)=>{const el=$('#'+id);if(el&&document.activeElement!==el)el.value=v};set('plannerUnderlayWidth',Math.round(Number(u.widthMm)||6000));set('plannerUnderlayX',Math.round(Number(u.x)||0));set('plannerUnderlayY',Math.round(Number(u.y)||0));set('plannerUnderlayOpacity',Math.round((Number(u.opacity)||.45)*100))}
   document.addEventListener('change',e=>{
     if(e.target.id==='plannerUnderlayFile'){const f=e.target.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('Нужна картинка: JPG или PNG. PDF сначала сохраните как изображение','bad');return}const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas'),k=Math.min(1,2400/Math.max(img.width,img.height));cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);const room=pstate().room,xs=roomPoints().map(p=>p[0]);pstate().underlay={src:cv.toDataURL('image/jpeg',.82),ratio:img.width/img.height,widthMm:xs.length?Math.max(...xs)-Math.min(...xs):Number(room.width)||6000,x:0,y:0,opacity:.45};syncUnderlayForm();renderPlanner();persist();toast('Подложка добавлена. Задайте её ширину в мм, чтобы масштаб совпал с реальным','good')};img.src=r.result};r.readAsDataURL(f);e.target.value='';return}
@@ -4474,9 +4572,11 @@ init();
   // ===== 7. Editing a finished contour =====
   // A contour edit is {pts,src}: src[i] is the wall of the old contour that wall i comes from.
   let contourTool=null;
-  function contourBase(){return{pts:roomPoints().map(p=>[...p]),outer:[...(pstate().room.outerWalls||[])],attached:pstate().objects.filter(o=>isWallOpening(o)||isHeater(o)).map(o=>{const w=plannerWallInfo(Number(o.wallIndex));return{id:o.id,wall:Number(o.wallIndex),at:w?plannerWallPoint(w,Number(o.wallT)):{x:o.cx,y:o.cy}}})}}
+  function contourBase(){return{fixed:Array.isArray(pstate().room.fixed)?[...pstate().room.fixed]:null,pts:roomPoints().map(p=>[...p]),outer:[...(pstate().room.outerWalls||[])],attached:pstate().objects.filter(o=>isWallOpening(o)||isHeater(o)).map(o=>{const w=plannerWallInfo(Number(o.wallIndex));return{id:o.id,wall:Number(o.wallIndex),at:w?plannerWallPoint(w,Number(o.wallT)):{x:o.cx,y:o.cy}}})}}
   function applyContour(base,next){
     const r=pstate().room;r.mode='custom';r.points=next.pts.map(p=>[Math.round(p[0]),Math.round(p[1])]);r.outerWalls=next.src.flatMap((w,i)=>base.outer.includes(w)?[i]:[]);
+    // A typed size stays typed only while the wall keeps it.
+    if(base.fixed)r.fixed=next.src.map((w,i)=>{const v=Number(base.fixed[w]),a=r.points[i],b=r.points[(i+1)%r.points.length];return v>0&&Math.abs(Math.hypot(b[0]-a[0],b[1]-a[1])-v)<1.5?v:null});
     base.attached.forEach(a=>{const o=pstate().objects.find(x=>x.id===a.id);if(!o)return;const best=next.src.flatMap((w,i)=>w===a.wall?[i]:[]).map(i=>nearestWallAttachment(o,a.at,i)).filter(x=>x&&next.src[x.info.index]===a.wall).sort((x,y)=>x.distance-y.distance)[0],index=best?best.info.index:null;if(isHeater(o))attachHeater(o,a.at,index);else syncWallOpeningFromAttachment(o,a.at,index)});
   }
   // The contour starts at the origin; everything on the plan moves with it.
@@ -4484,7 +4584,7 @@ init();
     const r=pstate().room,mx=Math.min(...r.points.map(p=>p[0])),my=Math.min(...r.points.map(p=>p[1]));
     if(mx||my){r.points=r.points.map(p=>[p[0]-mx,p[1]-my]);pstate().objects.forEach(o=>{o.cx=Number(o.cx)-mx;o.cy=Number(o.cy)-my});const u=pstate().underlay;if(u){u.x=(Number(u.x)||0)-mx;u.y=(Number(u.y)||0)-my}}
     r.width=Math.max(...r.points.map(p=>p[0]));r.height=Math.max(...r.points.map(p=>p[1]));
-    const box=[[0,0],[r.width,0],[r.width,r.height],[0,r.height]],rect=r.points.length===4&&r.points.every((p,i)=>p[0]===box[i][0]&&p[1]===box[i][1]);r.mode=rect?'rect':'custom';roomMode=rect?'rect':'draw';ensureWallOpeningAttachments();
+    const box=[[0,0],[r.width,0],[r.width,r.height],[0,r.height]],rect=r.points.length===4&&r.points.every((p,i)=>p[0]===box[i][0]&&p[1]===box[i][1]);r.mode=rect?'rect':'custom';roomMode=roomModeOf();ensureWallOpeningAttachments();
   }
   function tidyContour({pts,src}){
     const p=pts.map(x=>[...x]),w=[...src],same=i=>{const a=p[i],b=p[(i+1)%p.length];return Math.hypot(a[0]-b[0],a[1]-b[1])<1};let dropped=false;
@@ -4545,6 +4645,294 @@ init();
     const p=svgPoint(e);
     const corner=el.dataset.roomVertex!==undefined,index=Number(corner?el.dataset.roomVertex:el.dataset.roomEdge),base=contourBase();drag={type:'contour',corner,index,base,at:base.pts[index],mode:pstate().room.mode,view:plannerBounds(),start:p,historySaved:false,moved:false};$('#plannerSvg').classList.add('contour-dragging');
   },true);
+  // ===== 7a. Rooms with entered sizes: a size that was typed stays as typed, the other walls take up the difference =====
+  // room.method: 'sketch' or 'photo'; room.fixed: the typed length of each wall or null. Without room.fixed the walls follow the older rules.
+  const sizedRoom=()=>!!pstate().room.created&&Array.isArray(pstate().room.fixed);
+  function sizedWalls(){const pts=roomPoints(),fixed=pstate().room.fixed||[];return{pts,w:pts.map((_,i)=>plannerWallInfo(i,pts)),fixed:pts.map((_,i)=>Number(fixed[i])>0?Number(fixed[i]):null)}}
+  // Lengths that close the contour: known ones are kept, the rest change in proportion to their length, directions stay.
+  function solveWallSizes(w,known){
+    const n=w.length,pinned=known.slice();
+    for(let round=0;round<=n;round++){
+      const L=w.map((x,i)=>pinned[i]??x.length),free=L.map((_,i)=>i).filter(i=>pinned[i]==null);let rx=0,ry=0,a=0,b=0,c=0;
+      w.forEach((x,i)=>{rx-=L[i]*x.ux;ry-=L[i]*x.uy});free.forEach(i=>{a+=L[i]*w[i].ux**2;b+=L[i]*w[i].ux*w[i].uy;c+=L[i]*w[i].uy**2});
+      const tr=a+c,det=a*c-b*b;let lx=0,ly=0;
+      if(tr>1e-9){if(det>tr*tr*1e-5){lx=(c*rx-b*ry)/det;ly=(a*ry-b*rx)/det}else{lx=(a*rx+b*ry)/(tr*tr);ly=(b*rx+c*ry)/(tr*tr)}}
+      const gx=rx-(a*lx+b*ly),gy=ry-(b*lx+c*ly),gap=Math.hypot(gx,gy);if(gap>.6)return{gap:Math.round(gap)};
+      free.forEach(i=>L[i]+=L[i]*(w[i].ux*lx+w[i].uy*ly));
+      const short=free.filter(i=>L[i]<100).sort((p,q)=>L[p]-L[q])[0];if(short!==undefined){pinned[short]=100;continue}
+      const flat=w.map(x=>Math.abs(x.uy)<1e-3?0:Math.abs(x.ux)<1e-3?1:2),square=!flat.includes(2);
+      if(square){
+        free.forEach(i=>L[i]=Math.round(L[i]));
+        for(const axis of[0,1]){const rest=w.reduce((s,x,i)=>flat[i]===axis?s+L[i]*Math.sign(axis?x.uy:x.ux):s,0),at=free.filter(i=>flat[i]===axis).sort((p,q)=>L[q]-L[p])[0];if(at!==undefined)L[at]-=rest*Math.sign(axis?w[at].uy:w[at].ux)}
+      }
+      const pts=[];let x=0,y=0;w.forEach((s,i)=>{pts.push([Math.round(x*100)/100,Math.round(y*100)/100]);x+=L[i]*(flat[i]===1?0:flat[i]===0?Math.sign(s.ux):s.ux);y+=L[i]*(flat[i]===0?0:flat[i]===1?Math.sign(s.uy):s.uy)});
+      return{pts,L}
+    }
+    return{gap:0};
+  }
+  // A wall is worked out when the walls left free cannot change its length any more.
+  function wallIsWorkedOut(w,fixed,i){
+    const cross=(a,b)=>Math.abs(w[a].ux*w[b].uy-w[a].uy*w[b].ux),free=w.map((_,k)=>k).filter(k=>k!==i&&!fixed[k]);
+    return!free.some((a,k)=>cross(a,i)<.02||free.slice(k+1).some(b=>cross(a,b)>.02));
+  }
+  function wallSizeKinds(){if(!sizedRoom())return[];const{w,fixed}=sizedWalls();return w.map((x,i)=>fixed[i]?'fixed':x&&w.every(Boolean)&&wallIsWorkedOut(w,fixed,i)?'calc':'rough')}
+  let sizeClash=null;
+  function putSizedContour(pts,fixed){
+    const base=contourBase(),r=pstate().room;applyContour(base,{pts,src:pts.map((_,i)=>i)});r.points=pts;r.fixed=fixed;normalizeContour();pstate().room.fixed=fixed;
+  }
+  function sizeWall(i,len){
+    const{w,fixed}=sizedWalls();if(!w[i]||w.some(x=>!x)||!(len>=100))return false;sizeClash=null;
+    const start=!fixed.some(Boolean)&&pstate().room.method==='sketch'&&!pstate().objects.length?w.map(x=>({...x,length:x.length*len/w[i].length})):w;
+    const next=fixed.slice();next[i]=len;const got=solveWallSizes(start,next);
+    if(got.pts){if(contourProblem(got.pts))return false;pushPlannerHistory();putSizedContour(got.pts,next);renderPlanner();persist();return true}
+    const outs=fixed.flatMap((v,k)=>{if(!v||k===i)return[];const known=next.slice();known[k]=null;const alt=solveWallSizes(w,known);return alt.pts&&!contourProblem(alt.pts)&&Math.abs(alt.L[k]-v)>.5?[{k,was:v,len:Math.round(alt.L[k])}]:[]});
+    if(!outs.length)return false;
+    sizeClash={i,len,now:Math.round(w[i].length),gap:Math.abs(len-Math.round(w[i].length)),outs};renderPlanner();return'clash';
+  }
+  function settleClash(k){
+    const c=sizeClash;if(!c)return;sizeClash=null;
+    if(k!==null){const{w,fixed}=sizedWalls(),next=fixed.slice();next[c.i]=c.len;next[k]=null;const got=solveWallSizes(w,next);if(got.pts){pushPlannerHistory();putSizedContour(got.pts,next);toast(`Стена ${c.i+1}: ${c.len} мм, стена ${k+1} пересчитана`,'good')}}
+    if(sizer)nextSizer();renderPlanner();persist();
+  }
+  function toggleWallFixed(i){
+    const{w,fixed}=sizedWalls();if(!w[i])return;pushPlannerHistory();sizeClash=null;const was=fixed[i];fixed[i]=was?null:Math.round(w[i].length);
+    if(!was&&Math.abs(w[i].length-fixed[i])>.01){const got=solveWallSizes(w,fixed);if(got.pts)putSizedContour(got.pts,fixed);else fixed[i]=w[i].length}
+    pstate().room.fixed=fixed;renderPlanner();persist();toast(was?`Стена ${i+1} снова может меняться`:`Размер стены ${i+1} закреплён`);
+  }
+  // ----- One wall after another: the window stands at the wall, Enter goes on to the next one -----
+  let sizer=null;
+  function openSizer(){if(!sizedRoom())return;contourTool=null;hideSizeHint();sizer={i:-1,skip:new Set()};nextSizer();renderPlanner()}
+  function closeSizer(){sizer=null;sizeClash=null;$('#plannerSizer')?.remove()}
+  function nextSizer(){
+    const kinds=wallSizeKinds(),n=kinds.length,order=kinds.map((_,k)=>(sizer.i+1+k+n)%n),at=order.find(k=>kinds[k]==='rough'&&!sizer.skip.has(k));
+    if(at===undefined){const left=kinds.filter(k=>k==='rough').length;closeSizer();toast(left?`Осталось уточнить стен: ${left}. Их размеры можно ввести слева`:'Все размеры заданы, контур сошёлся','good');return}
+    sizer.i=at;sizer.fresh=true;
+  }
+  function takeSizer(){
+    const el=$('#plannerSizer input');if(!sizer||!el)return;const v=Math.round(Number(el.value));if(!(v>=100&&v<=200000)){toast('Введите длину стены в миллиметрах, от 100','warn');el.focus();return}
+    const ok=sizeWall(sizer.i,v);if(ok==='clash')return;if(!ok){toast('С такой длиной контур не замкнётся. Проверьте число','bad');el.focus();el.select();return}
+    if(sizer)nextSizer();renderPlanner();
+  }
+  function placeSizer(){
+    const wrap=$('.planner-canvas-wrap'),svg=$('#plannerSvg');let box=$('#plannerSizer');svg?.querySelector('.sizer-wall')?.remove();
+    if(sizer&&(!sizedRoom()||plannerStudioStage()!=='room'||!roomPoints()[sizer.i]))closeSizer();
+    if(!sizer||!wrap||!svg){box?.remove();return}
+    const w=plannerWallInfo(sizer.i),kinds=wallSizeKinds(),m=svg.getScreenCTM();if(!w||!m)return;
+    svg.insertAdjacentHTML('beforeend',`<line class="sizer-wall" x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}"/>`);
+    if(!box){box=document.createElement('form');box.id='plannerSizer';box.className='planner-sizer';box.noValidate=true;box.innerHTML='<div class="sz-head"><b></b><small></small></div><div class="sz-row"><input type="number" inputmode="numeric" min="100" step="1" aria-label="Длина стены, мм"><em>мм</em><button class="btn primary" type="submit">Дальше</button></div><button class="sz-skip" type="button">Пропустить</button>';wrap.append(box);
+      box.addEventListener('submit',e=>{e.preventDefault();takeSizer()});box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){closeSizer();renderPlanner()}});
+      box.querySelector('.sz-skip').addEventListener('click',()=>{sizer.skip.add(sizer.i);sizeClash=null;nextSizer();renderPlanner()})}
+    const done=kinds.filter(k=>k!=='rough').length;box.querySelector('b').textContent=`Стена ${sizer.i+1}`;box.querySelector('small').textContent=`готово ${done} из ${kinds.length}`;
+    const input=box.querySelector('input');if(sizer.fresh){sizer.fresh=false;input.value='';input.placeholder='≈ '+Math.round(w.length);setTimeout(()=>input.focus(),0)}
+    // The window stands on the room side of the wall and inside the sheet.
+    const R=wrap.getBoundingClientRect(),mid=svg.createSVGPoint();mid.x=(w.a[0]+w.b[0])/2;mid.y=(w.a[1]+w.b[1])/2;const p=mid.matrixTransform(m),bw=box.offsetWidth,bh=box.offsetHeight,x=p.x-R.left+w.nx*(bw/2+26)-bw/2,y=p.y-R.top+w.ny*(bh/2+26)-bh/2;
+    box.style.left=Math.max(8,Math.min(R.width-bw-8,x))+'px';box.style.top=Math.max(8,Math.min(R.height-bh-8,y))+'px';
+  }
+  function renderSizedList(){
+    const box=$('#plannerWallList'),on=sizedRoom()&&!pstate().drawing,kinds=on?wallSizeKinds():[];if(!box)return;box.classList.toggle('sized',on);
+    box.querySelectorAll('[data-wall-row]').forEach((row,i)=>{
+      let b=row.querySelector('.wl-lock');if(!on){b?.remove();delete row.dataset.kind;return}
+      if(!b){b=document.createElement('button');b.type='button';b.className='wl-lock';b.dataset.wallLock=i;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path class="lk-shut" d="M8 11V8a4 4 0 0 1 8 0v3"/><path class="lk-open" d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>';row.querySelector('em').after(b)}
+      const kind=kinds[i];row.dataset.kind=kind;b.setAttribute('aria-pressed',String(kind==='fixed'));b.title=kind==='fixed'?'Размер закреплён. Нажмите, чтобы разрешить менять':'Закрепить этот размер';b.setAttribute('aria-label',`Стена ${i+1}: ${kind==='fixed'?'размер закреплён':'закрепить размер'}`);
+    });
+    const head=box.querySelector('.wl-head small');if(head&&on)head.textContent=`Готово ${kinds.filter(k=>k!=='rough').length} из ${kinds.length}`;
+    let card=$('#plannerSizeClash');if(!on||!sizeClash){card?.remove()}else{if(!card){card=document.createElement('div');card.id='plannerSizeClash';card.className='size-clash';card.setAttribute('role','alert')}
+      const c=sizeClash;card.innerHTML=`<b>Не сходится на ${fmtInt(c.gap)} мм</b><p>По остальным размерам стена ${c.i+1} должна быть ${fmtInt(c.now)} мм, а введено ${fmtInt(c.len)}. Какой размер исправить?</p>${c.outs.map(o=>`<button type="button" class="btn" data-clash="${o.k}">Стена ${o.k+1}: ${fmtInt(o.len)} вместо ${fmtInt(o.was)}</button>`).join('')}<button type="button" class="btn" data-clash="keep">Оставить стену ${c.i+1}: ${fmtInt(c.now)}</button>`;const row=box.querySelectorAll('[data-wall-row]')[c.i];if(row&&card.previousElementSibling!==row){row.after(card);card.scrollIntoView({block:'nearest'})}}
+    const svg=$('#plannerSvg');svg?.querySelectorAll('.size-clash-wall').forEach(x=>x.remove());
+    if(on){svg?.querySelectorAll('.cad-wall-tag').forEach((t,i)=>{if(kinds[i])t.dataset.kind=kinds[i]});if(sizeClash)[sizeClash.i,...sizeClash.outs.map(o=>o.k)].forEach((k,j)=>{const w=plannerWallInfo(k);if(w)svg.insertAdjacentHTML('beforeend',`<line class="size-clash-wall${j?'':' is-new'}" x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}"/>`)})}
+  }
+  document.addEventListener('click',e=>{
+    const lock=e.target.closest('[data-wall-lock]');if(lock){e.preventDefault();toggleWallFixed(Number(lock.dataset.wallLock));return}
+    const clash=e.target.closest('[data-clash]');if(clash){settleClash(clash.dataset.clash==='keep'?null:Number(clash.dataset.clash));return}
+    if(e.target.closest('[data-open-sizer]')){openSizer();return}
+  });
+
+  // ===== 7b. Freehand sketch of a room =====
+  let sketchAgain=false,sketchLine=null;
+  const sketchActive=()=>roomMode==='sketch'&&plannerStudioStage()==='room'&&!pstate().drawing&&!!pstate().focus&&(!pstate().room.created||sketchAgain);
+  function keepCorners(pts,eps){
+    if(pts.length<3)return pts;const a=pts[0],b=pts[pts.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let far=0,at=0;
+    pts.forEach((p,i)=>{const d=L?Math.abs((b[0]-a[0])*(a[1]-p[1])-(a[0]-p[0])*(b[1]-a[1]))/L:Math.hypot(p[0]-a[0],p[1]-a[1]);if(d>far){far=d;at=i}});
+    return far>eps?[...keepCorners(pts.slice(0,at+1),eps).slice(0,-1),...keepCorners(pts.slice(at),eps)]:[a,b];
+  }
+  // A hand-drawn loop becomes walls: level, upright, or slanted when the line is clearly slanted.
+  function straightenSketch(raw,square){
+    const xs=raw.map(p=>p[0]),ys=raw.map(p=>p[1]),size=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));if(size<600||raw.length<6)return null;
+    let far=0;raw.forEach((p,i)=>{if(Math.hypot(p[0]-raw[0][0],p[1]-raw[0][1])>Math.hypot(raw[far][0]-raw[0][0],raw[far][1]-raw[0][1]))far=i});
+    const eps=size*.035,loop=[...keepCorners(raw.slice(0,far+1),eps).slice(0,-1),...keepCorners([...raw.slice(far),raw[0]],eps).slice(0,-1)];if(loop.length<3)return null;
+    let seg=loop.map((p,i)=>{const q=loop[(i+1)%loop.length],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),deg=Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI,slant=!square&&deg>22&&deg<68&&L>size*.1;return{t:slant?'s':deg<45?'h':'v',p,q,L,at:deg<45?(p[1]+q[1])/2:(p[0]+q[0])/2}});
+    const join=list=>{for(let go=true;go&&list.length>2;){go=false;for(let i=0;i<list.length;i++){const j=(i+1)%list.length,a=list[i],b=list[j];if(a.t!=='s'&&a.t===b.t){a.at=(a.at*a.L+b.at*b.L)/(a.L+b.L);a.L+=b.L;a.q=b.q;list.splice(j,1);go=true;break}}}return list};
+    seg=join(seg);
+    for(;seg.length>4;){const k=seg.map((s,i)=>[s.L,i]).sort((a,b)=>a[0]-b[0])[0];if(k[0]>size*.06)break;seg.splice(k[1],1);seg=join(seg)}
+    // Walls drawn almost on one line are put on one line.
+    ['h','v'].forEach(t=>{const list=seg.filter(s=>s.t===t).sort((a,b)=>a.at-b.at);list.forEach((s,i)=>{if(i&&s.at-list[i-1].at<size*.035)s.at=list[i-1].at})});
+    const step=v=>Math.round(v/100)*100,pts=seg.map((s,i)=>{const a=seg[(i+seg.length-1)%seg.length],raw=[(a.q[0]+s.p[0])/2,(a.q[1]+s.p[1])/2];if(a.t==='h')raw[1]=a.at;if(a.t==='v')raw[0]=a.at;if(s.t==='h')raw[1]=s.at;if(s.t==='v')raw[0]=s.at;return raw.map(step)});
+    const out=tidyContour({pts,src:pts.map((_,i)=>i)}).pts;return out.length>2&&!contourProblem(out)?out:null;
+  }
+  function takeSketch(raw){
+    const pts=straightenSketch(raw,!!pstate().room.sketchSquare);if(!pts){toast('Форму не удалось распознать. Обведите помещение одной линией и вернитесь к началу','warn');renderPlanner();return}
+    const turn=plannerSignedArea(pts)<0?[pts[0],...pts.slice(1).reverse()]:pts,first=turn.map((p,i)=>[p[0]+p[1],i]).sort((a,b)=>a[0]-b[0])[0][1],order=turn.map((_,i)=>turn[(first+i)%turn.length]);
+    const mx=Math.min(...order.map(p=>p[0])),my=Math.min(...order.map(p=>p[1])),norm=order.map(p=>[p[0]-mx,p[1]-my]);
+    pushPlannerHistory();const again=pstate().objects.length>0;pstate().room={...pstate().room,created:true,mode:'custom',method:'sketch',fixed:[],outerWalls:[],points:norm,width:Math.max(...norm.map(p=>p[0])),height:Math.max(...norm.map(p=>p[1]))};
+    pstate().zoom=1;pstate().panX=0;pstate().panY=0;pstate().studioStage='room';sketchAgain=false;roomMode='sketch';editingExistingRoom=again;renderPlanner();persist();openSizer();
+  }
+  document.addEventListener('pointerdown',e=>{
+    if(!sketchActive()||rulerOn||e.button!==0||!e.isPrimary||!e.target.closest?.('#plannerSvg'))return;e.preventDefault();e.stopImmediatePropagation();document.activeElement?.blur?.();const p=svgPoint(e);
+    sketchLine={id:e.pointerId,pts:[[p.x,p.y]]};$('#plannerEmptyOverlay').classList.add('hidden');$('#plannerSvg').insertAdjacentHTML('beforeend','<polyline class="sketch-line"/>');
+  },true);
+  window.addEventListener('pointermove',e=>{
+    if(!sketchLine||e.pointerId!==sketchLine.id)return;const list=sketchLine.pts,step=draftVisualMetrics().unit*3;
+    (e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]).forEach(x=>{const p=svgPoint(x),l=list[list.length-1];if(Math.hypot(p.x-l[0],p.y-l[1])>step)list.push([p.x,p.y])});
+    $('#plannerSvg .sketch-line')?.setAttribute('points',list.map(p=>p.map(Math.round).join(',')).join(' '));e.preventDefault();
+  },{passive:false});
+  ['pointerup','pointercancel'].forEach(type=>window.addEventListener(type,e=>{if(!sketchLine||e.pointerId!==sketchLine.id)return;const raw=sketchLine.pts;sketchLine=null;if(type==='pointerup'&&raw.length>1)takeSketch(raw);else renderPlanner()}));
+
+  // ===== 7c. Room from a picture of its plan: two points and the distance between them give the scale =====
+  let photoMarks=null;
+  const photoTracing=()=>!!pstate().drawing&&pstate().room.method==='photo';
+  const photoOpen=()=>roomMode==='photo'&&plannerStudioStage()==='room'&&!!pstate().focus;
+  const photoScaling=()=>photoOpen()&&!pstate().drawing&&!!pstate().underlay?.src&&!!photoMarks;
+  function photoFrame(){const u=pstate().underlay,w=Number(u.widthMm)||6000,x=Number(u.x)||0,y=Number(u.y)||0;return[[x,y],[x+w,y+(u.ratio?w/u.ratio:w)]]}
+  function loadPlanPicture(file){
+    if(!file)return;if(!/^image\//.test(file.type)){toast('Нужна картинка: JPG или PNG. PDF сначала сохраните как изображение','bad');return}
+    const url=URL.createObjectURL(file),img=new Image();img.onerror=()=>{URL.revokeObjectURL(url);toast('Не удалось открыть картинку. Сохраните её как JPG или PNG','bad')};
+    img.onload=()=>{const k=Math.min(1,2400/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+      pushPlannerHistory();pstate().underlay={src:cv.toDataURL('image/jpeg',.85),ratio:cv.width/cv.height,widthMm:10000,x:0,y:0,opacity:.6};startPhotoScale()};
+    img.src=url;
+  }
+  function startPhotoScale(){photoMarks=[];drawHover=null;pstate().drawing=false;pstate().draftPoints=[];pstate().zoom=1;pstate().panX=0;pstate().panY=0;renderPlanner();persist()}
+  function startPhotoTrace(){
+    photoMarks=null;if(!pstate().underlay?.src)return;pushPlannerHistory();editingExistingRoom=pstate().objects.length>0;closeSizer();
+    Object.assign(pstate(),{drawing:true,draftPoints:[],selectedId:null,zoom:1,panX:0,panY:0});pstate().room.created=false;pstate().room.method='photo';drawFrame=null;drawHover=null;renderPlanner();persist();
+  }
+  // A plan photographed slightly turned is turned back, so that the measured wall lies exactly level or upright.
+  function levelPicture(u,a,b,done){
+    const deg=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,off=deg-Math.round(deg/90)*90;if(Math.abs(off)<.15||Math.abs(off)>12){done(a,b);return}
+    const img=new Image();img.onerror=()=>done(a,b);img.onload=()=>{
+      const t=-off*Math.PI/180,c=Math.cos(t),s=Math.sin(t),W=Math.round(Math.abs(img.width*c)+Math.abs(img.height*s)),H=Math.round(Math.abs(img.width*s)+Math.abs(img.height*c)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.translate(W/2,H/2);g.rotate(t);g.drawImage(img,-img.width/2,-img.height/2);
+      const mm=u.widthMm/img.width,turn=p=>{const x=(p.x-u.x)/mm-img.width/2,y=(p.y-u.y)/mm-img.height/2;return{x:u.x+(x*c-y*s+W/2)*mm,y:u.y+(x*s+y*c+H/2)*mm}},A=turn(a),B=turn(b);Object.assign(u,{src:cv.toDataURL('image/jpeg',.88),ratio:W/H,widthMm:W*mm});done(A,B)};img.src=u.src;
+  }
+  function takePhotoScale(){
+    const el=$('#plannerPhotoScale input'),v=Number(el?.value);if(!photoMarks||photoMarks.length<2)return;if(!(v>=100&&v<=200000)){toast('Введите расстояние в миллиметрах, от 100','warn');el?.focus();return}
+    pushPlannerHistory();const u={...pstate().underlay},[p,q]=photoMarks;
+    levelPicture(u,p,q,(a,b)=>{const k=v/Math.max(1,Math.hypot(b.x-a.x,b.y-a.y));u.widthMm*=k;u.x=-(a.x-u.x)*k;u.y=-(a.y-u.y)*k;u.scaled=true;pstate().underlay=u;startPhotoTrace();toast('Масштаб задан. Теперь щёлкайте по углам помещения','good')});
+  }
+  function renderPhotoScale(){
+    const svg=$('#plannerSvg'),wrap=$('.planner-canvas-wrap');let box=$('#plannerPhotoScale');svg?.classList.toggle('photo-scaling',photoScaling());if(!photoScaling()){box?.remove();return}
+    const M=draftVisualMetrics(),[a,b]=photoMarks,dot=p=>`<g class="photo-mark"><circle cx="${p.x}" cy="${p.y}" r="${M.unit*9}"/><path d="M${p.x-M.unit*15} ${p.y}h${M.unit*30}M${p.x} ${p.y-M.unit*15}v${M.unit*30}"/></g>`;
+    svg.insertAdjacentHTML('beforeend',`<g class="photo-marks">${a&&b?`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`:''}${photoMarks.map(dot).join('')}</g>`);
+    if(!b){box?.remove();return}
+    if(!box){box=document.createElement('form');box.id='plannerPhotoScale';box.className='planner-sizer';box.noValidate=true;box.innerHTML='<div class="sz-head"><b>Расстояние между точками</b></div><div class="sz-row"><input type="number" inputmode="numeric" min="100" step="1" aria-label="Расстояние между точками, мм"><em>мм</em><button class="btn primary" type="submit">Готово</button></div><button class="sz-skip" type="button">Поставить точки заново</button>';wrap.append(box);
+      box.addEventListener('submit',e=>{e.preventDefault();takePhotoScale()});box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')startPhotoScale()});box.querySelector('.sz-skip').addEventListener('click',startPhotoScale);setTimeout(()=>box.querySelector('input').focus(),0)}
+    const m=svg.getScreenCTM(),R=wrap.getBoundingClientRect(),mid=svg.createSVGPoint();mid.x=(a.x+b.x)/2;mid.y=(a.y+b.y)/2;const p=mid.matrixTransform(m);
+    box.style.left=Math.max(8,Math.min(R.width-box.offsetWidth-8,p.x-R.left-box.offsetWidth/2))+'px';box.style.top=Math.max(8,Math.min(R.height-box.offsetHeight-8,p.y-R.top+26))+'px';
+  }
+  let photoDown=null;
+  document.addEventListener('pointerdown',e=>{photoDown=e.button===0&&photoScaling()&&e.target.closest?.('#plannerSvg')?[e.clientX,e.clientY]:null},true);
+  document.addEventListener('pointerup',e=>{const d=photoDown;photoDown=null;if(!d||!photoScaling()||photoMarks.length>1||Math.hypot(e.clientX-d[0],e.clientY-d[1])>5)return;const p=svgPoint(e);photoMarks.push({x:p.x,y:p.y});setTimeout(renderPlanner,0)});
+  document.addEventListener('change',e=>{if(e.target.id==='plannerPhotoFile'){loadPlanPicture(e.target.files[0]);e.target.value=''}else if(e.target.id==='plannerSketchSquare'){pstate().room.sketchSquare=e.target.checked;persist()}else if(e.target.id==='plannerPhotoOpacity')persist()});
+  document.addEventListener('input',e=>{if(e.target.id==='plannerPhotoOpacity'&&pstate().underlay){pstate().underlay.opacity=Number(e.target.value)/100;document.querySelector('#plannerSvg .planner-underlay')?.setAttribute('opacity',pstate().underlay.opacity)}});
+  // ----- Panel for both ways -----
+  function renderBuildModes(){
+    const sk=$('#plannerSketchPanel'),ph=$('#plannerPhotoPanel'),bar=$('#plannerRoomBar');if(!sk||!ph)return;const s=roomMode==='sketch',p=roomMode==='photo',own=s||p,created=!!pstate().room.created,u=pstate().underlay,trace=photoTracing();
+    if(!p||created&&!photoMarks||plannerStudioStage()!=='room')photoMarks=p&&!created&&u?.src&&!u.scaled?photoMarks||[]:null;if(!s||!created)sketchAgain=sketchAgain&&s&&created;
+    sk.classList.toggle('hidden',!s);ph.classList.toggle('hidden',!p);bar.classList.toggle('own-mode',own);if(own)$('#plannerPresetFields').classList.add('hidden');$('#plannerDrawPanel').classList.toggle('hidden',!(roomMode==='draw'));
+    $('#plannerApplyRoomBtn').classList.toggle('hidden',own);$('#plannerUnderlayBox')?.classList.toggle('hidden',!u?.src||p);
+    const mine=created&&pstate().room.method===roomMode,kinds=mine?wallSizeKinds():[],left=kinds.filter(k=>k==='rough').length,sizeBtn=mine&&left&&!sizer?`<button type="button" class="btn primary" data-open-sizer>${kinds.includes('fixed')?`Продолжить ввод размеров (осталось ${left})`:'Уточнить размеры по очереди'}</button>`:'';
+    const step=(n,now,html)=>`<li class="${now===n?'now':now>n?'done':''}"><span>${html}</span></li>`;
+    if(s){const now=!mine||sketchAgain?1:left?2:3;sk.querySelector('.bm-body').innerHTML=`<ol class="bm-steps">${step(1,now,'<b>Обведите</b> форму помещения на плане мышью или пальцем')}${step(2,now,'<b>Введите размеры</b> по очереди. Они закрепятся, остальные стены подстроятся')}</ol>${sizeBtn}${created?`<button type="button" class="btn" data-sketch-again>${sketchAgain?'Не менять форму':mine?'Набросать заново':'Набросать новую форму'}</button>`:''}`;$('#plannerSketchSquare').checked=!!pstate().room.sketchSquare}
+    if(p){const now=!u?.src?1:photoMarks?2:trace?3:mine?4:3;ph.querySelector('.bm-body').innerHTML=`<ol class="bm-steps">${step(1,now,'<b>Загрузите</b> фото или скан плана')}${step(2,now,'<b>Щёлкните два угла</b>, между которыми знаете расстояние, и введите его')}${step(3,now,'<b>Обведите стены</b>: щёлкайте по углам помещения')}</ol><label class="btn ${u?.src?'':'primary'} bm-file"><input type="file" id="plannerPhotoFile" accept="image/*">${u?.src?'Выбрать другой план':'Загрузить план'}</label>${sizeBtn}${u?.src&&!photoMarks?'<button type="button" class="btn" data-photo-scale>Задать масштаб заново</button>':''}${u?.src&&!photoMarks&&!trace?`<button type="button" class="btn${created?'':' primary'}" data-photo-trace>${created?'Обвести заново':'Обвести стены'}</button>`:''}${u?.src?`<label class="bm-range">Яркость плана<input type="range" id="plannerPhotoOpacity" min="10" max="100" step="5" value="${Math.round((Number(u.opacity)||.6)*100)}"></label>`:''}`}
+    const svg=$('#plannerSvg'),overlay=$('#plannerEmptyOverlay'),draw=sketchActive();svg.classList.toggle('sketching',draw);overlay.classList.toggle('is-sketch',draw);
+    if(draw){$('#plannerEmptyTitle').textContent='Обведите форму помещения';$('#plannerEmptyText').textContent='Одной линией, не отрывая мышь или палец. Ровные стены программа сделает сама.'}
+    else if(p&&!created&&!pstate().drawing){if(u?.src)overlay.classList.add('hidden');else{$('#plannerEmptyTitle').textContent='Загрузите план помещения';$('#plannerEmptyText').textContent='Подойдёт фото, скан или снимок экрана в формате JPG или PNG.'}}
+    if(trace)$('#plannerDrawingTip')?.classList.add('hidden');
+  }
+  {const syncBase=syncRoomControls;syncRoomControls=function(){syncBase();renderBuildModes();renderSizedList()}}
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-sketch-again]')){sketchAgain=!sketchAgain;closeSizer();renderPlanner();return}
+    if(e.target.closest('[data-photo-scale]')){closeSizer();startPhotoScale();return}
+    if(e.target.closest('[data-photo-trace]')){startPhotoTrace();return}
+    const card=e.target.closest('.planner-mode-switch [data-room-mode]');if(!card)return;const m=card.dataset.roomMode;closeSizer();
+    // Leaving an unfinished contour for another way of building gives the previous room back.
+    setTimeout(()=>{if(pstate().drawing&&(m==='sketch'||m==='photo'&&!photoTracing()||m==='draw'&&photoTracing()||m==='rect')){pstate().drawing=false;pstate().draftPoints=[];if(pstate().room.method==='photo')pstate().room.method=''}roomMode=m;if(m==='draw'&&!pstate().drawing&&!pstate().room.created){$('#plannerApplyRoomBtn')?.click();return}renderPlanner();persist()},0);
+  });
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sketchLine){sketchLine=null;renderPlanner()}else if(sizer)closeSizer();else if(sketchAgain)sketchAgain=false;else return;renderPlanner();e.preventDefault();e.stopImmediatePropagation()},true);
+
+  // ===== 7d. Stretching a mobile block by its edge =====
+  // Rows that stand flush one behind another with the given one, in the order of its depth axis.
+  function mobileChain(o){
+    const same=pstate().objects.filter(x=>x.kind==='archive'&&x.rackType==='mobile'&&rackBlockIds(o).includes(x.id)&&(Number(x.rotation)||0)%180===(Number(o.rotation)||0)%180),ax=rackDepthAxis(o),me=rackAxisInfo(o);
+    return same.filter(x=>{const q=rackAxisInfo(x);return Math.min(q.long1,me.long1)-Math.max(q.long0,me.long0)>.5*Math.min(q.long1-q.long0,me.long1-me.long0)}).sort((a,b)=>(a.cx-b.cx)*ax[0]+(a.cy-b.cy)*ax[1]);
+  }
+  function freeStrip(r,sign){if(!stripBeyond(r,sign,20))return 0;let lo=20,hi=12000;if(stripBeyond(r,sign,hi))return hi;while(hi-lo>1){const m=(lo+hi)/2;if(stripBeyond(r,sign,m))lo=m;else hi=m}return Math.round(lo)}
+  const canStretch=()=>{const o=selected();return o&&o.kind==='archive'&&o.rackType==='mobile'&&pstate().room.created&&plannerStudioStage()==='racks'&&!aisleView?o:null};
+  function stretchHandles(){
+    const o=canStretch(),svg=$('#plannerSvg');if(!o||!svg||drag&&drag.type!=='stretch')return;
+    const chain=mobileChain(o),ax=rackDepthAxis(o),u=draftVisualMetrics().unit;
+    [[chain[0],-1],[chain[chain.length-1],1]].forEach(([r,sign])=>{
+      const f=footprint(r),d=rackDepthMm(r)/2,x=Number(r.cx)+ax[0]*d*sign,y=Number(r.cy)+ax[1]*d*sign,up=Math.abs(ax[1])>.5,w=up?46:22,h=up?22:46,off=13;
+      // Off the middle, where the distance to the wall is written.
+      const along=Math.max(rackLengthMm(r)*.25,rackLengthMm(r)/2-u*24)*(up?Math.sign(ax[1]):-Math.sign(ax[0])),cx=x+ax[0]*sign*u*off+(up?along:0),cy=y+ax[1]*sign*u*off+(up?0:along);
+      svg.insertAdjacentHTML('beforeend',`<g class="stretch-handle ${up?'is-up':'is-side'}${drag?.type==='stretch'&&drag.sign===sign?' is-on':''}" data-stretch="${sign}" transform="translate(${cx} ${cy}) scale(${u})"><title>Потяните, чтобы добавить или убрать ряды</title><rect class="sh-hit" x="${-w/2-8}" y="${-h/2-8}" width="${w+16}" height="${h+16}"/><rect class="sh-body" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="11"/><path d="${up?'M-4 -2.5L0 -6.5L4 -2.5M-4 2.5L0 6.5L4 2.5':'M-2.5 -4L-6.5 0L-2.5 4M2.5 -4L6.5 0L2.5 4'}"/></g>`);
+    });
+    if(drag?.type==='stretch'&&drag.moved){
+      const end=drag.sign>0?chain[chain.length-1]:chain[0],f=footprint(end),up=Math.abs(ax[1])>.5,cap=capacityOf(chain),n=chain.length,gap=Math.max(freeStrip(chain[0],-1),freeStrip(chain[chain.length-1],1)),lines=[`${n} ${plural(n,'ряд','ряда','рядов')}  ·  ≈ ${fmtInt(cap.folders)} папок`,drag.stopped?`Дальше нельзя: нужен проход ${fmtInt(plannerRailAisleMm())} мм`:`Проход ${gap>=12000?'более 12 000':fmtInt(gap)} мм`],W=250,H=50;
+      const R=plannerBounds(),x=Math.max(R.x+u*(W/2+8),Math.min(R.x+R.w-u*(W/2+8),f.x+f.w/2+(up?0:Math.sign(ax[0]*drag.sign)*u*170))),y=Math.max(R.y+u*(H/2+8),Math.min(R.y+R.h-u*(H/2+8),f.y+f.h/2+(up?Math.sign(ax[1]*drag.sign)*(f.h/2+u*62):0)));
+      svg.insertAdjacentHTML('beforeend',`<g class="stretch-tag${drag.stopped?' is-stop':''}" transform="translate(${x} ${y}) scale(${u})"><rect x="${-W/2}" y="${-H/2}" width="${W}" height="${H}" rx="9"/><text y="-5">${lines[0]}</text><text class="st-sub" y="14">${lines[1]}</text></g>`);
+    }
+  }
+  document.addEventListener('pointerdown',e=>{
+    const el=e.button===0&&!e.ctrlKey&&!e.metaKey&&e.target.closest?.('#plannerSvg [data-stretch]'),o=el&&canStretch();if(!o||rulerOn)return;e.preventDefault();e.stopImmediatePropagation();document.activeElement?.blur?.();
+    const sign=Number(el.dataset.stretch),chain=mobileChain(o),order=sign>0?chain:[...chain].reverse();
+    drag={type:'stretch',sign,start:svgPoint(e),ax:rackDepthAxis(o),depth:rackDepthMm(order[order.length-1]),chain:order.map(x=>x.id),objects:JSON.stringify(pstate().objects),selected:o.id,group:groupActive(),counter:pstate().counter,historySaved:false,moved:false};
+  },true);
+  function stretchMove(d,dx,dy){
+    const want=Math.round((dx*d.ax[0]+dy*d.ax[1])*d.sign/d.depth),n=d.chain.length;if(d.want===want)return;d.want=want;d.stopped=false;
+    pstate().objects=JSON.parse(d.objects);pstate().counter=d.counter;let ids=d.chain;
+    if(want<0){ids=d.chain.slice(0,Math.max(1,n+want));const gone=new Set(d.chain.slice(ids.length));pstate().objects=pstate().objects.filter(x=>!gone.has(x.id))}
+    else if(want>0){const src=pstate().objects.find(x=>x.id===d.chain[n-1]),rows=growRows(src,d.sign,want);d.stopped=rows.length<want;ids=[...ids,...rows.map((probe,i)=>{const id=d.id0?`${d.id0}${i}`:(d.id0='p'+Date.now()+Math.random().toString(16).slice(2)+'s')+i;pstate().objects.push({...src,id,label:`${objectName(src.kind)} ${pstate().counter++}`,cx:probe.cx,cy:probe.cy});return id})]}
+    pstate().selectedId=ids.includes(d.selected)?d.selected:ids[0];plannerGroupSel=d.group&&ids.length>1?ids:[];renderPlanner();
+  }
+  // Everything above is drawn over the finished plan.
+  {const renderPlannerBuild=renderPlanner;renderPlanner=function(){renderPlannerBuild();renderSizedList();placeSizer();renderPhotoScale();stretchHandles();const b=$('#plannerCompareBtn');if(b)b.classList.toggle('hidden',!pstate().room.created||!pstate().objects.some(o=>o.kind==='archive'&&o.rackType==='mobile'))}}
+
+  // ===== 7e. The same room with stationary racks, for comparison =====
+  // Height, depth and shelves are those of the mobile rows; distances follow order 77. The best of several layouts is taken.
+  function stationaryLayout(){
+    const poly=roomPoints(),mob=pstate().objects.filter(o=>o.kind==='archive'&&o.rackType==='mobile');if(poly.length<3||!mob.length)return[];
+    const count=new Map();mob.forEach(o=>{const k=[o.depthMm,o.heightMm,o.shelfCount].join('|');count.set(k,(count.get(k)||0)+1)});const [depthMm,heightMm,shelfCount]=[...count].sort((a,b)=>b[1]-a[1])[0][0].split('|').map(Number);
+    const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),box={x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)},outer=new Set(pstate().room.outerWalls||[]);
+    const busy=pstate().objects.filter(o=>['column','heater','zone','aisle','door'].includes(o.kind)).map(o=>{const r=footprint(o);if(isHeater(o)){const m=NORM.heater;return{x:r.x-m,y:r.y-m,w:r.w+m*2,h:r.h+m*2}}return r});
+    poly.forEach((_,i)=>{const w=outer.has(i)&&plannerWallInfo(i,poly);if(!w)return;const q=[w.a,w.b,[w.a[0]+w.nx*NORM.outer,w.a[1]+w.ny*NORM.outer],[w.b[0]+w.nx*NORM.outer,w.b[1]+w.ny*NORM.outer]],X=q.map(p=>p[0]),Y=q.map(p=>p[1]);busy.push({x:Math.min(...X),y:Math.min(...Y),w:Math.max(...X)-Math.min(...X),h:Math.max(...Y)-Math.min(...Y),wall:true,flat:Math.abs(w.uy)<.02})});
+    const D2=actualDepth(depthMm,'stationary_double'),D1=actualDepth(depthMm,'stationary_single'),A=NORM.row,cell=50,extra=rackWidthAllowances('stationary_double').total;
+    const fit=len=>{let best=[];const room=len-extra;for(let a=0;a*1200<=room;a++)for(let b=0;a*1200+b*1000<=room;b++){const c=Math.floor((room-a*1200-b*1000)/700),sum=a*1200+b*1000+c*700;if(a+b+c&&sum>best.reduce((s,v)=>s+v,0))best=[...Array(a).fill(1200),...Array(b).fill(1000),...Array(c).fill(700)]}return best};
+    const runs=(flat,v0,v1,need0,need1)=>{const u0=flat?box.x0:box.y0,u1=flat?box.x1:box.y1,out=[];let from=null;for(let u=u0;u<=u1;u+=cell){const rect=(a,b)=>flat?{x:u,y:a,w:cell,h:b-a}:{x:a,y:u,w:b-a,h:cell},whole=rect(need0,need1),own=rect(v0,v1),ok=u+cell<=u1+1&&rectInsideRoom(whole,poly)&&!busy.some(q=>overlap(q.wall&&q.flat===flat?own:q.wall?own:whole,q));if(ok&&from===null)from=u;if(!ok&&from!==null){out.push([from,u]);from=null}}if(from!==null)out.push([from,u1]);return out};
+    const plan=(flat,first,end,shift)=>{
+      const v0=(flat?box.y0:box.x0)+shift,v1=flat?box.y1:box.x1,rows=[];let v=v0;const put=(type,a,D,need0,need1,turn)=>runs(flat,a,a+D,need0,need1).forEach(([p,q])=>{const lo=end<0?p+NORM.main:p,hi=end<0?q:q-NORM.main,widths=fit(hi-lo);if(!widths.length)return;const len=widths.reduce((s,x)=>s+x,0)+extra,c=end<0?hi-len/2:lo+len/2;rows.push({id:'cmp'+rows.length,kind:'archive',rackType:type,depthMm,heightMm,shelfCount,sectionWidths:widths,sections:widths.length,sectionWidth:widths[0],width:len,depth:D,label:`Стационарный ряд ${rows.length+1}`,cx:flat?c:a+D/2,cy:flat?a+D/2:c,rotation:(flat?0:90)+(turn?180:0),wheelId:'d80'})});
+      if(first){put('stationary_single',v,D1,v,v+D1+A,flat);v+=D1}
+      while(v+A+D2+A<=v1+1){v+=A;put('stationary_double',v,D2,v-A,v+D2+A,false);v+=D2}
+      if(v+A+D1<=v1+1)put('stationary_single',v1-D1,D1,v1-D1-A,v1,!flat);
+      return rows};
+    let best=[],top=-1;for(const flat of[true,false])for(const first of[true,false])for(const end of[-1,1])for(const shift of outer.size?[0,NORM.outer]:[0]){const rows=plan(flat,first,end,shift),n=capacityOf(rows).folders;if(n>top){top=n;best=rows}}
+    return best;
+  }
+  function comparePlanSvg(rows){
+    const poly=roomPoints(),xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,m=Math.max(w,h)*.03;
+    const rect=(o,cls)=>{const r=footprint(o);return`<rect class="${cls}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`},halves=o=>{if(o.rackType==='stationary_single')return'';const ax=rackDepthAxis(o),r=footprint(o);return Math.abs(ax[1])>.5?`<path class="cp-mid" d="M${r.x} ${o.cy}h${r.w}"/>`:`<path class="cp-mid" d="M${o.cx} ${r.y}v${r.h}"/>`};
+    const doors=pstate().objects.filter(o=>o.kind==='door').map(o=>{const a=wallOpeningAnchor(o);if(!a)return'';const k=Number(o.width)/2;return`<path class="cp-door" d="M${a.x-a.info.ux*k} ${a.y-a.info.uy*k}L${a.x+a.info.ux*k} ${a.y+a.info.uy*k}"/>`}).join('');
+    return`<svg viewBox="${x-m} ${y-m} ${w+m*2} ${h+m*2}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polygon class="cp-room" points="${poly.map(p=>p.join(',')).join(' ')}"/>${pstate().objects.filter(o=>o.kind==='column').map(o=>rect(o,'cp-col')).join('')}${rows.map(o=>rect(o,o.rackType==='mobile'?'cp-mobile':'cp-stat')+halves(o)).join('')}${doors}</svg>`;
+  }
+  function comparison(){const now=pstate().objects.filter(o=>o.kind==='archive'),was=stationaryLayout();return{was,now,a:capacityOf(was),b:capacityOf(now)}}
+  function compareVerdict(c){const d=c.b.folders-c.a.folders;if(d<=0)return{few:true,big:'Мобильных рядов пока мало',text:`На плане место для ${fmtInt(c.b.folders)} папок, а стационарные стеллажи по всему помещению дали бы ${fmtInt(c.a.folders)}. Растяните блок за край или нажмите «Заполнить помещение»`};const k=c.a.folders?c.b.folders/c.a.folders:0;return{big:`+${fmtInt(d)} ${plural(d,'папка','папки','папок')}`,text:k?`Мобильный архив вмещает в ${k.toFixed(1).replace('.',',')} раза больше в том же помещении`:'Стационарные стеллажи с нормативными проходами сюда не помещаются'}}
+  function openCompare(){
+    if(!pstate().room.created||!pstate().objects.some(o=>o.kind==='archive'&&o.rackType==='mobile')){toast('Сначала поставьте на план мобильные ряды','bad');return}
+    const c=comparison(),v=compareVerdict(c),top=Math.max(1,c.a.folders,c.b.folders),side=(title,cls,rows,cap)=>`<section class="cp-side ${cls}"><h3>${title}</h3>${comparePlanSvg(rows)}<div class="cp-bar"><i style="width:${(cap.folders/top*100).toFixed(1)}%"></i></div><p><b>≈ ${fmtInt(cap.folders)}</b> папок</p><small>${cap.rows} ${plural(cap.rows,'ряд','ряда','рядов')}, ${fmtInt(cap.meters)} пог. м полок</small></section>`;
+    $('#plannerCompareBody').innerHTML=`<div class="cp-verdict${v.few?' is-few':''}"><b>${v.big}</b><span>${v.text}</span></div><div class="cp-sides">${side('Было: стационарные стеллажи','is-was',c.was,c.a)}${side('Стало: мобильный архив','is-now',c.now,c.b)}</div><p class="cp-note">Стационарный вариант программа подобрала сама: те же высота, глубина и число полок, проходы между рядами ${NORM.row} мм, главный проход ${fmtInt(NORM.main)} мм (приказ Росархива № 77). Папки считаются по 75 мм.</p>`;
+    const m=$('#plannerCompareModal');m.classList.add('open');m.setAttribute('aria-hidden','false');setTimeout(()=>$('#plannerCompare3d')?.focus(),30);
+  }
+  function closeCompare(){const m=$('#plannerCompareModal');m.classList.remove('open');m.setAttribute('aria-hidden','true')}
+  document.addEventListener('click',e=>{if(e.target.closest('#plannerCompareBtn'))openCompare();else if(e.target.closest('#plannerCompareClose')||e.target.id==='plannerCompareModal')closeCompare();else if(e.target.closest('#plannerCompare3d')){closeCompare();openPlanner3d();setCompare3d('was')}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#plannerCompareModal')?.classList.contains('open')){closeCompare();e.preventDefault();e.stopImmediatePropagation()}},true);
   // ===== 8. Context menu =====
   function closePlannerMenu(){$('#plannerCtxMenu')?.remove()}
   let plannerMenuPoint=null,plannerMenuWall=null,plannerMenuVertex=null;
@@ -4609,14 +4997,13 @@ init();
   document.addEventListener('pointermove',e=>{if(!rulerOn||!e.target.closest?.('#plannerSvg'))return;const p=rulerSnapPoint(svgPoint(e));rulerHover=rulerStart?{...rulerOrtho(rulerStart,p,e),snapped:p.snapped}:p;renderPlanner()});
   // ===== 10. Aisle opening simulation =====
   let aisleView=null;
-  function mobileBlockOrder(o){const ids=rackBlockIds(o),rows=pstate().objects.filter(x=>ids.includes(x.id)&&x.kind==='archive'&&x.rackType==='mobile');if(rows.length<2)return null;const ax=rackDepthAxis(rows[0]),key=x=>Number(x.cx)*ax[0]+Number(x.cy)*ax[1];rows.sort((a,b)=>key(a)-key(b));const A=plannerRailAisleMm(),endFree=stripBeyond(rows[rows.length-1],1,A,[]),startFree=stripBeyond(rows[0],-1,A,[]);const dir=endFree?1:startFree?-1:1;if(dir<0)rows.reverse();return{rows,ax:[ax[0]*dir,ax[1]*dir],A}}
+  function mobileBlockOrder(o){const ids=rackBlockIds(o),rows=o.kind==='archive'&&o.rackType==='mobile'?mobileChain(o):pstate().objects.filter(x=>ids.includes(x.id)&&x.kind==='archive'&&x.rackType==='mobile');if(rows.length<2)return null;const ax=rackDepthAxis(rows[0]),key=x=>Number(x.cx)*ax[0]+Number(x.cy)*ax[1];rows.sort((a,b)=>key(a)-key(b));const A=plannerRailAisleMm(),endFree=stripBeyond(rows[rows.length-1],1,A,[]),startFree=stripBeyond(rows[0],-1,A,[]);const dir=endFree?1:startFree?-1:1;if(dir<0)rows.reverse();return{rows,ax:[ax[0]*dir,ax[1]*dir],A,free:endFree||startFree}}
   function openAisleView(o){const b=mobileBlockOrder(o);if(!b){toast('Открытие прохода показывается для блока из двух и более мобильных рядов','warn');return}aisleView={ids:b.rows.map(r=>r.id),ax:b.ax,A:b.A,k:Math.max(1,Math.floor(b.rows.length/2))};selectBlock(o);renderPlanner();if(document.querySelector('#planner3dModal.open'))renderPlanner3d()}
   function withAisleShift(fn){if(!aisleView)return fn();const objs=pstate().objects,saved=[];aisleView.ids.forEach((id,i)=>{if(i<aisleView.k)return;const o=objs.find(x=>x.id===id);if(!o)return;saved.push([o.id,o.cx,o.cy]);o.cx=Number(o.cx)+aisleView.ax[0]*aisleView.A;o.cy=Number(o.cy)+aisleView.ax[1]*aisleView.A});try{return fn()}finally{saved.forEach(([id,x,y])=>{const o=pstate().objects.find(z=>z.id===id);if(o){o.cx=x;o.cy=y}})}}
   function aisleViewHtml(){if(!aisleView)return'';const n=aisleView.ids.length;return `<div class="aisle-view"><span class="qp-title">Открытие прохода (только просмотр)</span><input type="range" id="plannerAisleRange" min="1" max="${n}" step="1" value="${aisleView.k}"><div class="aisle-view-row"><span>${aisleView.k>=n?'Проход у крайнего ряда (как стоит)':`Проход между рядами ${aisleView.k} и ${aisleView.k+1}`}</span><button type="button" class="btn" id="plannerAisleClose">Закрыть</button></div></div>`}
   document.addEventListener('input',e=>{if(e.target.id==='plannerAisleRange'&&aisleView){aisleView.k=Number(e.target.value);renderPlanner();if(document.querySelector('#planner3dModal.open'))renderPlanner3d()}});
   document.addEventListener('click',e=>{if(e.target.closest('#plannerAisleClose')){aisleView=null;renderPlanner();if(document.querySelector('#planner3dModal.open'))renderPlanner3d()}if(e.target.closest('#plannerAisleOpenBtn')){const o=selected();if(o)openAisleView(o)}});
   document.addEventListener('pointerdown',e=>{if(aisleView&&e.target.closest('#plannerSvg [data-planner-object]')&&!e.target.closest('#plannerCtxMenu')){aisleView=null;renderPlanner()}},true);
-  {const renderPlanner3dAisle=renderPlanner3d;renderPlanner3d=function(...a){return withAisleShift(()=>renderPlanner3dAisle(...a))}}
   function renderCapacityStatus(){const st=$('#plannerStatus');if(!st)return;st.querySelector('.cap-status')?.remove();const c=capacityOf(pstate().objects);if(!c.rows)return;st.insertAdjacentHTML('afterbegin',`<span class="cap-status" title="Погонные метры полок и примерное число архивных папок шириной 75 мм"><b>Вместимость:</b> ${fmtInt(c.meters)} пог. м · ≈ ${fmtInt(c.folders)} папок</span>`)}
 
   // ===== Free geometry: typed lengths, Shift = free angle, HUD with keys =====
@@ -4652,6 +5039,7 @@ init();
   // Click a wall dimension and type the new length: the wall end and the next wall move,
   // the wall after it takes up the difference (orthogonal CAD behaviour).
   function editWallLength(i,len){
+    if(sizedRoom())return sizeWall(i,len);
     const poly=roomPoints().map(p=>[...p]),n=poly.length,info=plannerWallInfo(i,poly);if(!info||!(len>=100))return false;
     // A rectangular room stays rectangular: opposite walls are one size, racks keep their distance to the top left corner.
     if(pstate().room.mode==='rect'&&n===4){if(len<500)return false;pushPlannerHistory();const r=pstate().room;if(i%2)r.height=len;else r.width=len;r.points=[[0,0],[r.width,0],[r.width,r.height],[0,r.height]];pstate().objects.forEach(o=>{if(isWallOpening(o))syncWallOpeningFromAttachment(o)});renderPlanner();persist();return true}
@@ -4672,8 +5060,8 @@ init();
     hideSizeHint();document.getElementById('wallLenEditor')?.remove();const info=plannerWallInfo(i,roomPoints());if(!info)return;
     const r=textEl.getBoundingClientRect(),inp=document.createElement('input');inp.id='wallLenEditor';inp.type='number';inp.min='100';inp.step='10';inp.value=Math.round(info.length);inp.className='wall-len-editor';inp.title=`Стена ${i+1}: новая длина, мм — Enter`;
     inp.style.left=(r.left+r.width/2-52)+'px';inp.style.top=(r.top+r.height/2-17)+'px';document.body.append(inp);inp.focus();inp.select();
-    let done=false;const commit=apply=>{if(done)return;done=true;const v=Math.round(Number(inp.value));inp.remove();if(!apply||!Number.isFinite(v)||v===Math.round(info.length))return;if(editWallLength(i,v))toast(`Стена ${i+1}: ${v} мм`,'good');else toast('Такой размер сломает контур помещения','bad')};
-    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')commit(true);if(e.key==='Escape')commit(false)});inp.addEventListener('blur',()=>commit(true));
+    let done=false;const commit=(apply,byEnter=false)=>{if(done)return;done=true;const v=Math.round(Number(inp.value));inp.remove();if(!apply||!Number.isFinite(v)||v===Math.round(info.length)&&!(byEnter&&sizedRoom()))return;const ok=editWallLength(i,v);if(ok==='clash')return;if(ok)toast(`Стена ${i+1}: ${v} мм`,'good');else toast('Такой размер сломает контур помещения','bad')};
+    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')commit(true,true);if(e.key==='Escape')commit(false)});inp.addEventListener('blur',()=>commit(true));
   }
   document.addEventListener('pointerdown',e=>{if(rulerOn||e.button!==0||e.ctrlKey||e.metaKey)return;const t=e.target.closest?.('#plannerSvg .room-cad-dimension .cad-d-text, #plannerSvg .cad-dim-openings .cad-d-text');if(!t)return;const g=t.closest('.room-cad-dimension');if(!g)return;const m=/Стена (\d+)/.exec(t.textContent+(t.querySelector('title')?.textContent||''));if(!m)return;e.preventDefault();e.stopImmediatePropagation();openWallEditor(Number(m[1])-1,t)},true);
   const renderPlannerFloatBase=renderPlanner;renderPlanner=function(){if(pstate().magnet===false)pstate().magnet=true;renderPlannerFloatBase();{const svg=$('#plannerSvg');if(svg){const rs=rulerSvg();if(rs)svg.insertAdjacentHTML('beforeend',rs)}}syncUnderlayForm();renderCapacityStatus();const fill=$('#plannerFillRowsBtn'),so=selected();if(fill)fill.classList.toggle('hidden',!so||!['archive','group'].includes(so.kind)||groupActive());const blockBtn=$('#plannerSelectBlockBtn');if(blockBtn)blockBtn.classList.toggle('hidden',!so||!['archive','group'].includes(so.kind)||groupActive());positionPlannerFloatBar();decoratePlannerSelection();renderQuickProps();renderAlignBar();draftHud();drawWallHighlight();{const sb=$('#plannerSheetPropsBtn');if(sb)sb.classList.toggle('has-sel',!!so)}};
@@ -4718,7 +5106,7 @@ init();
     });
     layer.querySelector('path').setAttribute('d',arrows||'M0 0');
   }
-  {const renderPlannerAisleOuter=renderPlanner;renderPlanner=function(){draftHud();const out=withAisleShift(()=>renderPlannerAisleOuter());placeSizeHint();return out}}
+  {const renderPlannerAisleOuter=renderPlanner;renderPlanner=function(){draftHud();const out=withAisleShift(()=>renderPlannerAisleOuter());placeSizeHint();if($('#planner3dModal')?.classList.contains('open'))renderPlanner3d();return out}}
   function decoratePlannerSelection(){const svg=$('#plannerSvg');if(!svg)return;const ids=new Set(groupActive()?plannerGroupSel:[]);svg.querySelectorAll('[data-planner-object]').forEach(el=>el.classList.toggle('group-selected',ids.has(el.dataset.plannerObject)));const list=subjectList();if(!list.length||!pstate().room.created||/planner-stage-room/.test(document.body.className))return;const o=selected();if(isWallOpening(o))return;const r=subjectRect(list);let extra='';if(groupActive()){const M=cadMetrics();extra+=`<rect class="group-frame" x="${r.x-M.u*6}" y="${r.y-M.u*6}" width="${r.w+M.u*12}" height="${r.h+M.u*12}" rx="${M.u*6}"/><text class="group-frame-label" x="${r.x}" y="${r.y-M.u*11}" font-size="${M.font}">${groupCaption(list)} · ${Math.round(r.w)} × ${Math.round(r.h)} мм</text>`}if(!drag||drag.type!=='pan')extra+=buildSubjectWallDims(r);svg.insertAdjacentHTML('beforeend',extra)}
   function positionPlannerFloatBar(){
     const bar=$('#plannerObjectTools');if(!bar)return;
@@ -4889,7 +5277,7 @@ init();
   const planner3dWebgl={
     ready:false,failed:false,renderer:null,scene:null,camera:null,root:null,materials:null,
     signature:'',width:0,height:0,pixelRatio:0,keyLight:null,resizeObserver:null,lastContext:null,
-    environment:null,interacting:false,motionScale:1,renderFrame:0,interactionTimer:0,shadowDirty:true
+    holes:[],slides:null,environment:null,interacting:false,motionScale:1,renderFrame:0,interactionTimer:0,shadowDirty:true
   };
   const planner3dMeters=value=>(Number(value)||0)/1000;
   function planner3dTexture(size,draw,colorSpace=false){
@@ -4971,6 +5359,7 @@ init();
       glass:standard({color:0xe6f3fb,transparent:true,opacity:.16,roughness:.04,metalness:0,depthWrite:false}),
       radiator:standard({color:0xf3f3f0,roughness:.35,metalness:.02,envMapIntensity:.85}),
       column:standard({color:0xd8d3c8,bumpMap:plaster,bumpScale:.35,roughness:.94,metalness:0,envMapIntensity:.6}),
+      ceiling:new THREE.MeshBasicMaterial({color:0xe6e7e6,side:THREE.DoubleSide}),
       contact:new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}),
       ground:new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}),
       edge:new THREE.LineBasicMaterial({color:0x5f6970,transparent:true,opacity:.55}),
@@ -5037,7 +5426,7 @@ init();
   function planner3dSetMap(material,texture){material.map?.dispose();material.map=texture;material.needsUpdate=true}
   function planner3dDisposeRoot(){
     const engine=planner3dWebgl;if(!engine.root)return;
-    engine.holes=null;engine.root.traverse(object=>{if(object.geometry)object.geometry.dispose();if(object.isInstancedMesh)object.dispose()});
+    engine.holes=[];cancelAnimationFrame(engine.slideFrame);engine.sliding=false;engine.slides=null;engine.drawContact=null;engine.root.traverse(object=>{if(object.geometry)object.geometry.dispose();if(object.isInstancedMesh)object.dispose()});
     engine.scene.remove(engine.root);engine.root=null
   }
   function planner3dRequestRender(interactive=false){
@@ -5095,7 +5484,7 @@ init();
   function planner3dBatchScene(root){
     root.updateMatrixWorld(true);const groups=new Map();
     const collect=object=>{
-      if(object.userData.wallMid)return;
+      if(object.userData.wallMid||object.userData.apart)return;
       const kind=object.isInstancedMesh?'instanced':object.isLineSegments?'lines':object.isMesh&&!object.material.transparent?'mesh':'';
       if(kind){const key=[kind,kind==='instanced'?object.geometry.type:'',object.material.uuid,object.castShadow,object.receiveShadow,object.renderOrder].join('|');if(!groups.has(key))groups.set(key,{kind,list:[]});groups.get(key).list.push(object)}
       object.children.forEach(collect);
@@ -5111,7 +5500,7 @@ init();
         (kind==='lines'?[['position',3]]:[['position',3],['normal',3],['uv',2]]).forEach(([name,size])=>{const data=new Float32Array(total*size);let offset=0;parts.forEach(part=>{data.set(part.attributes[name].array,offset);offset+=part.attributes[name].array.length});geometry.setAttribute(name,new THREE.BufferAttribute(data,size))});
         parts.forEach(part=>part.dispose());merged=kind==='lines'?new THREE.LineSegments(geometry,first.material):new THREE.Mesh(geometry,first.material);
       }
-      merged.castShadow=first.castShadow;merged.receiveShadow=first.receiveShadow;merged.renderOrder=first.renderOrder;if(first.material===planner3dWebgl.materials.hole)planner3dWebgl.holes=merged;
+      merged.castShadow=first.castShadow;merged.receiveShadow=first.receiveShadow;merged.renderOrder=first.renderOrder;if(first.material===planner3dWebgl.materials.hole)planner3dWebgl.holes.push(merged);
       list.forEach(mesh=>{mesh.removeFromParent();mesh.geometry.dispose();if(mesh.isInstancedMesh)mesh.dispose()});root.add(merged);
     });
   }
@@ -5162,7 +5551,8 @@ init();
       for(const z of[-D/2,D/2]){add([x0,y0,z],[x1,y0,z]);add([x0,H,z],[x1,H,z])}for(const x of[x0,x1])for(const z of[-D/2,D/2])add([x,y0,z],[x,H,z]);for(const x of[x0,x1]){add([x,H,-D/2],[x,H,D/2]);add([x,y0,-D/2],[x,y0,D/2])}
       let cx=m.start;m.widths.forEach(w=>{cx+=w;const xx=planner3dMeters(cx);if(xx<x1-.02){add([xx,H,-D/2],[xx,H,D/2]);for(const z of[-D/2,D/2])add([xx,y0,z],[xx,H,z])}});add([planner3dMeters(m.start),H,-D/2],[planner3dMeters(m.start),H,D/2]);
       const line=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),planner3dWebgl.materials.rackOutline);line.renderOrder=2;group.add(line)}
-    if(m.wheel)planner3dBuildWheel(group,m.wheel);
+    // The handwheel turns around its own axle when the row rolls.
+    if(m.wheel){const spin=new THREE.Group(),hold=new THREE.Group(),y=planner3dMeters(m.wheel.z);planner3dBuildWheel(hold,m.wheel);planner3dBatchScene(hold);spin.position.y=y;hold.position.y=-y;spin.add(hold);spin.userData.wheel=true;group.add(spin)}
     if(context.filled)planner3dBuildFolders(group,m.widths,planner3dMeters(m.start),m.levels.map(planner3dMeters),m.spans.map(span=>span.map(planner3dMeters)),planner3dMeters(m.selectedDepth));
     group.userData={plannerObjectId:o._sourceId||o.id,type:'rack'};return group;
   }
@@ -5210,10 +5600,12 @@ init();
     const floor=lay(new THREE.ShapeGeometry(shapeOf(inner)),materials.floor,0);lay(new THREE.ExtrudeGeometry(shapeOf(outer),{depth:.1,bevelEnabled:false}),materials.slab,-.101);
     // Soft shadows that a lamp cannot give: along the walls, under racks and columns, and under the whole model.
     const boxOf=(points,pad)=>{const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),x=Math.min(...xs)-pad,z=Math.min(...zs)-pad;return{x,z,w:Math.max(...xs)+pad-x,h:Math.max(...zs)+pad-z}},turned=(o,width,depth)=>{const a=(Number(o.rotation)||0)*Math.PI/180,x=planner3dMeters(Number(o.cx)-context.center[0]),z=planner3dMeters(Number(o.cy)-context.center[1]);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*width/2*Math.cos(a)-j*depth/2*Math.sin(a),z+i*width/2*Math.sin(a)+j*depth/2*Math.cos(a)])};
-    const standing=[...context.racks.map(o=>turned(o,planner3dMeters(actualRackWidth(rackSectionWidths(o),o.rackType)),planner3dMeters(actualDepth(o.depthMm,o.rackType)))),...pstate().objects.filter(o=>o.kind==='column').map(o=>turned(o,planner3dMeters(o.width),planner3dMeters(o.depth)))];
-    const floorBox=boxOf(inner,0);planner3dSetMap(materials.contact,planner3dContactTexture(floorBox,[{points:inner,blur:.55,alpha:.42,line:.1},...standing.flatMap(points=>[{points,blur:.5,alpha:.3},{points,blur:.12,alpha:.5}])]));
+    const standing=[...context.racks.map(o=>({id:o.id,points:turned(o,planner3dMeters(actualRackWidth(rackSectionWidths(o),o.rackType)),planner3dMeters(actualDepth(o.depthMm,o.rackType)))})),...pstate().objects.filter(o=>o.kind==='column').map(o=>({points:turned(o,planner3dMeters(o.width),planner3dMeters(o.depth))}))];
+    const floorBox=boxOf(inner,0);planner3dWebgl.drawContact=()=>planner3dSetMap(materials.contact,planner3dContactTexture(floorBox,[{points:inner,blur:.55,alpha:.42,line:.1},...standing.flatMap(({id,points})=>{const at=planner3dWebgl.slides?.get(id)?.at||[0,0],moved=points.map(([x,z])=>[x+at[0],z+at[1]]);return[{points:moved,blur:.5,alpha:.3},{points:moved,blur:.12,alpha:.5}]})]));planner3dWebgl.drawContact();
     const contact=new THREE.ShapeGeometry(shapeOf(inner)),place=contact.attributes.position,map=contact.attributes.uv;for(let i=0;i<place.count;i++)map.setXY(i,(place.getX(i)-floorBox.x)/floorBox.w,1-(-place.getY(i)-floorBox.z)/floorBox.h);lay(contact,materials.contact,.002,1);
     const groundBox=boxOf(outer,3);planner3dSetMap(materials.ground,planner3dContactTexture(groundBox,[{points:outer,blur:2.4,alpha:.3},{points:outer,blur:.5,alpha:.45}]));const ground=lay(new THREE.PlaneGeometry(groundBox.w,groundBox.h),materials.ground,-.102);ground.position.x=groundBox.x+groundBox.w/2;ground.position.z=groundBox.z+groundBox.h/2;ground.receiveShadow=false;
+    // The ceiling is seen only during a walk.
+    const ceiling=lay(new THREE.ShapeGeometry(shapeOf(outer)),materials.ceiling,wallHeight);ceiling.receiveShadow=false;ceiling.visible=false;ceiling.userData.apart=true;planner3dWebgl.ceiling=ceiling;
     context.poly.forEach((_,index)=>{
       const next=(index+1)%inner.length,a=inner[index],b=inner[next],A=outer[index],B=outer[next],info=plannerWallInfo(index,context.poly);if(!info)return;
       const lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],onInner=t=>lerp(a,b,t),shifted=(t,out)=>{const p=onInner(t);return[p[0]-info.nx*out,p[1]-info.ny*out]},onOuter=t=>t<=1e-7?A:t>=1-1e-7?B:shifted(t,PLANNER3D_WALL),openings=pstate().objects.filter(o=>isWallOpening(o)&&Number(o.wallIndex)===index&&wallOpeningAttachmentValid(o));
@@ -5260,7 +5652,7 @@ init();
     const shadowSpan=Math.max(7,diagonal*.78);engine.keyLight.position.set(-shadowSpan*.5,Math.max(8,rackHeight*4.5),-shadowSpan*.4);engine.keyLight.target.position.set(0,0,0);
     const shadowCamera=engine.keyLight.shadow.camera;shadowCamera.left=shadowCamera.bottom=-shadowSpan;shadowCamera.right=shadowCamera.top=shadowSpan;shadowCamera.near=.1;shadowCamera.far=Math.max(24,rackHeight*9);shadowCamera.updateProjectionMatrix();
     // The far plane depends on the distance to the room, not to the rotation point, so it does not jump.
-    const roomDistance=Math.hypot(engine.camera.position.x,engine.camera.position.y-targetY,engine.camera.position.z);engine.camera.far=Math.max(120,roomDistance+diagonal*2);engine.camera.updateProjectionMatrix()
+    const roomDistance=Math.hypot(engine.camera.position.x,engine.camera.position.y-targetY,engine.camera.position.z);engine.camera.far=Math.max(120,roomDistance+diagonal*2);engine.camera.updateProjectionMatrix();if(planner3dWalk)planner3dWalkCamera()
   }
   function planner3dDrawAxes(camera){
     const svg=$('#planner3dAxes');if(!svg||!camera)return;const inv=camera.matrixWorldInverse,axes=[['X',[1,0,0],'#d6363f'],['Y',[0,1,0],'#1f9d55'],['Z',[0,0,1],'#2563eb']];
@@ -5277,9 +5669,14 @@ init();
     const engine=planner3dWebgl;if(!planner3dEnsureWebgl())return false;
     engine.lastContext=context;const signature=planner3dWebglSceneSignature(context);
     if(signature!==engine.signature||!engine.root){
-      planner3dDisposeRoot();const root=new THREE.Group();engine.root=root;engine.scene.add(root);planner3dBuildRoomWebgl(context,root);context.racks.forEach(o=>planner3dBuildRackWebgl(o,root,context));planner3dBatchScene(root);planner3dBuildHitScene(context);engine.signature=signature;engine.shadowDirty=true
+      planner3dDisposeRoot();const root=new THREE.Group();engine.root=root;engine.scene.add(root);planner3dBuildRoomWebgl(context,root);const rolling=new Map(planner3dBlocks().flatMap(b=>b.rows.map(row=>[row.id,b])));engine.slides=new Map();
+      context.racks.forEach(o=>{
+        const block=rolling.get(o.id);if(!block){planner3dBuildRackWebgl(o,root,context);return}
+        const wrap=new THREE.Group(),rack=planner3dBuildRackWebgl(o,wrap,context),spin=rack.children.find(x=>x.userData.wheel),ax=rackDepthAxis(o);if(spin)spin.userData.apart=true;planner3dBatchScene(wrap);wrap.userData.apart=true;root.add(wrap);engine.slides.set(o.id,{id:o.id,wrap,spin,at:planner3dRowShift(o.id),along:ax});
+      });
+      planner3dBatchScene(root);planner3dBuildHitScene(context);engine.slides.forEach(planner3dPlaceRow);if(aisleView)engine.drawContact();engine.signature=signature;engine.shadowDirty=true
     }
-    planner3dDrawFrame(context);
+    planner3dSlideRows();planner3dDrawFrame(context);
     const canvas=$('#planner3dCanvas'),svg=$('#planner3dSvg'),stage=canvas?.closest('.planner-3d-stage');canvas?.classList.add('ready');svg?.classList.add('webgl-active');stage?.classList.add('webgl-mode');return true
   }
   // One frame of a scene that is already built: only the camera and the visible wall height change.
@@ -5287,9 +5684,9 @@ init();
     const engine=planner3dWebgl,stage=$('#planner3dCanvas')?.closest('.planner-3d-stage'),width=Math.max(320,Math.round(stage?.clientWidth||1200)),height=Math.max(320,Math.round(stage?.clientHeight||760)),screen=window.devicePixelRatio||1,moving=Math.max(.75,Math.min(width<820?1:1.25,screen))*engine.motionScale,still=engine.software?Math.min(1.25,screen):Math.min(2,Math.max(1.5,screen)),pixelRatio=engine.interacting?moving:still;
     if(width!==engine.width||height!==engine.height||Math.abs(pixelRatio-engine.pixelRatio)>.01){engine.renderer.setPixelRatio(pixelRatio);engine.renderer.setSize(width,height,false);engine.width=width;engine.height=height;engine.pixelRatio=pixelRatio}
     planner3dUpdateWebglCamera(context,width,height);
-    const az=planner3dView.azimuth*Math.PI/180,cx=Math.cos(az),cz=Math.sin(az);engine.root.children.forEach(g=>{const m=g.userData.wallMid;if(m)g.visible=g.userData.wallFar===(m[0]*cx+m[1]*cz<.001)});engine.cornerShades.forEach(mesh=>{const n=mesh.userData.cornerOf;mesh.visible=n[0]*cx+n[1]*cz<.001});
+    const az=planner3dView.azimuth*Math.PI/180,cx=Math.cos(az),cz=Math.sin(az);engine.root.children.forEach(g=>{const m=g.userData.wallMid;if(m)g.visible=g.userData.wallFar===(!!planner3dWalk||m[0]*cx+m[1]*cz<.001)});if(engine.ceiling)engine.ceiling.visible=!!planner3dWalk;engine.cornerShades.forEach(mesh=>{const n=mesh.userData.cornerOf;mesh.visible=!!planner3dWalk||n[0]*cx+n[1]*cz<.001});
     // 7 mm holes are smaller than a pixel from afar and are most of the geometry.
-    if(engine.holes)engine.holes.visible=engine.hitBoxes.some(box=>box.distanceToPoint(engine.camera.position)<7);
+    if(engine.holes.length){const near=engine.hitBoxes.some(box=>box.distanceToPoint(engine.camera.position)<7);engine.holes.forEach(mesh=>mesh.visible=near)}
     if(engine.shadowDirty){engine.renderer.shadowMap.needsUpdate=true;engine.shadowDirty=false}
     engine.renderer.render(engine.scene,engine.camera);planner3dDrawAxes(engine.camera)
   }
@@ -5441,7 +5838,7 @@ init();
   });
   window.addEventListener('beforeprint',()=>{try{renderSummary()}catch(err){console.warn('Не удалось обновить печатную форму перед печатью',err)}});
   function syncRoomControls(){const r=pstate().room,notice=$('#plannerRoomEditNotice'),noticeText=$('#plannerRoomEditNoticeText'),objectCount=pstate().objects.length;$('#plannerRoomWidth').value=Math.round(r.width);$('#plannerRoomHeight').value=Math.round(r.height);$('#plannerNotchWidth').value=Math.round(r.notchWidth);$('#plannerNotchHeight').value=Math.round(r.notchHeight);$$('[data-room-mode]').forEach(b=>b.classList.toggle('active',b.dataset.roomMode===roomMode));$('#plannerPresetFields').classList.toggle('hidden',roomMode==='draw');$('#plannerDrawPanel').classList.toggle('hidden',roomMode!=='draw');$$('.planner-notch-field').forEach(x=>x.classList.toggle('hidden',roomMode!=='lshape'));$('#plannerDrawActions').classList.toggle('active',pstate().drawing);$('#plannerRoomBar').classList.toggle('drawing',pstate().drawing);$('#plannerRoomBar').classList.toggle('created',!!r.created);if(notice)notice.classList.toggle('hidden',!editingExistingRoom||!objectCount);if(noticeText&&objectCount)noticeText.textContent=`${objectCount} ${objectCount===1?'объект останется':objectCount<5?'объекта останутся':'объектов останутся'} на плане. После изменения проверьте красные предупреждения.`;$('#plannerApplyRoomBtn').classList.toggle('redraw',roomMode==='draw'&&!!r.created);$('#plannerApplyRoomBtn').innerHTML=roomMode==='draw'?(pstate().drawing?'Начать контур заново':r.created?'Нарисовать заново':'Начать рисование'):(r.created?'Применить новые размеры':'Создать помещение');$('#plannerOrthoToggle').checked=pstate().ortho!==false;renderWallList()}
-  function applyRoom(){const w=Math.max(500,Number($('#plannerRoomWidth').value)||6000),h=Math.max(500,Number($('#plannerRoomHeight').value)||5000),nw=Math.max(100,Number($('#plannerNotchWidth').value)||1200),nh=Math.max(100,Number($('#plannerNotchHeight').value)||1200),wasEditing=editingExistingRoom||(pstate().room.created&&pstate().objects.length>0);pushPlannerHistory();if(roomMode==='draw'){editingExistingRoom=wasEditing;pstate().drawing=true;pstate().room.created=false;pstate().draftPoints=[];pstate().selectedId=null;drawHover=null;renderPlanner();persist();toast(wasEditing?'Нарисуйте новый контур. Стеллажи сохранены и появятся после замыкания.':'Рисование включено: кликайте по углам помещения','good');return}pstate().drawing=false;pstate().draftPoints=[];pstate().room={...pstate().room,outerWalls:pstate().room.mode===roomMode?pstate().room.outerWalls||[]:[],created:true,mode:roomMode,width:w,height:h,notchWidth:nw,notchHeight:nh,points:roomMode==='lshape'?lShapePoints(w,h,nw,nh):[[0,0],[w,0],[w,h],[0,h]]};pstate().zoom=1;pstate().panX=0;pstate().panY=0;pstate().studioStage=wasEditing?'room':'racks';editingExistingRoom=wasEditing;renderPlanner();persist();showSizeHint();toast(wasEditing?'Помещение обновлено. Стеллажи сохранены — проверьте предупреждения на плане.':'Помещение создано. Переходим к расстановке стеллажей.','good')}
+  function applyRoom(){const w=Math.max(500,Number($('#plannerRoomWidth').value)||6000),h=Math.max(500,Number($('#plannerRoomHeight').value)||5000),nw=Math.max(100,Number($('#plannerNotchWidth').value)||1200),nh=Math.max(100,Number($('#plannerNotchHeight').value)||1200),wasEditing=editingExistingRoom||(pstate().room.created&&pstate().objects.length>0);pushPlannerHistory();if(roomMode==='draw'){editingExistingRoom=wasEditing;pstate().drawing=true;pstate().room.created=false;pstate().room.method='';pstate().room.fixed=null;pstate().draftPoints=[];pstate().selectedId=null;drawHover=null;renderPlanner();persist();toast(wasEditing?'Нарисуйте новый контур. Стеллажи сохранены и появятся после замыкания.':'Рисование включено: кликайте по углам помещения','good');return}pstate().drawing=false;pstate().draftPoints=[];pstate().room={...pstate().room,outerWalls:pstate().room.mode===roomMode?pstate().room.outerWalls||[]:[],created:true,method:'',fixed:null,mode:roomMode,width:w,height:h,notchWidth:nw,notchHeight:nh,points:roomMode==='lshape'?lShapePoints(w,h,nw,nh):[[0,0],[w,0],[w,h],[0,h]]};pstate().zoom=1;pstate().panX=0;pstate().panY=0;pstate().studioStage=wasEditing?'room':'racks';editingExistingRoom=wasEditing;renderPlanner();persist();showSizeHint();toast(wasEditing?'Помещение обновлено. Стеллажи сохранены — проверьте предупреждения на плане.':'Помещение создано. Переходим к расстановке стеллажей.','good')}
   // With right angles on, the last wall is closed through a corner instead of a slanted line.
   function closeDraft(pts){
     const n=pts.length;if(n<3||pstate().ortho===false)return pts;const out=pts.map(p=>[...p]),first=out[0],last=out[n-1],prev=out[n-2];
@@ -5452,7 +5849,7 @@ init();
     const options=[[last[0],first[1]],[first[0],last[1]]];if(!horizontal)options.reverse();
     return options.map(c=>[...out,c]).find(list=>!contourProblem(list))||pts;
   }
-  function finishCustomRoom(){let pts=[...(pstate().draftPoints||[])];if(pts.length>2&&Math.hypot(pts[pts.length-1][0]-pts[0][0],pts[pts.length-1][1]-pts[0][1])<1)pts.pop();const closed=closeDraft(pts),problem=contourProblem(closed);if(problem){toast(`${problem} — исправьте контур`,'bad');return}pts=closed;const minX=Math.min(...pts.map(p=>p[0])),minY=Math.min(...pts.map(p=>p[1])),norm=pts.map(p=>[p[0]-minX,p[1]-minY]),maxX=Math.max(...norm.map(p=>p[0])),maxY=Math.max(...norm.map(p=>p[1]));const wasEditing=editingExistingRoom&&pstate().objects.length>0;pushPlannerHistory();{const u=pstate().underlay;if(u?.src){u.x=(Number(u.x)||0)-minX;u.y=(Number(u.y)||0)-minY;pstate().objects.forEach(o=>{o.cx=Number(o.cx)-minX;o.cy=Number(o.cy)-minY})}}pstate().room={...pstate().room,outerWalls:[],created:true,mode:'custom',width:maxX,height:maxY,points:norm};pstate().drawing=false;pstate().draftPoints=[];drawHover=null;roomMode='draw';pstate().zoom=1;pstate().panX=0;pstate().panY=0;pstate().studioStage=wasEditing?'room':'racks';editingExistingRoom=wasEditing;renderPlanner();persist();showSizeHint();toast(wasEditing?'Новый контур применён. Стеллажи сохранены.':'Помещение создано. Переходим к расстановке стеллажей.','good')}
+  function finishCustomRoom(){let pts=[...(pstate().draftPoints||[])];if(pts.length>2&&Math.hypot(pts[pts.length-1][0]-pts[0][0],pts[pts.length-1][1]-pts[0][1])<1)pts.pop();const closed=closeDraft(pts),problem=contourProblem(closed);if(problem){toast(`${problem} — исправьте контур`,'bad');return}pts=closed;const minX=Math.min(...pts.map(p=>p[0])),minY=Math.min(...pts.map(p=>p[1])),norm=pts.map(p=>[p[0]-minX,p[1]-minY]),maxX=Math.max(...norm.map(p=>p[0])),maxY=Math.max(...norm.map(p=>p[1]));const wasEditing=editingExistingRoom&&pstate().objects.length>0;pushPlannerHistory();{const u=pstate().underlay;if(u?.src){u.x=(Number(u.x)||0)-minX;u.y=(Number(u.y)||0)-minY;pstate().objects.forEach(o=>{o.cx=Number(o.cx)-minX;o.cy=Number(o.cy)-minY})}}pstate().room={...pstate().room,outerWalls:[],created:true,fixed:pstate().room.method==='photo'?[]:null,mode:'custom',width:maxX,height:maxY,points:norm};pstate().drawing=false;pstate().draftPoints=[];drawHover=null;const traced=pstate().room.method==='photo';roomMode=roomModeOf();pstate().zoom=1;pstate().panX=0;pstate().panY=0;pstate().studioStage=wasEditing||traced?'room':'racks';editingExistingRoom=wasEditing;renderPlanner();persist();showSizeHint();toast(traced?'Помещение обведено. Проверьте размеры: их можно уточнить по очереди':wasEditing?'Новый контур применён. Стеллажи сохранены.':'Помещение создано. Переходим к расстановке стеллажей.','good')}
   function addGroup(){const id=$('#plannerGroupConfig').value,c=state.configs.find(x=>x.id===id);if(!c){toast('Сначала добавьте секции в расчёт','bad');return;}const sections=Math.max(1,clampInt($('#plannerGroupSections').value)),mobile=Math.max(0,clampInt($('#plannerGroupMobileRows').value)),stationary=Math.max(0,clampInt($('#plannerGroupStationaryRows').value)),aisle=Math.max(0,Number($('#plannerGroupAisle').value)||0),rowDepth=actualDepth(c.depth,c.type);if(!mobile&&!stationary){toast('Укажите хотя бы один ряд','bad');return;}addObject({kind:'group',label:`Мобильный архив ${pstate().counter}`,width:actualRackWidth(Array(sections).fill(c.width),c.type),depth:(mobile+stationary)*rowDepth+aisle,sectionWidth:c.width,rowDepth,mobileRows:mobile,stationaryRows:stationary,aisle,configId:c.id,depthMm:c.depth});}
   function addConfigRow(id,point=null,countOverride=null){const c=state.configs.find(x=>x.id===id);if(!c)return;const input=document.querySelector(`.planner-row-count[data-config="${CSS.escape(id)}"]`),count=Math.max(1,clampInt(countOverride||input?.value||1)),item=configItem(id,count);if(point){item.cx=snap(point.x);item.cy=snap(point.y)}addObject(item);}
   function addTool(kind,point=null){const defaults={column:{width:500,depth:500,label:`Колонна ${pstate().counter}`},heater:{width:1000,depth:100,heightMm:500,label:`Радиатор ${pstate().counter}`},door:{width:900,depth:900,heightMm:2100,hingeSide:'left',swingDirection:'in',label:`Дверь ${pstate().counter}`},window:{width:1200,depth:120,heightMm:1400,sillMm:900,label:`Окно ${pstate().counter}`},zone:{width:1500,depth:1000,label:`Запретная зона ${pstate().counter}`},aisle:{width:3000,depth:1200,label:`Проход ${pstate().counter}`}}[kind];if(defaults)addObject({kind,...defaults,...(point?{cx:point.x,cy:point.y}:{})});}
@@ -5546,8 +5943,8 @@ init();
   $('#plannerSvg').addEventListener('pointerleave',()=>{drawHover=null;const g=$('#plannerLiveDraft');if(g)g.innerHTML='';});
   $('#plannerSvg').addEventListener('pointerdown',e=>{const vertex=e.target.closest('[data-room-vertex],[data-room-edge]'),objEl=e.target.closest('[data-planner-object]');if(e.button===0&&(e.ctrlKey||e.metaKey)&&!pstate().drawing&&pstate().room.created){const p=svgPoint(e);drag={type:'marquee',id:objEl?.dataset.plannerObject||null,start:p,end:p,startClient:[e.clientX,e.clientY],base:subjectList().filter(o=>!isWallOpening(o)).map(o=>o.id),grow:groupActive(),moved:false};e.preventDefault();return}const panRequested=!pstate().drawing&&(e.button===1||(!vertex&&!objEl&&e.button===0));if(panRequested){const svg=$('#plannerSvg'),bounds=plannerBounds(),rect=svg.getBoundingClientRect();pstate().selectedId=null;plannerGroupSel=[];drag={type:'pan',startClient:[e.clientX,e.clientY],orig:[Number(pstate().panX)||0,Number(pstate().panY)||0],scaleX:bounds.w/Math.max(1,rect.width),scaleY:bounds.h/Math.max(1,rect.height),moved:false};renderPlanner();$('#plannerSvg').classList.add('panning');e.preventDefault();return}if(e.button!==0)return;if(objEl&&!pstate().drawing){let o=pstate().objects.find(x=>x.id===objEl.dataset.plannerObject);if(!o)return;{const now=Date.now();if(plannerLastObjDown.id===o.id&&now-plannerLastObjDown.t<380&&['archive','group'].includes(o.kind)&&!e.shiftKey){plannerLastObjDown={id:null,t:0};selectBlock(o);e.preventDefault();return}plannerLastObjDown={id:o.id,t:now}}if(!plannerGroupSel.includes(o.id))plannerGroupSel=[];const inGroup=plannerGroupSel.length>1;let copied=false;if(e.shiftKey&&isMagnetRack(o)&&!inGroup){pushPlannerHistory();o={...o,id:'p'+Date.now()+Math.random().toString(16).slice(2),label:o.label+' — копия',sectionWidths:Array.isArray(o.sectionWidths)?[...o.sectionWidths]:o.sectionWidths};pstate().objects.push(o);copied=true}pstate().selectedId=o.id;const p=svgPoint(e);if(inGroup){const orig={};groupMembers().forEach(m=>orig[m.id]=[Number(m.cx),Number(m.cy)]);drag={type:'group',ids:Object.keys(orig),start:p,orig,historySaved:false,moved:false}}else drag={type:'object',id:o.id,start:p,orig:[o.cx,o.cy],historySaved:copied,copied,moved:false};renderPlanner();e.preventDefault();return;}});
   let plannerLastObjDown={id:null,t:0};
-  window.addEventListener('pointermove',e=>{if(!drag)return;if(drag.type==='marquee'){if(!drag.moved&&Math.hypot(e.clientX-drag.startClient[0],e.clientY-drag.startClient[1])<4)return;drag.moved=true;drag.end=svgPoint(e);drawMarquee(drag);e.preventDefault();return}if(drag.type==='pan'){const dx=e.clientX-drag.startClient[0],dy=e.clientY-drag.startClient[1];if(Math.abs(dx)+Math.abs(dy)<1)return;pstate().panX=drag.orig[0]-dx*drag.scaleX;pstate().panY=drag.orig[1]-dy*drag.scaleY;drag.moved=true;renderPlanner();$('#plannerSvg').classList.add('panning');e.preventDefault();return}const p=svgPoint(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(Math.abs(dx)+Math.abs(dy)<1)return;if(!drag.historySaved){pushPlannerHistory();drag.historySaved=true}drag.moved=true;if(drag.type==='object'){const o=pstate().objects.find(x=>x.id===drag.id);if(o){let cx=snap(drag.orig[0]+dx),cy=snap(drag.orig[1]+dy),hits=[];if(isWallOpening(o)){syncWallOpeningFromAttachment(o,{x:cx,y:cy});magnetGuide=null}else if(isHeater(o)){attachHeater(o,{x:drag.orig[0]+dx,y:drag.orig[1]+dy});cx=o.cx;cy=o.cy}else{const useMagnet=pstate().magnet!==false&&!e.altKey&&isMagnetRack(o);if(o.kind!=='zone'&&o.kind!=='aisle'){const fit=clampToRoom(o,cx,cy);cx=fit.cx;cy=fit.cy}if(useMagnet){const result=magnetizePosition(o,cx,cy,plannerMagnetReach());cx=result.cx;cy=result.cy;hits=result.hits;const second=magnetizePosition(o,cx,cy,plannerMagnetReach());if((second.cx!==cx||second.cy!==cy||second.hits.length>hits.length)&&!overlapsSolid(o,second.cx,second.cy)){cx=second.cx;cy=second.cy;hits=second.hits}}if(isSolidObstacle(o)){const free=resolveSolidOverlap(o,cx,cy);if(free){cx=free.cx;cy=free.cy;if(useMagnet&&(free.cx!==cx||free.cy!==cy||!hits.length)){const again=magnetizePosition(o,cx,cy,plannerMagnetReach());if(!overlapsSolid(o,again.cx,again.cy)){cx=again.cx;cy=again.cy;hits=again.hits}}}else{cx=Number(o.cx);cy=Number(o.cy);hits=[]}}o.cx=cx;o.cy=cy;magnetGuide=hits.length?{objectId:o.id,hits}:null}drag.magnetHits=hits;renderPlanner();}}else if(drag.type==='group'){groupDragMove(drag,e,dx,dy)}else if(drag.type==='contour')contourDragMove(drag,e,dx,dy);e.preventDefault();},{passive:false});
-  window.addEventListener('pointerup',()=>{if(drag){if(drag.type==='contour'){finishContourDrag();return}if(drag.type==='marquee'){const d=drag;drag=null;finishMarquee(d);return}if(drag.type==='pan'){$('#plannerSvg')?.classList.remove('panning');drag=null;persist();return}const hits=drag.magnetHits||[],copied=!!drag.copied,id=drag.id;let moved=!!drag.moved;if(copied&&!moved){const o=pstate().objects.find(x=>x.id===id);if(o){const r=footprint(o),poly=roomPoints(),candidates=[[o.cx,o.cy+r.h],[o.cx,o.cy-r.h],[o.cx+r.w,o.cy],[o.cx-r.w,o.cy]],free=candidates.find(([cx,cy])=>validMagnetPosition(o,cx,cy,poly));if(free){o.cx=free[0];o.cy=free[1];moved=true;renderPlanner()}}}drag=null;persist();if(copied)toast(moved?`Копия стеллажа создана${hits.length?' · зазор 0 мм':''}`:'Копия создана — перетащите её на свободное место','good');else if(hits.length)toast(`Магнит: зазор 0 мм · ${[...new Set(hits.map(h=>h.source))].join(' и ')}`,'good')}});
+  window.addEventListener('pointermove',e=>{if(!drag)return;if(drag.type==='marquee'){if(!drag.moved&&Math.hypot(e.clientX-drag.startClient[0],e.clientY-drag.startClient[1])<4)return;drag.moved=true;drag.end=svgPoint(e);drawMarquee(drag);e.preventDefault();return}if(drag.type==='pan'){const dx=e.clientX-drag.startClient[0],dy=e.clientY-drag.startClient[1];if(Math.abs(dx)+Math.abs(dy)<1)return;pstate().panX=drag.orig[0]-dx*drag.scaleX;pstate().panY=drag.orig[1]-dy*drag.scaleY;drag.moved=true;renderPlanner();$('#plannerSvg').classList.add('panning');e.preventDefault();return}const p=svgPoint(e),dx=p.x-drag.start.x,dy=p.y-drag.start.y;if(Math.abs(dx)+Math.abs(dy)<1)return;if(!drag.historySaved){pushPlannerHistory();drag.historySaved=true}drag.moved=true;if(drag.type==='object'){const o=pstate().objects.find(x=>x.id===drag.id);if(o){let cx=snap(drag.orig[0]+dx),cy=snap(drag.orig[1]+dy),hits=[];if(isWallOpening(o)){syncWallOpeningFromAttachment(o,{x:cx,y:cy});magnetGuide=null}else if(isHeater(o)){attachHeater(o,{x:drag.orig[0]+dx,y:drag.orig[1]+dy});cx=o.cx;cy=o.cy}else{const useMagnet=pstate().magnet!==false&&!e.altKey&&isMagnetRack(o);if(o.kind!=='zone'&&o.kind!=='aisle'){const fit=clampToRoom(o,cx,cy);cx=fit.cx;cy=fit.cy}if(useMagnet){const result=magnetizePosition(o,cx,cy,plannerMagnetReach());cx=result.cx;cy=result.cy;hits=result.hits;const second=magnetizePosition(o,cx,cy,plannerMagnetReach());if((second.cx!==cx||second.cy!==cy||second.hits.length>hits.length)&&!overlapsSolid(o,second.cx,second.cy)){cx=second.cx;cy=second.cy;hits=second.hits}}if(isSolidObstacle(o)){const free=resolveSolidOverlap(o,cx,cy);if(free){cx=free.cx;cy=free.cy;if(useMagnet&&(free.cx!==cx||free.cy!==cy||!hits.length)){const again=magnetizePosition(o,cx,cy,plannerMagnetReach());if(!overlapsSolid(o,again.cx,again.cy)){cx=again.cx;cy=again.cy;hits=again.hits}}}else{cx=Number(o.cx);cy=Number(o.cy);hits=[]}}o.cx=cx;o.cy=cy;magnetGuide=hits.length?{objectId:o.id,hits}:null}drag.magnetHits=hits;renderPlanner();}}else if(drag.type==='group'){groupDragMove(drag,e,dx,dy)}else if(drag.type==='stretch')stretchMove(drag,dx,dy);else if(drag.type==='contour')contourDragMove(drag,e,dx,dy);e.preventDefault();},{passive:false});
+  window.addEventListener('pointerup',()=>{if(drag){if(drag.type==='stretch'){const d=drag;drag=null;if(d.historySaved&&JSON.stringify(pstate().objects)===d.objects)plannerUndoStack.pop();renderPlanner();persist();return}if(drag.type==='contour'){finishContourDrag();return}if(drag.type==='marquee'){const d=drag;drag=null;finishMarquee(d);return}if(drag.type==='pan'){$('#plannerSvg')?.classList.remove('panning');drag=null;persist();return}const hits=drag.magnetHits||[],copied=!!drag.copied,id=drag.id;let moved=!!drag.moved;if(copied&&!moved){const o=pstate().objects.find(x=>x.id===id);if(o){const r=footprint(o),poly=roomPoints(),candidates=[[o.cx,o.cy+r.h],[o.cx,o.cy-r.h],[o.cx+r.w,o.cy],[o.cx-r.w,o.cy]],free=candidates.find(([cx,cy])=>validMagnetPosition(o,cx,cy,poly));if(free){o.cx=free[0];o.cy=free[1];moved=true;renderPlanner()}}}drag=null;persist();if(copied)toast(moved?`Копия стеллажа создана${hits.length?' · зазор 0 мм':''}`:'Копия создана — перетащите её на свободное место','good');else if(hits.length)toast(`Магнит: зазор 0 мм · ${[...new Set(hits.map(h=>h.source))].join(' и ')}`,'good')}});
   $('#plannerSvg').addEventListener('wheel',e=>{e.preventDefault();pstate().zoom=Math.max(.45,Math.min(4,pstate().zoom*(e.deltaY<0?1.15:.87)));renderPlanner();},{passive:false});
   document.addEventListener('keydown',e=>{if(state.currentStep!==1||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if($('#planner3dModal')?.classList.contains('open'))return;const mod=(e.ctrlKey||e.metaKey)&&!e.altKey;if(mod&&e.code==='KeyZ'){e.shiftKey?redoPlanner():undoPlanner();e.preventDefault();return}if(mod&&e.code==='KeyY'){redoPlanner();e.preventDefault();return}if(mod&&pstate().focus&&!pstate().drawing&&pstate().room.created){if(e.code==='KeyD'&&selected()){duplicateSelected();e.preventDefault();return}if(e.code==='KeyC'&&selected()&&!String(getSelection())){copySelection();e.preventDefault();return}if(e.code==='KeyV'&&plannerClipboard.length){pasteClipboard();e.preventDefault();return}if(e.code==='KeyA'){selectAllRacks();e.preventDefault();return}}if(mod&&!e.key.startsWith('Arrow'))return;const o=selected();if((e.key==='Delete'||e.key==='Backspace')&&o){deleteSelected();e.preventDefault();return;}if(!o)return;const step=e.shiftKey?100:10,isArrow=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key),isRotate=e.code==='KeyR';if(!isArrow&&!isRotate)return;if(isRotate){rotateSelected(e.shiftKey?270:90);e.preventDefault();return}if(groupActive()){e.preventDefault();const dx=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,dy=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;if(!moveSubjectBy(dx,dy))toast('Блок упирается в стену или другой стеллаж','warn');return}pushPlannerHistory();if(isWallOpening(o)){{const anchor=wallOpeningAnchor(o)||{x:Number(o.cx),y:Number(o.cy)},target={x:anchor.x,y:anchor.y};if(e.key==='ArrowLeft')target.x-=step;else if(e.key==='ArrowRight')target.x+=step;else if(e.key==='ArrowUp')target.y-=step;else if(e.key==='ArrowDown')target.y+=step;syncWallOpeningFromAttachment(o,target)}}else{const before={cx:o.cx,cy:o.cy,rotation:o.rotation};if(e.key==='ArrowLeft')o.cx-=step;else if(e.key==='ArrowRight')o.cx+=step;else if(e.key==='ArrowUp')o.cy-=step;else if(e.key==='ArrowDown')o.cy+=step;if(isSolidObstacle(o)&&pstate().room.created&&!validSolidSpot(o,o.cx,o.cy)){Object.assign(o,before);plannerUndoStack.pop();toast(overlapsSolid(o,o.cx+(e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0),o.cy+(e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0))?'Стеллажи и колонны не могут пересекаться':'Дальше стена','warn')}}renderPlanner();persist();e.preventDefault();});
 
@@ -5563,6 +5960,109 @@ init();
   $('#plannerApplyRoomBtn').onclick=applyRoom;$('#plannerFinishRoomBtn').onclick=finishCustomRoom;$('#plannerUndoPointBtn').onclick=undoPlanner;$('#plannerRedoPointBtn').onclick=redoPlanner;
   $('#plannerAddGroupBtn').onclick=addGroup;
   $('#plannerAttachBtn').onclick=attachSelected;$('#plannerRotateBtn').onclick=rotateSelected;$('#plannerPropRotateBtn').onclick=rotateSelected;$('#plannerDuplicateBtn').onclick=duplicateSelected;$('#plannerFillRowsBtn').onclick=fillRowsFromSelected;$('#plannerSelectBlockBtn').onclick=()=>selectBlock(selected());$('#plannerPropDuplicateBtn').onclick=duplicateSelected;$('#plannerDeleteBtn').onclick=deleteSelected;$('#plannerPropDeleteBtn').onclick=deleteSelected;
+  // ===== 3D: rows that roll on their rails, a walk at eye level, stationary and mobile racks in turn =====
+  // Every mobile row of a block is its own part of the scene, so it can move without building the scene again.
+  let aisleFrom3d=false,compare3d='now';
+  const planner3dOpen=()=>!!$('#planner3dModal')?.classList.contains('open');
+  function planner3dBlocks(){const seen=new Set(),list=[];if(compare3d==='was')return list;pstate().objects.forEach(o=>{if(o.kind!=='archive'||o.rackType!=='mobile'||seen.has(o.id))return;const b=mobileBlockOrder(o);if(!b){seen.add(o.id);return}b.rows.forEach(r=>seen.add(r.id));list.push(b)});return list}
+  function planner3dRowShift(id){if(!aisleView||compare3d==='was')return[0,0];const i=aisleView.ids.indexOf(id);return i>=aisleView.k?[planner3dMeters(aisleView.ax[0]*aisleView.A),planner3dMeters(aisleView.ax[1]*aisleView.A)]:[0,0]}
+  function planner3dPlaceRow(part){
+    part.wrap.position.set(part.at[0],0,part.at[1]);if(part.spin)part.spin.rotation.x=(part.at[0]*part.along[0]+part.at[1]*part.along[1])/.11;if(part.box)part.box.copy(part.home).translate(part.wrap.position);
+  }
+  function planner3dSlideRows(done){
+    const e=planner3dWebgl;if(!e.slides?.size)return;cancelAnimationFrame(e.slideFrame);const parts=[...e.slides.values()].map(p=>({p,from:[...p.at],to:planner3dRowShift(p.id)})).filter(x=>Math.hypot(x.to[0]-x.from[0],x.to[1]-x.from[1])>.0005);if(!parts.length)return;
+    const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,time=calm?1:1100,t0=performance.now();e.sliding=true;let n=0;
+    const step=now=>{if(!e.slides||!planner3dOpen()){e.sliding=false;return}const t=Math.max(0,Math.min(1,(now-t0)/time)),k=t<.5?4*t**3:1-(-2*t+2)**3/2;parts.forEach(({p,from,to})=>{p.at=[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k];planner3dPlaceRow(p)});e.shadowDirty=true;if(t===1||n++%3===0)e.drawContact?.();planner3dRequestRender(true);if(t<1)e.slideFrame=requestAnimationFrame(step);else{e.sliding=false;done?.()}};
+    e.slideFrame=requestAnimationFrame(step);
+  }
+  function openAisle3d(block,k){
+    const ids=block.rows.map(r=>r.id);if(!block.free){toast(`Рядам некуда сдвинуться: нужен свободный проход ${plannerRailAisleMm()} мм`,'warn');return}
+    k=Math.max(1,Math.min(ids.length,k));const before=aisleView;aisleView={ids,ax:block.ax,A:block.A,k};
+    if(planner3dWalk&&[...planner3dWebgl.slides.values()].some(p=>{const to=planner3dRowShift(p.id);if(Math.hypot(to[0]-p.at[0],to[1]-p.at[1])<.001)return false;const way=p.box.clone().union(p.home.clone().translate(new THREE.Vector3(to[0],0,to[1]))).expandByScalar(.18);return way.containsPoint(new THREE.Vector3(planner3dWalk.x,1,planner3dWalk.z))})){aisleView=before;toast('Вы стоите на пути рядов. Отойдите и нажмите ещё раз','warn');return}
+    if(!before)aisleFrom3d=true;planner3dSlideRows();planner3dSyncTools();
+  }
+  function planner3dPick(clientX,clientY){
+    const e=planner3dWebgl,canvas=$('#planner3dCanvas');if(!e.ready||!canvas||!e.hitBoxes)return null;const r=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),e.camera);
+    const at=new THREE.Vector3();let best=Infinity,id=null;e.hitBoxes.forEach(box=>{if(box.containsPoint(ray.ray.origin)||!ray.ray.intersectBox(box,at))return;const d=at.distanceTo(ray.ray.origin);if(d<best){best=d;id=box.rackId||null}});
+    const o=ray.ray.origin,d=ray.ray.direction;(e.hitWalls||[]).forEach(([ax,az,bx,bz])=>{if(!planner3dWalk)return;const sx=bx-ax,sz=bz-az,det=d.x*sz-d.z*sx;if(Math.abs(det)<1e-9)return;const qx=ax-o.x,qz=az-o.z,t=(qx*sz-qz*sx)/det,u=(qx*d.z-qz*d.x)/det;if(t>0&&t<best&&u>=0&&u<=1){best=t;id=null}});
+    const floor=d.y<-1e-4?-o.y/d.y:Infinity;return floor<best?{floor:[o.x+d.x*floor,o.z+d.z*floor]}:{id};
+  }
+  function planner3dTap(clientX,clientY){
+    const hit=planner3dPick(clientX,clientY);if(!hit)return;const block=hit.id&&planner3dBlocks().find(b=>b.rows.some(r=>r.id===hit.id));
+    if(block){const i=block.rows.findIndex(r=>r.id===hit.id),now=aisleView&&aisleView.ids.includes(hit.id)?aisleView.k:block.rows.length;openAisle3d(block,now===i+1&&i>0?i:i+1);return}
+    if(hit.floor&&planner3dWalk){planner3dWalk.goal=hit.floor;planner3dWalkRun()}
+  }
+  // ----- Walk -----
+  let planner3dWalk=null;const walkKeys=new Set(),WALK_EYE=1.65,WALK_SIDE=.24;
+  function walkFree(x,z){
+    const e=planner3dWebgl,walls=e.hitWalls||[];let inside=false;
+    for(const[ax,az,bx,bz]of walls){if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;const L=(bx-ax)**2+(bz-az)**2,t=Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(z-az)*(bz-az))/L));if(Math.hypot(ax+(bx-ax)*t-x,az+(bz-az)*t-z)<WALK_SIDE)return false}
+    return inside&&!(e.hitBoxes||[]).some(b=>x>b.min.x-WALK_SIDE&&x<b.max.x+WALK_SIDE&&z>b.min.z-WALK_SIDE&&z<b.max.z+WALK_SIDE);
+  }
+  function walkStart(){
+    const e=planner3dWebgl,c=e.lastContext.center,m=planner3dMeters,boxes=(e.hitBoxes||[]).filter(b=>b.rackId!==undefined),mid=boxes.length?boxes.reduce((s,b)=>[s[0]+(b.min.x+b.max.x)/2/boxes.length,s[1]+(b.min.z+b.max.z)/2/boxes.length],[0,0]):[0,0],face=(x,z)=>({x,z,yaw:Math.atan2(mid[1]-z,mid[0]-x),pitch:-.06});
+    // An open view of the handwheels matters most; of equally good places the one nearer to a door wins.
+    const wheels=[...(e.slides?.values()||[])].filter(p=>p.spin).map(p=>new THREE.Box3().setFromObject(p.spin).getCenter(new THREE.Vector3())),front=wheels.reduce((s,p)=>[s[0]+(p.x-mid[0])/wheels.length,s[1]+(p.z-mid[1])/wheels.length],[0,0]),F=Math.hypot(...front)||1;
+    const doors=pstate().objects.filter(o=>o.kind==='door').map(wallOpeningAnchor).filter(Boolean).map(a=>[m(a.x-c[0]),m(a.y-c[1])]);
+    const xs=e.hitWalls.map(w=>w[0]),zs=e.hitWalls.map(w=>w[1]);let best=null;for(let x=Math.min(...xs);x<=Math.max(...xs);x+=.3)for(let z=Math.min(...zs);z<=Math.max(...zs);z+=.3){if(!walkFree(x,z))continue;const d=boxes.length?Math.min(...boxes.map(b=>Math.hypot(Math.max(b.min.x-x,0,x-b.max.x),Math.max(b.min.z-z,0,z-b.max.z)))):1,score=Math.min(d,2.2)*2+Math.min(4,Math.hypot(x-mid[0],z-mid[1]))*.25-(doors.length?Math.min(...doors.map(p=>Math.hypot(x-p[0],z-p[1])))*.12:0)+(wheels.length?Math.max(-.5,Math.min(.5,((x-mid[0])*front[0]+(z-mid[1])*front[1])/F-F))*8:0);if(!best||score>best.score)best={score,x,z}}
+    return best?face(best.x,best.z):null;
+  }
+  function planner3dWalkCamera(){
+    const e=planner3dWebgl,w=planner3dWalk,h=Math.cos(w.pitch);e.camera.fov=62;e.camera.near=.05;e.camera.position.set(w.x,WALK_EYE,w.z);e.camera.lookAt(w.x+Math.cos(w.yaw)*h,WALK_EYE+Math.sin(w.pitch),w.z+Math.sin(w.yaw)*h);e.camera.updateProjectionMatrix();e.camera.updateMatrixWorld();
+  }
+  function setPlanner3dWalk(on){
+    const e=planner3dWebgl;if(on&&!e.ready){toast('Прогулка работает только с реалистичным 3D-видом','warn');return}
+    planner3dStopInertia();walkKeys.clear();if(on){planner3dWalk=walkStart();if(!planner3dWalk){toast('В помещении не осталось свободного места, чтобы войти','warn');return}}else{planner3dWalk=null;if(e.camera){e.camera.fov=37;e.camera.near=.06}}
+    planner3dSyncTools();planner3dRequestRender(false);
+  }
+  function planner3dWalkRun(){
+    const w=planner3dWalk;if(!w||w.run)return;w.last=performance.now();const step=now=>{
+      if(planner3dWalk!==w||!planner3dOpen()){w.run=0;return}const dt=Math.min(.06,(now-w.last)/1000);w.last=now;let fwd=0,side=0,turn=0;const on=(...k)=>k.some(x=>walkKeys.has(x));
+      if(on('KeyW','ArrowUp'))fwd++;if(on('KeyS','ArrowDown'))fwd--;if(on('KeyD'))side++;if(on('KeyA'))side--;if(on('ArrowRight'))turn++;if(on('ArrowLeft'))turn--;w.yaw+=turn*dt*1.7;
+      let vx=Math.cos(w.yaw)*fwd-Math.sin(w.yaw)*side,vz=Math.sin(w.yaw)*fwd+Math.cos(w.yaw)*side,len=Math.hypot(vx,vz);if(len)w.goal=null;
+      let speed=on('ShiftLeft','ShiftRight')?3.2:1.7,left=Infinity;if(!len&&w.goal){vx=w.goal[0]-w.x;vz=w.goal[1]-w.z;len=left=Math.hypot(vx,vz);speed=2.2;if(left<.06){w.goal=null;len=0}}
+      if(len){const d=Math.min(left,speed*dt),x=w.x+vx/len*d,z=w.z+vz/len*d,was=[w.x,w.z];if(walkFree(x,z)){w.x=x;w.z=z}else if(walkFree(x,w.z))w.x=x;else if(walkFree(w.x,z))w.z=z;if(w.goal&&Math.hypot(w.x-was[0],w.z-was[1])<d*.25)w.goal=null}
+      planner3dRequestRender(true);if(w.goal||walkKeys.size)w.run=requestAnimationFrame(step);else w.run=0};
+    w.run=requestAnimationFrame(step);
+  }
+  {let press=null;const canvas=$('#planner3dCanvas');
+  canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;press=e.button===0&&!e.shiftKey&&!e.altKey?{x:e.clientX,y:e.clientY,moved:false}:null;if(!planner3dWalk)return;e.preventDefault();e.stopImmediatePropagation();planner3dWalk.look={x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId)},true);
+  canvas.addEventListener('pointermove',e=>{
+    if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>5)press.moved=true;const w=planner3dWalk;
+    if(w?.look&&(!press||press.moved)){const k=.0042;w.yaw-=(e.clientX-w.look.x)*k;w.pitch=Math.max(-1.1,Math.min(.8,w.pitch+(e.clientY-w.look.y)*k));w.look={x:e.clientX,y:e.clientY};planner3dRequestRender(true)}
+    else if(!e.buttons&&e.pointerType==='mouse'){const hit=planner3dPick(e.clientX,e.clientY),row=!!hit?.id&&!!planner3dWebgl.slides?.has(hit.id);canvas.classList.toggle('over-row',row);canvas.title=row?'Нажмите, чтобы открыть проход у этого ряда':''}
+  });
+  canvas.addEventListener('pointerup',e=>{const p=press;press=null;if(planner3dWalk){planner3dWalk.look=null;planner3dEndInteraction()}if(p&&!p.moved)planner3dTap(e.clientX,e.clientY)});
+  canvas.addEventListener('pointercancel',()=>{press=null;if(planner3dWalk)planner3dWalk.look=null});
+  canvas.addEventListener('wheel',e=>{if(!planner3dWalk)return;e.preventDefault();e.stopImmediatePropagation();const w=planner3dWalk,d=-Math.sign(e.deltaY)*.25,x=w.x+Math.cos(w.yaw)*d,z=w.z+Math.sin(w.yaw)*d;if(walkFree(x,z)){w.x=x;w.z=z;planner3dRequestRender(true)}},{capture:true,passive:false});
+  canvas.addEventListener('dblclick',e=>{if(planner3dWalk||planner3dPick(e.clientX,e.clientY)?.id)e.stopImmediatePropagation()},true)}
+  window.addEventListener('keydown',e=>{
+    if(!planner3dWalk||!planner3dOpen()||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){setPlanner3dWalk(false);e.preventDefault();e.stopImmediatePropagation();return}
+    if(/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code)){walkKeys.add(e.code);planner3dWalkRun();e.preventDefault();e.stopImmediatePropagation()}else if(/^Shift/.test(e.code))walkKeys.add(e.code);else if(/^(Key[QEZCR]|Equal|Minus|Numpad|Page)/.test(e.code)){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+  window.addEventListener('keyup',e=>walkKeys.delete(e.code),true);window.addEventListener('blur',()=>walkKeys.clear());
+  // ----- Stationary and mobile in turn -----
+  let compareData=null;
+  function setCompare3d(mode){if(!planner3dOpen()||mode===compare3d)return;if(mode==='was'&&!compareData)compareData=comparison();if(planner3dWalk)setPlanner3dWalk(false);compare3d=mode;aisleView=null;renderPlanner3d();planner3dSyncTools()}
+  function planner3dSyncTools(){
+    const blocks=planner3dBlocks(),bar=$('#planner3dAisleBar'),walk=$('#planner3dWalkBtn'),cmp=$('#planner3dCompare'),stage=$('.planner-3d-stage'),real=planner3dWebgl.ready&&!planner3dWebgl.failed;stage?.classList.toggle('walking',!!planner3dWalk);
+    $('#planner3dModal').classList.toggle('is-walk',!!planner3dWalk);if(walk){walk.disabled=!real;walk.setAttribute('aria-pressed',String(!!planner3dWalk));walk.querySelector('span').textContent=planner3dWalk?'Выйти из прогулки':'Прогулка'}
+    if(bar){const b=blocks.find(x=>aisleView?.ids.includes(x.rows[0].id))||blocks[0],show=real&&!!b;bar.classList.toggle('hidden',!show);if(show){const n=b.rows.length,k=aisleView&&aisleView.ids.includes(b.rows[0].id)?aisleView.k:n;bar.querySelector('b').textContent=k>=n?'Проход у края блока':`Проход между рядами ${k} и ${k+1}`;$('#planner3dAislePrev').disabled=k<=1;$('#planner3dAisleNext').disabled=k>=n}}
+    if(cmp){const has=pstate().objects.some(o=>o.kind==='archive'&&o.rackType==='mobile');cmp.classList.toggle('hidden',!has);cmp.querySelectorAll('[data-compare3d]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compare3d===compare3d)));const c=compareData,t=cmp.querySelector('span');t.textContent=c?`≈ ${fmtInt((compare3d==='was'?c.a:c.b).folders)} папок`:'';t.classList.toggle('hidden',!c)}
+    const help=$('.planner-3d-helper');if(help&&!help.dataset.base)help.dataset.base=help.innerHTML;if(help)help.innerHTML=planner3dWalk?'<b>Щёлкните по полу, чтобы подойти · по ряду, чтобы открыть проход · ведите мышью, чтобы осмотреться</b><span>· W A S D и стрелки — идти · Esc — выйти</span>':help.dataset.base;
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#planner3dWalkBtn')){setPlanner3dWalk(!planner3dWalk);return}
+    const c=e.target.closest('[data-compare3d]');if(c){setCompare3d(c.dataset.compare3d);return}
+    const move=e.target.closest('#planner3dAislePrev,#planner3dAisleNext');if(!move)return;const blocks=planner3dBlocks(),b=blocks.find(x=>aisleView?.ids.includes(x.rows[0].id))||blocks[0];if(!b)return;const k=aisleView&&aisleView.ids.includes(b.rows[0].id)?aisleView.k:b.rows.length;openAisle3d(b,k+(move.id==='planner3dAislePrev'?-1:1));
+  });
+  {const openBase=openPlanner3d,closeBase=closePlanner3d;
+  openPlanner3d=function(){compareData=null;compare3d='now';planner3dWalk=null;openBase();if(planner3dOpen())planner3dSyncTools()};
+  closePlanner3d=function(){if(!planner3dOpen())return;if(planner3dWalk)setPlanner3dWalk(false);closeBase();compare3d='now';cancelAnimationFrame(planner3dWebgl.slideFrame);planner3dWebgl.sliding=false;if(aisleFrom3d){aisleFrom3d=false;aisleView=null}planner3dWebgl.signature='';renderPlanner()}}
+  // The realistic view moves the rows itself; the simple drawing gets rows that are already shifted. For the comparison the racks are swapped for one drawing.
+  {const draw=renderPlanner3d;renderPlanner3d=function(...a){
+    if(compare3d==='was'&&compareData){const own=pstate().objects;pstate().objects=[...own.filter(o=>!['archive','group'].includes(o.kind)),...compareData.was];try{return draw(...a)}finally{state.planner.objects=own}}
+    return!a[0]&&planner3dEnsureWebgl()?draw(...a):withAisleShift(()=>draw(...a))}}
   $('#planner3dBtn').onclick=openPlanner3d;$('#planner3dClose').onclick=closePlanner3d;$('#planner3dModal').addEventListener('click',e=>{if(e.target===$('#planner3dModal'))closePlanner3d()});$('#planner3dRotateLeft').onclick=()=>adjustPlanner3d(-12,0,1);$('#planner3dRotateRight').onclick=()=>adjustPlanner3d(12,0,1);$('#planner3dTiltDown').onclick=()=>adjustPlanner3d(0,-6,1);$('#planner3dTiltUp').onclick=()=>adjustPlanner3d(0,6,1);$('#planner3dZoomOut').onclick=()=>adjustPlanner3d(0,0,.86);$('#planner3dZoomIn').onclick=()=>adjustPlanner3d(0,0,1.16);$('#planner3dFillArchive').onclick=togglePlanner3dFolders;$('#planner3dSaveQuoteView').onclick=savePlanner3dQuoteView;$('#planner3dReset').onclick=resetPlanner3d;
   // 3D camera controls:
   // LMB — drag the scene: the point under the cursor follows the mouse, up and down included,
@@ -5583,7 +6083,7 @@ init();
   function planner3dSetCamera(target,distance){const e=planner3dWebgl,v=planner3dView;v.zoom=Math.max(.2,Math.min(12,e.baseDistance/distance));v.tx=target.x;v.ty=target.y-e.baseTargetY;v.tz=target.z;planner3dClampTarget()}
   function planner3dBuildHitScene(context){
     const m=planner3dMeters,c=context.center,box=(o,height)=>{const r=footprint(o);return new THREE.Box3(new THREE.Vector3(m(r.x-c[0]),0,m(r.y-c[1])),new THREE.Vector3(m(r.x+r.w-c[0]),m(height),m(r.y+r.h-c[1])))};
-    planner3dWebgl.hitBoxes=[...context.racks.map(o=>box(o,Number(o.heightMm)||1996)),...pstate().objects.filter(o=>o.kind==='column').map(o=>box(o,context.wallHeight))];
+    planner3dWebgl.hitBoxes=[...context.racks.map(o=>{const b=box(o,Number(o.heightMm)||1996),part=planner3dWebgl.slides?.get(o.id);b.rackId=part?o.id:null;if(part){part.box=b;part.home=b.clone()}return b}),...pstate().objects.filter(o=>o.kind==='column').map(o=>box(o,context.wallHeight))];
     planner3dWebgl.hitWalls=context.poly.map((p,i)=>{const q=context.poly[(i+1)%context.poly.length];return[m(p[0]-c[0]),m(p[1]-c[1]),m(q[0]-c[0]),m(q[1]-c[1]),-(plannerWallInfo(i,context.poly)?.nx||0),-(plannerWallInfo(i,context.poly)?.ny||0)]});planner3dWebgl.hitWallHeight=m(context.wallHeight);
   }
   // What is seen at a point of the picture (x, y from −1 to 1): a rack, a column, a far wall or the floor.
@@ -5677,7 +6177,7 @@ init();
   $('#plannerStudioBackBtn').onclick=()=>{const stage=plannerStudioStage();if(stage==='room')exitPlannerStudio();else setPlannerStudioStage(stage==='review'?'racks':'room',false)};
   $('#plannerStudioNextBtn').onclick=()=>{const stage=plannerStudioStage();if(stage==='room')setPlannerStudioStage('racks',true);else if(stage==='racks')setPlannerStudioStage('review',true)};
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#planner3dModal')?.classList.contains('open')){closePlanner3d();e.preventDefault();return}if(state.currentStep===1&&pstate().focus&&!pstate().drawing){exitPlannerStudio();e.preventDefault()}});
-  roomMode=pstate().room.mode==='lshape'?'lshape':pstate().room.mode==='custom'?'draw':'rect';clearPlannerFocusClasses();renderAll();showPlannerHandoffNotice();
+  roomMode=roomModeOf();clearPlannerFocusClasses();renderAll();showPlannerHandoffNotice();
 })();
 </script>
 
@@ -5716,6 +6216,16 @@ init();
       title:'Нарисовать стенами',
       note:'Произвольный контур',
       svg:'<svg viewBox="0 0 52 42" aria-hidden="true"><path d="M7 31L12 9l19-3 14 11-5 18-20 2z" fill="#fff" stroke="#4d70ac" stroke-width="2.5" stroke-dasharray="5 3" stroke-linejoin="round"/><g fill="#2563eb"><circle cx="7" cy="31" r="2.6"/><circle cx="12" cy="9" r="2.6"/><circle cx="31" cy="6" r="2.6"/><circle cx="45" cy="17" r="2.6"/><circle cx="40" cy="35" r="2.6"/><circle cx="20" cy="37" r="2.6"/></g><path d="M33 29l10-10 3 3-10 10-5 2z" fill="#e9b949" stroke="#9a6a00" stroke-width="1"/></svg>'
+    }
+    ,sketch:{
+      title:'Набросать от руки',
+      note:'Потом точные размеры',
+      svg:'<svg viewBox="0 0 52 42" aria-hidden="true"><path d="M7 8c12-2 24 1 37-1 1 5-1 9 0 14-5 1-11-1-16 0 1 5 0 9 0 14-7 1-14-1-20 0C6 26 8 17 7 8z" fill="#fff" stroke="#4d70ac" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    },
+    photo:{
+      title:'По плану или фото',
+      note:'Обвести картинку',
+      svg:'<svg viewBox="0 0 52 42" aria-hidden="true"><rect x="5" y="4" width="42" height="34" rx="3" fill="#e6ecf5" stroke="#8a9bb5" stroke-width="1.6"/><path d="M13 11h26v11H28v10H13z" fill="#fff" stroke="#4d70ac" stroke-width="3" stroke-linejoin="round"/><circle cx="13" cy="11" r="3.4" fill="#2563eb"/><circle cx="39" cy="11" r="3.4" fill="#2563eb"/></svg>'
     }
   };
   document.querySelectorAll('.planner-mode-switch [data-room-mode]').forEach(btn=>{
