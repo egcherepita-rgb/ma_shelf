@@ -4025,7 +4025,7 @@ init();
   function renderCatalog(){
     const type=$('#plannerCatalogType')?.value||catalogState.type,depth=Number(catalogState.depth)||300,height=Number($('#plannerCatalogHeight')?.value||catalogState.height)||1996,shelfCount=Math.max(2,Number($('#plannerCatalogShelves')?.value||catalogState.shelfCount)||6),wheelId=type==='mobile'?'d80':null,created=!!pstate().room.created,mainWidth=Number($('#plannerMainSectionWidth')?.value||catalogState.sectionWidths?.[0]||1000);
     let widths=Array.isArray(catalogState.sectionWidths)?catalogState.sectionWidths.map(Number).filter(x=>[700,1000,1200].includes(x)):[1000];if(!widths.length)widths=[mainWidth];widths[0]=mainWidth;Object.assign(catalogState,{type,sectionWidths:widths,height,shelfCount,wheelId});const grid=$('#plannerCatalogGrid'),composition=$('#plannerSectionComposition');if(!grid)return;
-    const meters=widths.reduce((sum,w)=>sum+w,0)/1000*shelfCount*(type==='stationary_single'?1:2),plural3=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c;
+    const meters=widths.reduce((sum,w)=>sum+w,0)/1000*Math.max(1,shelfCount-1)*(type==='stationary_single'?1:2),plural3=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c;
     if(composition)composition.innerHTML=`<span><b>${widths.length}</b> ${plural3(widths.length,'секция','секции','секций')}</span><span>глубина <b>${actualDepth(depth,type)}</b> мм</span><span title="Папки шириной 75 мм">≈ <b>${Math.floor(meters/.075).toLocaleString('ru-RU')}</b> папок</span>`;
     grid.innerHTML=`<div class="rb-stage" draggable="${created}" data-library-kind="catalog" data-rack-type="${type}" data-depth-mm="${depth}" data-section-width="${widths[0]}" data-section-widths="${widths.join(',')}" data-sections="${widths.length}" data-height-mm="${height}" data-shelf-count="${shelfCount}" data-wheel-id="${wheelId||''}" title="Рисунок можно перетащить на план">${rackSketchSvg(type,widths,depth,height,shelfCount)}</div>`;
     $$('[data-catalog-depth]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.catalogDepth)===depth));
@@ -4555,7 +4555,8 @@ init();
 
   // ===== 3. Capacity =====
   const FOLDER_WIDTH_M=0.075;
-  function rackShelfMeters(o){if(o.kind!=='archive')return 0;const w=rackSectionWidths(o).reduce((a,b)=>a+Number(b),0)/1000,sh=Math.max(1,Number(o.shelfCount)||6),sides=o.rackType==='stationary_single'?1:2;return w*sh*sides}
+  // The top shelf is the cover and holds no folders, as in the order summary (6 shelves are 5+1).
+  function rackShelfMeters(o){if(o.kind!=='archive')return 0;const w=rackSectionWidths(o).reduce((a,b)=>a+Number(b),0)/1000,sh=Math.max(1,(Number(o.shelfCount)||6)-1),sides=o.rackType==='stationary_single'?1:2;return w*sh*sides}
   function capacityOf(list){const racks=list.filter(o=>o.kind==='archive'),m=racks.reduce((s,o)=>s+rackShelfMeters(o),0);return{meters:m,folders:Math.floor(m/FOLDER_WIDTH_M),rows:racks.length}}
   function mobileGainFor(list){const racks=list.filter(o=>o.kind==='archive'&&o.rackType==='mobile');if(racks.length<2)return null;const D=rackDepthMm(racks[0]),A=plannerRailAisleMm(),span=racks.length*D+A,stat=Math.max(1,Math.floor((span+A)/(D+A)));return racks.length/stat}
   function fmtInt(n){return Math.round(n).toLocaleString('ru-RU')}
