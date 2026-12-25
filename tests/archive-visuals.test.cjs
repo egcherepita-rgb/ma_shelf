@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../ma_shelf.html'),'utf8');
 const oneLine=name=>html.match(new RegExp('(?:  )?function '+name+'\\([^\\n]+'))[0];
-const source=[html.match(/const clampInt=[^\n]+/)[0],...['actualDepth','rackWidthAllowances','actualRackWidth','rackSectionWidths'].map(oneLine),html.slice(html.indexOf('  function archiveVisualModel('),html.indexOf('  function planner3dRackMarkup('))].join('\n');
+const source=[html.match(/const clampInt=[^\n]+/)[0],...['actualDepth','sectionPitch','rackWidthAllowances','actualRackWidth','rackSectionWidths'].map(oneLine),html.slice(html.indexOf('  function archiveVisualModel('),html.indexOf('  function planner3dRackMarkup('))].join('\n');
 const context=vm.createContext({});vm.runInContext(source,context);
 const {archiveVisualModel,archiveTopMarkup}=context;
 for(const type of ['mobile','stationary_single','stationary_double'])test(type+' keeps the supplied construction inside existing planning dimensions',()=>{
