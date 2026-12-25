@@ -44,13 +44,17 @@ function clip(x,y,z,mat=M.part){
   [[-w/2,-w/2+.005],[w/2-.005,w/2]].forEach(s=>strip([[.0042,-.006],[.0042,-.015],...curve(.0012,-.015,.003,0,-180),[-.0018,-.008],[-.005,-.004]],...s));
   strip([[-.005,-.009],[.002,-.009],...curve(.002,-.011,.002,90,0),[.004,-.021]],-.0032,.0032);
 }
-function handwheel(x,y,z,r=.19){
-  const ring=add(new THREE.TorusGeometry(r,.014,20,90),M.black,x,y,z+.075);for(let i=0;i<3;i++){const a=(90+i*120)*Math.PI/180;rod(M.black,V(x,y,z+.062),V(x+Math.cos(a)*r,y+Math.sin(a)*r,z+.075),.011)}
-  rod(M.black,V(x,y,z),V(x,y,z+.075),.034,40);rod(M.black,V(x,y,z+.07),V(x,y,z+.09),.045,40);rod(M.zinc,V(x+r*.7,y-r*.7,z+.075),V(x+r*.7,y-r*.7,z+.15),.011);
+// Soft handwheel (390 mm) with a folding chrome handle; the lock and the brake lever are below it, as in the designer's model.
+function handwheel(x,y,z,R=.195){
+  const t=.0155,p=.055,spoke=(a,b)=>{const m=rod(M.black,a,b,.02);m.scale.z=.45;return m};
+  add(new THREE.TorusGeometry(R-t,t,24,100),M.black,x,y,z+p);[30,150,270].forEach(d=>{const a=d*Math.PI/180;spoke(V(x+Math.cos(a)*.02,y+Math.sin(a)*.02,z+.048),V(x+Math.cos(a)*(R-t),y+Math.sin(a)*(R-t),z+p))});
+  rod(M.black,V(x,y,z),V(x,y,z+.03),.02,40);rod(M.black,V(x,y,z+.026),V(x,y,z+.062),.04,48);add(new THREE.SphereGeometry(.04,40,24),M.black,x,y,z+.06).scale.z=.45;
+  const a=284*Math.PI/180,hx=x+Math.cos(a)*(R-.02),hy=y+Math.sin(a)*(R-.02);rod(M.zinc,V(hx,hy,z+p-.006),V(hx,hy,z+p+.022),.013);rod(M.zinc,V(hx,hy,z+p+.02),V(hx,hy,z+.138),.0095);
+  const k=y-.235;rod(M.zinc,V(x,k,z),V(x,k,z+.007),.0165);rod(M.zinc,V(x,k,z+.007),V(x,k,z+.012),.009);box(M.zinc,x-.0015,x+.0015,k-.009,k+.009,z+.012,z+.036);rod(M.zinc,V(x,k-.05,z),V(x,k-.05,z+.022),.01);rod(M.zinc,V(x-.006,k-.05,z+.017),V(x+.05,k-.05,z+.017),.0055);
 }
-// End panel of a row with rounded edges, turned to the viewer (+Z).
+// End panel of a row with corners cut at 45 degrees, turned to the viewer (+Z).
 function endPanel(x0,x1,y0,y1,z,mat){
-  const r=.045,s=[[x0,-.11],[x0,-r]];for(let i=0;i<=8;i++){const a=Math.PI-(Math.PI/2)*i/8;s.push([x0+r+Math.cos(a)*r,-r+Math.sin(a)*r])}for(let i=0;i<=8;i++){const a=Math.PI/2-(Math.PI/2)*i/8;s.push([x1-r+Math.cos(a)*r,-r+Math.sin(a)*r])}s.push([x1,-.11]);
+  const r=.027,s=[[x0,-.11],[x0,-r],[x0+r,0],[x1-r,0],[x1,-r],[x1,-.11]];
   const inner=s.map(p=>[p[0]+(p[0]<(x0+x1)/2?.002:-.002),p[1]-.002]).reverse(),m=plate(mat,[...s,...inner],y1-y0);m.rotation.x=-Math.PI/2;m.position.set(0,y0,z);m.scale.y=-1;
 }
 // End view of a mobile row: uprights of both halves behind the panel, base and rail.
@@ -80,7 +84,7 @@ S.drawer=()=>{const w=1,d=.4,out=.29,z0=out,z1=d+out,y=-.02,h=.1;[0,w].forEach(x
 S.doors=()=>{const w=1,d=.4,H=1.95;[0,w].forEach(x=>upright(x,0,H,0,d));for(let i=0;i<6;i++){const y=.06+i*.37;shelf(0,w,Math.min(y,H-.005),0,d);if(i<5)folders(.03,12,y,d-.03)}box(M.steel,0,w,0,.05,0,d);
   const leaf=(hx,dir,ang)=>{const g=new THREE.Group(),keep=root;root=g;box(M.part,0,.497,.01,H-.005,-.009,.009);root=keep;const L=root;g.children[0].castShadow=true;g.position.set(hx,0,d+.012);g.scale.x=dir;g.rotation.y=ang;L.add(g);return g};
   const l=leaf(0,1,0),r=leaf(w,-1,1.92);const keep=root;root=l;rod(M.zinc,V(.455,.98,.008),V(.455,.98,.024),.014);box(M.zinc,.449,.461,.93,.99,.024,.03);root=keep;return[V(-1.15,1.75,4.5),V(.63,.95,.3),28]};
-S.frame=()=>{const y0=.75,y1=1.95;rowBehind(0,.633,y0,y1,.0);endPanel(0,.633,y0,y1,0,M.steel);handwheel(.317,1.02,0);const x0=.21,x1=.424,a=1.45,b=1.6,t=.016;[[x0-t,x1+t,b,b+t],[x0-t,x1+t,a-t,a],[x0-t,x0,a,b],[x1,x1+t,a,b]].forEach(r=>box(M.part,...r,.0,.009));
+S.frame=()=>{const y0=.75,y1=1.95;rowBehind(0,.633,y0,y1,.0);endPanel(0,.633,y0,y1,0,M.steel);handwheel(.317,1.12,0);const x0=.21,x1=.424,a=1.45,b=1.6,t=.016;[[x0-t,x1+t,b,b+t],[x0-t,x1+t,a-t,a],[x0-t,x0,a,b],[x1,x1+t,a,b]].forEach(r=>box(M.part,...r,.0,.009));
   const c=document.createElement('canvas');c.width=856;c.height=600;const g=c.getContext('2d');g.fillStyle='#fbfbf9';g.fillRect(0,0,856,600);g.fillStyle='#1d242b';g.font='700 104px Arial';g.textAlign='center';g.fillText('Договоры',428,250);g.font='400 78px Arial';g.fillText('2024, А–Д',428,400);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;add(new THREE.PlaneGeometry(x1-x0,b-a),new THREE.MeshStandardMaterial({map:tx,roughness:.8}),(x0+x1)/2,(a+b)/2,.003);return[V(-.5,1.72,1.75),V(.36,1.38,-.05),27]};
 S.tensioner=()=>{const y=0;[[-.4,-.006],[.006,.4]].forEach(([a,b])=>{box(M.steel,a,b,-.4,.4,-.03,-.028);const m=new THREE.Matrix4(),s=new THREE.InstancedMesh(new THREE.BoxGeometry(.016,.005,.003),M.slot,78);for(let i=0;i<39;i++)[a<0?-.045:.045,a<0?-.355:.355].forEach((x,k)=>s.setMatrixAt(i*2+k,m.makeTranslation(x,-.38+i*.02,-.0275)));root.add(s)});
   box(M.part,-.17,.17,-.085,.085,-.002,0);[-.085,.083].forEach(v=>box(M.part,-.17,.17,v,v+.002,-.026,0));[[-.145,.06],[.145,.06],[-.145,-.06],[.145,-.06]].forEach(([u,v])=>add(new THREE.CylinderGeometry(.0095,.0095,.007,6),M.zinc,u,v,.004).rotation.x=Math.PI/2);
@@ -89,9 +93,9 @@ S.tensioner=()=>{const y=0;[[-.4,-.006],[.006,.4]].forEach(([a,b])=>{box(M.steel
   // Chain: up from the drive sprocket, over the tensioner sprocket.
   const path=[];for(let i=0;i<=24;i++){const a=(180+i*180/24)*Math.PI/180;path.push(V(Math.cos(a)*.075,-.27+Math.sin(a)*.075,.0585))}path.push(V(.059,0,.0585),V(.072,.42,.0585));path.unshift(V(-.075,.42,.0585));const curve=new THREE.CurvePath();for(let i=1;i<path.length;i++)curve.add(new THREE.LineCurve3(path[i-1],path[i]));
   const len=curve.getLength(),n=Math.floor(len/.0127);for(let i=0;i<n;i++){const p=curve.getPointAt(i/n),q=curve.getPointAt(Math.min(1,(i+1)/n));rod(M.dark,p.clone().setZ(.052),p.clone().setZ(.066),.0042,12);[.0525,.0645].forEach(z=>{const m=box(M.dark,-.0085,.0085,-.0046,.0046,-.0008,.0008);m.position.set((p.x+q.x)/2,(p.y+q.y)/2,z);m.rotation.z=Math.atan2(q.y-p.y,q.x-p.x)})}return[V(-.42,.24,.82),V(.0,-.02,0),30]};
-S.panel_mobile=()=>{rowBehind(0,.633,.09,1.98,0);box(M.dark,.02,.613,.02,.09,-1.1,-.1);endPanel(0,.633,.06,1.985,0,M.part);handwheel(.317,1.0,0);return[V(-1.9,1.55,3.6),V(.16,.97,-.4),29]};
+S.panel_mobile=()=>{rowBehind(0,.633,.09,1.98,0);box(M.steel,.02,.613,.024,.095,-1.1,-.1);endPanel(0,.633,.06,1.985,0,M.part);handwheel(.317,1.12,0);return[V(-1.9,1.55,3.6),V(.16,.97,-.4),29]};
 S.panel_fixed=()=>{rowBehind(0,.633,.05,1.98,0);endPanel(0,.633,0,1.985,0,M.part);return[V(-1.9,1.55,3.6),V(.16,.97,-.4),29]};
-S.panel_extra=()=>{rowBehind(0,.633,.09,2.72,0);box(M.dark,.02,.613,.02,.09,-1.1,-.1);endPanel(0,.633,.06,1.96,0,M.steel);endPanel(0,.633,1.964,2.725,0,M.part);handwheel(.317,1.0,0);return[V(-2.5,2.1,4.7),V(.16,1.34,-.4),30]};
+S.panel_extra=()=>{rowBehind(0,.633,.09,2.72,0);box(M.steel,.02,.613,.024,.095,-1.1,-.1);endPanel(0,.633,.06,1.96,0,M.steel);endPanel(0,.633,1.964,2.725,0,M.part);handwheel(.317,1.12,0);return[V(-2.5,2.1,4.7),V(.16,1.34,-.4),30]};
 
 // ---- rails and raised floor: cross-sections from the app's floor scheme, mm, X across the rail, Z along it ----
 const arc=(cx,cy,r,a0,a1,n=14)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
@@ -109,7 +113,8 @@ function roller(x,y,z){
 S.rail=()=>{rail(0,0,-1.6,.12,{mat:M.part});roller(0,0,-.19);return[V(-.3,.27,.62),V(.0,.03,-.06),24]};
 S.antitip=()=>{rail(0,0,-1.6,.12,{profile:M.part});roller(0,0,-.26);return[V(-.3,.25,.56),V(-.012,.022,-.02),20]};
 S.antitip_ramp=()=>{rail(0,0,-1.6,.12,{profile:true});roller(0,0,-.26);bar(M.part,RAMP,-.121,0,-1.6,.1);return[V(-.3,.27,.6),V(-.04,.022,-.03),24]};
-S.stop=()=>{rail(0,0,-1.6,.1);const cap=[[0,0],[.02,0],[.02,.036],[.017,.04],[0,.04]].map(q=>new THREE.Vector2(...q));add(new THREE.LatheGeometry(cap,48),M.part,0,0,.125);rod(M.zinc,V(0,.0395,.125),V(0,.042,.125),.007,6);roller(0,0,-.13);return[V(-.34,.27,.6),V(.0,.032,.0),24]};
+// Rubber block in a steel channel, 10 mm beyond the rail end, bolted to the floor (sizes from the designer's model).
+S.stop=()=>{rail(0,0,-1.6,.02);const z0=.03,z1=.15,m=(z0+z1)/2;box(M.zinc,-.012,.012,0,.002,z0,z1);[-1,1].forEach(s=>box(M.zinc,Math.min(s*.01,s*.012),Math.max(s*.01,s*.012),0,.033,z0+.012,z1-.012));box(M.part,-.01,.01,.003,.048,m-.04,m+.04);[-.02,.02].forEach(d=>rod(M.zinc,V(-.0165,.018,m+d),V(.0165,.018,m+d),.006,6));[z0+.006,z1-.006].forEach(z=>add(new THREE.CylinderGeometry(.0045,.0045,.004,6),M.dark,0,.004,z));return[V(-.24,.2,.44),V(0,.018,.05),24]};
 // Raised floor cut across the rails; the upper layers start further back so that every layer shows.
 function raised(blue={}){
   const y=.025,z0=-1.2,wood=blue.pad||M.wood,board=M.paper;[[-.159,.041],[.22,.42],[.6,.8]].forEach(([a,b])=>{box(wood,a,b,0,y,z0,.06);if(!blue.pad)[.0085,.0165].forEach(h=>box(M.ply,a-.0002,b+.0002,h-.0011,h+.0011,z0,.0603))});
