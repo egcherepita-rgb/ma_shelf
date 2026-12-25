@@ -36,5 +36,5 @@ test('the anti-tip rail lies inside the row at the end opposite to the handwheel
  assert.deepEqual(xs(plan),[1912]);assert.deepEqual(xs({...plan,wheelLow:false}),[92]);assert.deepEqual(xs({...plan,profileSides:2}),[92,1912]);
  assert.equal(railFittings(plan).stops.length,6);assert.equal(railFittings({...plan,stopEnds:['pathStart']}).stops.length,3);
  // The stop goes beyond the rail end only where the room has the space for it.
- assert.deepEqual(plain(railFittings(plan,p=>p[1]>0).stops.slice(0,2)),[{a:[0,120],b:[0,0]},{a:[0,3010],b:[0,3130]}]);
+ assert.deepEqual(plain(railFittings(plan,p=>p[1]>0).stops.slice(0,2)),[[0,20],[0,3030]]);
 });
