@@ -114,8 +114,8 @@ S.rail=()=>{rail(0,0,-1.6,.12,{mat:M.part});roller(0,0,-.19);return[V(-.3,.27,.6
 // Channel beside the outer rail, 92 mm from its axis, section after the designer's model.
 S.antitip=()=>{rail(0,0,-1.6,.12);const half=[[22.2,0],[21.4,2.2],[18.1,7.1],[12.2,12],[4.9,14.9],[4.5,12.3],[9.5,10.1],[12,5.1],[11.5,3.5]];bar(M.part,[...half,...half.map(([x,y])=>[-x,y]).reverse()],.092,0,-1.6,.12);roller(0,0,-.26);return[V(-.2,.3,.6),V(.04,.02,-.02),21]};
 S.antitip_ramp=()=>{rail(0,0,-1.6,.12,{profile:true});roller(0,0,-.26);bar(M.part,RAMP,-.121,0,-1.6,.1);return[V(-.3,.27,.6),V(-.04,.022,-.03),24]};
-// Rubber block in a steel channel, 10 mm beyond the rail end, bolted to the floor (sizes from the designer's model).
-S.stop=()=>{rail(0,0,-1.6,.02);const z0=.03,z1=.15,m=(z0+z1)/2;box(M.zinc,-.012,.012,0,.002,z0,z1);[-1,1].forEach(s=>box(M.zinc,Math.min(s*.01,s*.012),Math.max(s*.01,s*.012),0,.033,z0+.012,z1-.012));box(M.part,-.01,.01,.003,.048,m-.04,m+.04);[-.02,.02].forEach(d=>rod(M.zinc,V(-.0165,.018,m+d),V(.0165,.018,m+d),.006,6));[z0+.006,z1-.006].forEach(z=>add(new THREE.CylinderGeometry(.0045,.0045,.004,6),M.dark,0,.004,z));return[V(-.24,.2,.44),V(0,.018,.05),24]};
+// Floor stop CRIT UD-P 60/40: a galvanised pipe 30 mm wide with a rubber cap 40 x 27.5 mm, 60 mm high in all, 10 mm beyond the rail end.
+S.stop=()=>{rail(0,0,-1.6,.02);const z=.05,turned=(mat,pts)=>add(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0]/1000,p[1]/1000)),72),mat,0,0,z);turned(M.zinc,[[13,0],[15,0],[15,34]]);turned(M.part,[[15,32.5],[18.6,32.5],...arc(18,34.5,2,-60,0,5),[20,51],...arc(17,51,3,0,75,7),[16.6,54.6],...arc(14.6,57,2.2,0,80,6),[9,60],[8.6,59.5],[0,59.5]]);return[V(-.17,.17,.34),V(0,.022,.02),24]};
 // Raised floor cut across the rails; the upper layers start further back so that every layer shows.
 function raised(blue={}){
   const y=.025,z0=-1.2,wood=blue.pad||M.wood,board=M.paper;[[-.159,.041],[.22,.42],[.6,.8]].forEach(([a,b])=>{box(wood,a,b,0,y,z0,.06);if(!blue.pad)[.0085,.0165].forEach(h=>box(M.ply,a-.0002,b+.0002,h-.0011,h+.0011,z0,.0603))});
