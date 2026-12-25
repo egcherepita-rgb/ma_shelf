@@ -2490,8 +2490,45 @@ html:root body #plannerStep .planner-tool-palette .planner-room-tool-label{displ
 #plannerSvg .size-hinted{fill:#4a6fb5!important}
 @keyframes size-hint-in{from{opacity:0}}
 </style>
+<style id="ui-sketchup-mode">
+/* drawing a room like in SketchUp */
+html:root body #plannerStep .planner-mode-switch [data-room-mode=su]{grid-column:1/-1!important;flex-direction:row!important;align-items:center!important}
+html:root body #plannerStep .planner-mode-switch [data-room-mode=su] .room-mode-check{top:50%;margin-top:-10px}
+#suTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;padding:8px 9px;background:#fff;border-bottom:1px solid var(--line)}
+html:root body #plannerStep #suTools .btn{position:relative;flex:1 1 0;min-width:0;height:54px;min-height:0;padding:5px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:10px;font-size:12.5px!important;line-height:1.1;font-weight:600}
+#suTools svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#suTools .dot{fill:currentColor;stroke:none}
+#suTools kbd{position:absolute;top:4px;right:5px;padding:0;border:0;background:none;box-shadow:none;color:inherit;opacity:.6;font:600 10.5px/1 inherit;font-family:inherit}
+html:root body #plannerStep #suTools .btn[aria-pressed=true]{background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important}
+#suFoot{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#fff;border-top:1px solid var(--line)}
+#suFoot p{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.35;color:#5a6875}#suFoot label{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap}#suFoot em{font-style:normal;font-size:13px;color:#5a6875}
+#suSize{width:132px;height:40px;padding:0 10px;border:1.5px solid var(--primary);border-radius:9px;background:#fff;color:var(--ink);font:700 16px/1 inherit;font-family:inherit;font-variant-numeric:tabular-nums}#suSize:focus{outline:2px solid var(--primary);outline-offset:1px}
+html:root body #plannerStep #suFoot .btn{height:40px;min-height:0;padding:0 13px;border-radius:9px;font-size:13px!important}
+#suFoot.no-size :is(label,input,em,.btn){visibility:hidden}
+#plannerSvg[data-su]{touch-action:none}#plannerSvg.su-tool>*{pointer-events:none!important}
+#plannerSvg[data-su=line]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M2 26l2-7L19 4a3 3 0 0 1 4 0l1 1a3 3 0 0 1 0 4L9 24z' fill='%23f2c14e' stroke='%2322303c' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M2 26l2-7 5 5z' fill='%23fff' stroke='%2322303c' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 2 26,crosshair}
+#plannerSvg[data-su=erase]{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M9 25l-6-6a2 2 0 0 1 0-3L15 4a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3L12 25z' fill='%23f3a6a0' stroke='%2322303c' stroke-width='1.6'/%3E%3C/svg%3E") 6 22,pointer}
+#plannerSvg:is([data-su=rect],[data-su=tape]){cursor:crosshair}#plannerSvg[data-su=move]{cursor:move}#plannerSvg:is([data-su=push],[data-su=pushing]){cursor:pointer}#plannerSvg[data-su=pan]{cursor:grab}#plannerSvg[data-su=pan].panning{cursor:grabbing}
+.su-axes line{stroke-width:1.4;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.75}.su-axes .is-red{stroke:#d0342c}.su-axes .is-green{stroke:#1f8a3b}.su-axes .is-back{stroke-dasharray:2 5;opacity:.5}
+.su-edge{stroke:#22303c;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}.su-extra{stroke:#5a6875;stroke-width:2;vector-effect:non-scaling-stroke}.su-hit{stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke;cursor:pointer}
+.su-end{fill:#fff;stroke:#c77700;stroke-width:2;vector-effect:non-scaling-stroke}.su-guide{stroke:#5a6875;stroke-width:1.3;stroke-dasharray:7 5;fill:none;vector-effect:non-scaling-stroke;pointer-events:none}.su-guide.is-point{stroke-dasharray:none;stroke-width:1.8}
+.su-over{stroke:#2357d6;stroke-width:7;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}.su-over.is-gone{stroke:#d0342c;opacity:.75}
+#suLive{pointer-events:none}.su-live{stroke:#22303c;stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}.su-live.is-tape{stroke-width:1.8;stroke-dasharray:6 4}.su-ref{stroke:#5a6875;stroke-width:1.4;stroke-dasharray:2 4;vector-effect:non-scaling-stroke}
+.su-face{fill:rgba(35,87,214,.1);stroke:#22303c;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}.su-mark{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}.su-mark-x{fill:none;stroke-width:2.2;vector-effect:non-scaling-stroke}
+.su-tip{fill:#40505e;font-family:Inter,Arial,sans-serif;font-weight:600;paint-order:stroke;stroke:#fff;stroke-linejoin:round}
+.su-mode #plannerContourTools,.su-mode #plannerStatus span[title]{display:none!important}
+@media(min-width:901px){.su-mode #toastWrap{margin-bottom:62px}}
+.su-note{display:grid;gap:8px;font-size:13px;line-height:1.4;color:#5a6875}
+.su-keys summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--primary)}.su-keys dl{display:grid;gap:5px;margin:9px 0 0}.su-keys dl div{display:grid;grid-template-columns:74px 1fr;gap:8px;font-size:12.5px;line-height:1.35;color:#5a6875}.su-keys :is(dt,dd){margin:0}
+@media(min-width:901px) and (max-width:1250px){#suTools{grid-template-columns:repeat(8,1fr);gap:5px}#suTools kbd{display:none}html:root body #plannerStep #suTools .btn{padding:5px 2px;font-size:11px!important}}@media(min-width:901px) and (max-width:1080px){#suTools{grid-template-columns:repeat(4,1fr)}html:root body #plannerStep #suTools .btn{height:46px}}
+@media(max-width:900px){#suTools{grid-template-columns:repeat(4,1fr)}html:root body #plannerStep #suTools .btn{height:44px;padding:2px!important;gap:2px;font-size:10.5px!important;letter-spacing:-.035em}#suTools kbd{display:none}#suTools svg{width:20px;height:20px}
+#suFoot{flex-wrap:wrap}#suFoot p{flex:1 0 100%;min-height:2.7em}#suFoot.no-size :is(label,input,em,.btn){display:none}#suSize{flex:1;width:auto;min-width:0}
+html:root body #plannerStep .planner-mode-switch [data-room-mode=su]{justify-content:center!important;min-height:44px!important}
+html:root body.su-mode.planner-focus.planner-stage-room #plannerStep #plannerRoomBar{max-height:none!important}html:root body.su-mode.planner-focus.planner-stage-room #plannerStep .planner-panel{overflow-y:auto!important}html:root body.su-mode.planner-focus.planner-stage-room #plannerStep .planner-workspace{flex:0 0 calc(100dvh - 74px)!important}html:root body.su-mode #plannerStep .planner-mode-switch{grid-template-columns:repeat(3,1fr)!important;gap:6px!important}
+html:root body.su-mode #plannerStep .planner-mode-switch button{min-height:38px!important;padding:4px 6px!important;justify-content:center!important;align-items:center!important}html:root body.su-mode #plannerStep .planner-mode-switch [data-room-mode=su]{grid-column:span 2!important;min-height:38px!important}
+.su-mode :is(.planner-mode-switch .room-mode-icon,.planner-mode-switch .room-mode-check,.su-keys,#plannerSuPanel .bm-steps,.planner-regulations){display:none!important}}
+</style>
 <style id="ui-build-modes">
-/* four ways to build a room */
+/* ways to build a room */
 html:root body #plannerStep .planner-mode-switch{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:0!important;background:none!important}
 html:root body #plannerStep .planner-mode-switch button{position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;width:auto!important;height:auto!important;min-height:0!important;padding:10px!important;text-align:left}
 html:root body #plannerStep .planner-mode-switch .room-mode-icon{width:44px!important;height:36px!important;flex:none!important}
@@ -2868,7 +2905,7 @@ html:root body .item-grid{grid-template-columns:1fr!important}html:root body .pa
         <div class="planner-room-builder" id="plannerRoomBar">
           <div class="planner-room-builder-head">
             <div class="planner-room-builder-title"><b>Форма помещения</b><small>Быстрый размер или точный контур по стенам</small></div>
-            <div class="planner-mode-switch" aria-label="Форма помещения"><button class="active" type="button" data-room-mode="rect">Прямоугольник</button><button type="button" data-room-mode="draw">Нарисовать стенами</button><button type="button" data-room-mode="sketch">Набросать от руки</button><button type="button" data-room-mode="photo">По плану или фото</button></div>
+            <div class="planner-mode-switch" aria-label="Форма помещения"><button class="active" type="button" data-room-mode="rect">Прямоугольник</button><button type="button" data-room-mode="draw">Нарисовать стенами</button><button type="button" data-room-mode="sketch">Набросать от руки</button><button type="button" data-room-mode="photo">По плану или фото</button><button type="button" data-room-mode="su">Как в SketchUp</button></div>
           </div>
           <div class="planner-room-edit-notice hidden" id="plannerRoomEditNotice"><span>✎</span><div><b>Редактирование помещения</b><small id="plannerRoomEditNoticeText">Расставленные стеллажи будут сохранены.</small></div></div>
           <div class="planner-room-builder-body">
@@ -2887,6 +2924,7 @@ html:root body .item-grid{grid-template-columns:1fr!important}html:root body .pa
             </div>
             <div class="planner-build-panel hidden" id="plannerSketchPanel"><div class="bm-body"></div><label class="bm-check"><input type="checkbox" id="plannerSketchSquare"> Только прямые углы</label></div>
             <div class="planner-build-panel hidden" id="plannerPhotoPanel"><div class="bm-body"></div></div>
+            <div class="planner-build-panel hidden" id="plannerSuPanel"><div class="bm-body"></div></div>
             <div class="planner-contour-tools hidden" id="plannerContourTools"><div class="ct-head"><b>Изменить контур</b><small>Тяните стену или угол прямо на плане</small></div><div class="ct-btns"><button type="button" class="btn" data-contour-tool="corner" aria-pressed="false">Угол</button><button type="button" class="btn" data-contour-tool="niche" aria-pressed="false">Ниша</button><button type="button" class="btn" data-contour-tool="ledge" aria-pressed="false">Выступ</button></div></div>
             <div class="planner-wall-list hidden" id="plannerWallList"></div>
             <label class="planner-ceiling hidden" id="plannerCeilingBox"><span><b>Высота потолка</b><small>Нужна для проверки норм</small></span><input class="input" id="plannerCeiling" type="number" min="1500" max="20000" step="10" placeholder="Не задана" aria-label="Высота потолка, мм"><em>мм</em></label>
@@ -3794,7 +3832,9 @@ init();
   const catalogState={type:'mobile',depth:300,sectionWidths:[1000],height:1996,shelfCount:6,wheelId:'d80'};
   const pstate=()=>state.planner;
   // The way the room was built decides which panel is open.
-  const roomModeOf=()=>{const r=pstate().room;return['sketch','photo'].includes(r.method)?r.method:r.mode==='lshape'?'lshape':r.mode==='custom'?'draw':'rect'};
+  const roomModeOf=()=>{const r=pstate().room;return['sketch','photo','su'].includes(r.method)?r.method:r.mode==='lshape'?'lshape':r.mode==='custom'?'draw':'rect'};
+  // An edit made with the SketchUp-like tools does not switch the panel.
+  const nextRoomMode=()=>roomMode==='su'&&plannerStudioStage()==='room'?'su':roomModeOf();
   const plannerUndoStack=[],plannerRedoStack=[];
   preparePlannerProjectSave=()=>{ensurePlannerState();state.planner=normalizePlannerProjectState(state.planner)};
   refreshPlannerAfterProjectLoad=()=>{
@@ -3802,19 +3842,19 @@ init();
     Object.assign(planner3dView,normalizePlanner3dView(pstate().quote3dView));
     plannerUndoStack.length=0;plannerRedoStack.length=0;
     roomMode=roomModeOf();
-    drag=null;libraryDrag=null;drawHover=null;magnetGuide=null;editingExistingRoom=false;librarySignature='';
+    drag=null;libraryDrag=null;drawHover=null;magnetGuide=null;editingExistingRoom=false;librarySignature='';suReset();
   };
   function plannerSnapshot(){return JSON.stringify(pstate())}
   function updatePlannerHistoryButtons(){const undo=$('#plannerUndoBtn'),redo=$('#plannerRedoBtn'),redoPoint=$('#plannerRedoPointBtn'),undoPoint=$('#plannerUndoPointBtn');if(undo)undo.disabled=!plannerUndoStack.length;if(redo)redo.disabled=!plannerRedoStack.length;if(redoPoint)redoPoint.disabled=!plannerRedoStack.length;if(undoPoint)undoPoint.disabled=!(pstate().draftPoints||[]).length}
-  function updatePlannerActionButtons(){const o=selected(),hasObject=!!o,hasRack=!!o&&['archive','group'].includes(o.kind),hasOpening=isWallOpening(o),hasRoomContent=!!pstate().room.created||!!pstate().drawing||pstate().objects.length>0||(pstate().draftPoints||[]).length>0;['plannerDuplicateBtn','plannerDeleteBtn'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=!hasObject});const rotate=$('#plannerRotateBtn');if(rotate){rotate.disabled=!hasObject||['window','heater'].includes(o?.kind);rotate.textContent=o?.kind==='door'?'Сменить петли':'Повернуть';rotate.title=o?.kind==='door'?'Перенести петли двери на другую сторону':'Повернуть выбранный объект на 90°'}const attach=$('#plannerAttachBtn');if(attach){attach.disabled=!(hasRack||hasOpening)||!pstate().room.created;attach.textContent=hasOpening?'К стене':'Притянуть';attach.title=hasOpening?'Перенести проём на ближайшую стену':'Притянуть выбранный стеллаж к ближайшей стене или соседнему стеллажу'}const view3d=$('#planner3dBtn');if(view3d)view3d.disabled=!pstate().room.created;['plannerClearBtn','plannerClearRoomBtn','plannerClearRoomActionBtn'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=!hasRoomContent})}
+  function updatePlannerActionButtons(){const o=selected(),hasObject=!!o,hasRack=!!o&&['archive','group'].includes(o.kind),hasOpening=isWallOpening(o),hasRoomContent=!!pstate().room.created||!!pstate().drawing||pstate().objects.length>0||(pstate().draftPoints||[]).length>0||suSegs().length>0;['plannerDuplicateBtn','plannerDeleteBtn'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=!hasObject});const rotate=$('#plannerRotateBtn');if(rotate){rotate.disabled=!hasObject||['window','heater'].includes(o?.kind);rotate.textContent=o?.kind==='door'?'Сменить петли':'Повернуть';rotate.title=o?.kind==='door'?'Перенести петли двери на другую сторону':'Повернуть выбранный объект на 90°'}const attach=$('#plannerAttachBtn');if(attach){attach.disabled=!(hasRack||hasOpening)||!pstate().room.created;attach.textContent=hasOpening?'К стене':'Притянуть';attach.title=hasOpening?'Перенести проём на ближайшую стену':'Притянуть выбранный стеллаж к ближайшей стене или соседнему стеллажу'}const view3d=$('#planner3dBtn');if(view3d)view3d.disabled=!pstate().room.created;['plannerClearBtn','plannerClearRoomBtn','plannerClearRoomActionBtn'].forEach(id=>{const el=$('#'+id);if(el)el.disabled=!hasRoomContent})}
   let plannerHistoryHold=false;
   // Several edits made by one click are one step of the history.
   function plannerAction(fn){if(plannerHistoryHold)return fn();const before=plannerSnapshot();plannerHistoryHold=true;try{return fn()}finally{plannerHistoryHold=false;if(plannerSnapshot()!==before){if(plannerUndoStack[plannerUndoStack.length-1]!==before)plannerUndoStack.push(before);if(plannerUndoStack.length>60)plannerUndoStack.shift();plannerRedoStack.length=0}updatePlannerHistoryButtons()}}
   function pushPlannerHistory(){if(plannerHistoryHold)return;const snap=plannerSnapshot();if(plannerUndoStack[plannerUndoStack.length-1]!==snap)plannerUndoStack.push(snap);if(plannerUndoStack.length>60)plannerUndoStack.shift();plannerRedoStack.length=0;updatePlannerHistoryButtons()}
-  function restorePlannerSnapshot(raw){const {zoom,panX,panY,focus,studioStage}=pstate();state.planner=JSON.parse(raw);Object.assign(state.planner,{zoom,panX,panY,focus,studioStage:state.planner.room?.created&&!state.planner.drawing?studioStage:'room'});plannerGroupSel=[];ensurePlannerState();roomMode=roomModeOf();drawHover=null;drag=null;magnetGuide=null;renderPlanner();persist()}
+  function restorePlannerSnapshot(raw){const {zoom,panX,panY,focus,studioStage}=pstate();state.planner=JSON.parse(raw);Object.assign(state.planner,{zoom,panX,panY,focus,studioStage:state.planner.room?.created&&!state.planner.drawing?studioStage:'room'});plannerGroupSel=[];ensurePlannerState();roomMode=nextRoomMode();suReset();drawHover=null;drag=null;magnetGuide=null;renderPlanner();persist()}
   function undoPlanner(){if(!plannerUndoStack.length)return;plannerRedoStack.push(plannerSnapshot());restorePlannerSnapshot(plannerUndoStack.pop());toast('Последнее действие отменено')}
   function redoPlanner(){if(!plannerRedoStack.length)return;plannerUndoStack.push(plannerSnapshot());restorePlannerSnapshot(plannerRedoStack.pop());toast('Действие возвращено')}
-  function clearPlannerRoom(){if(!pstate().room.created&&!pstate().drawing&&!pstate().objects.length&&!pstate().draftPoints.length){toast('Помещение уже пустое');return}if(!confirm('Очистить помещение и удалить все объекты на плане? Это действие можно отменить кнопкой «Назад».'))return;pushPlannerHistory();const keepFocus=!!pstate().focus;state.planner=plannerDefaults();state.planner.focus=keepFocus;state.planner.studioStage='room';roomMode='rect';resetPlannerCatalog();magnetGuide=null;const planConfigs=state.configs.filter(c=>c.fromPlan).length;if(planConfigs){state.configs=state.configs.filter(c=>!c.fromPlan);state.wheelQty={};if(state.foundationAuto!==false&&state.directQty)Object.values(FOUNDATION_ARTICLES).forEach(a=>delete state.directQty['common:'+a]);try{reconcileManualWheels();renderConfigs();renderRails();renderAccessories();renderAside()}catch(err){console.warn(err)}}renderPlanner();persist();toast(planConfigs?'Помещение очищено, стеллажи этого плана убраны и из расчёта':'Помещение очищено','good')}
+  function clearPlannerRoom(){if(!pstate().room.created&&!pstate().drawing&&!pstate().objects.length&&!pstate().draftPoints.length&&!suSegs().length){toast('Помещение уже пустое');return}if(!confirm('Очистить помещение и удалить все объекты на плане? Это действие можно отменить кнопкой «Назад».'))return;pushPlannerHistory();const keepFocus=!!pstate().focus;state.planner=plannerDefaults();state.planner.focus=keepFocus;state.planner.studioStage='room';roomMode=roomMode==='su'?'su':'rect';suReset();resetPlannerCatalog();magnetGuide=null;const planConfigs=state.configs.filter(c=>c.fromPlan).length;if(planConfigs){state.configs=state.configs.filter(c=>!c.fromPlan);state.wheelQty={};if(state.foundationAuto!==false&&state.directQty)Object.values(FOUNDATION_ARTICLES).forEach(a=>delete state.directQty['common:'+a]);try{reconcileManualWheels();renderConfigs();renderRails();renderAccessories();renderAside()}catch(err){console.warn(err)}}renderPlanner();persist();toast(planConfigs?'Помещение очищено, стеллажи этого плана убраны и из расчёта':'Помещение очищено','good')}
   function resetPlannerCatalog(){Object.assign(catalogState,{type:'mobile',depth:300,sectionWidths:[1000],height:1996,shelfCount:6,wheelId:'d80'});const set=(id,v)=>{const el=$('#'+id);if(el)el.value=String(v)};set('plannerCatalogType','mobile');set('plannerCatalogHeight',1996);set('plannerCatalogShelves',6);set('plannerMainSectionWidth',1000);const qp=$('#plannerQuickProps');if(qp){qp.innerHTML='';qp.dataset.objectId='';qp.classList.add('hidden')}if(typeof renderCatalog==='function')renderCatalog()}
   const roomPoints=()=>{
     const r=pstate().room;
@@ -4088,6 +4128,7 @@ init();
   let drawFrame=null;
   function plannerBounds(){
     if(drag?.type==='contour'&&drag.view)return drag.view;
+    if(suActive())return suBounds();
     if(photoScaling()||photoOpen()&&!pstate().drawing&&!pstate().room.created&&pstate().underlay?.src){drawFrame=null;return plannerBoundsFor(photoFrame())}
     if(!pstate().drawing){drawFrame=null;return plannerBoundsFor([...roomPoints(),...pstate().objects.flatMap(o=>rectCorners(footprint(o)))])}
     if(!drawFrame){const u=pstate().underlay,w=Number(u?.widthMm)||0;drawFrame=[[0,0],[9000,6000]];if(u?.src&&w){const x=Number(u.x)||0,y=Number(u.y)||0;drawFrame=[[x,y],[x+w,y+(u.ratio?w/u.ratio:w)]]}}
@@ -4865,9 +4906,9 @@ init();
   // The contour starts at the origin; everything on the plan moves with it.
   function normalizeContour(){
     const r=pstate().room,mx=Math.min(...r.points.map(p=>p[0])),my=Math.min(...r.points.map(p=>p[1]));
-    if(mx||my){r.points=r.points.map(p=>[p[0]-mx,p[1]-my]);pstate().objects.forEach(o=>{o.cx=Number(o.cx)-mx;o.cy=Number(o.cy)-my});const u=pstate().underlay;if(u){u.x=(Number(u.x)||0)-mx;u.y=(Number(u.y)||0)-my}}
+    if(mx||my){r.points=r.points.map(p=>[p[0]-mx,p[1]-my]);pstate().objects.forEach(o=>{o.cx=Number(o.cx)-mx;o.cy=Number(o.cy)-my});const u=pstate().underlay;if(u){u.x=(Number(u.x)||0)-mx;u.y=(Number(u.y)||0)-my}suShift(-mx,-my)}
     r.width=Math.max(...r.points.map(p=>p[0]));r.height=Math.max(...r.points.map(p=>p[1]));
-    const box=[[0,0],[r.width,0],[r.width,r.height],[0,r.height]],rect=r.points.length===4&&r.points.every((p,i)=>p[0]===box[i][0]&&p[1]===box[i][1]);r.mode=rect?'rect':'custom';roomMode=roomModeOf();ensureWallOpeningAttachments();
+    const box=[[0,0],[r.width,0],[r.width,r.height],[0,r.height]],rect=r.points.length===4&&r.points.every((p,i)=>p[0]===box[i][0]&&p[1]===box[i][1]);r.mode=rect?'rect':'custom';roomMode=nextRoomMode();ensureWallOpeningAttachments();
   }
   function tidyContour({pts,src}){
     const p=pts.map(x=>[...x]),w=[...src],same=i=>{const a=p[i],b=p[(i+1)%p.length];return Math.hypot(a[0]-b[0],a[1]-b[1])<1};let dropped=false;
@@ -5117,7 +5158,7 @@ init();
   document.addEventListener('input',e=>{if(e.target.id==='plannerPhotoOpacity'&&pstate().underlay){pstate().underlay.opacity=Number(e.target.value)/100;document.querySelector('#plannerSvg .planner-underlay')?.setAttribute('opacity',pstate().underlay.opacity)}});
   // ----- Panel for both ways -----
   function renderBuildModes(){
-    const sk=$('#plannerSketchPanel'),ph=$('#plannerPhotoPanel'),bar=$('#plannerRoomBar');if(!sk||!ph)return;const s=roomMode==='sketch',p=roomMode==='photo',own=s||p,created=!!pstate().room.created,u=pstate().underlay,trace=photoTracing();
+    const sk=$('#plannerSketchPanel'),ph=$('#plannerPhotoPanel'),bar=$('#plannerRoomBar');if(!sk||!ph)return;const s=roomMode==='sketch',p=roomMode==='photo',own=s||p||roomMode==='su',created=!!pstate().room.created,u=pstate().underlay,trace=photoTracing();
     if(!p||created&&!photoMarks||plannerStudioStage()!=='room')photoMarks=p&&!created&&u?.src&&!u.scaled?photoMarks||[]:null;if(!s||!created)sketchAgain=sketchAgain&&s&&created;
     sk.classList.toggle('hidden',!s);ph.classList.toggle('hidden',!p);bar.classList.toggle('own-mode',own);if(own)$('#plannerPresetFields').classList.add('hidden');$('#plannerDrawPanel').classList.toggle('hidden',!(roomMode==='draw'));
     $('#plannerApplyRoomBtn').classList.toggle('hidden',own);$('#plannerUnderlayBox')?.classList.toggle('hidden',!u?.src||p);
@@ -5125,7 +5166,7 @@ init();
     const step=(n,now,html)=>`<li class="${now===n?'now':now>n?'done':''}"><span>${html}</span></li>`;
     if(s){const now=!mine||sketchAgain?1:left?2:3;sk.querySelector('.bm-body').innerHTML=`<ol class="bm-steps">${step(1,now,'<b>Обведите</b> форму помещения на плане мышью или пальцем')}${step(2,now,'<b>Введите размеры</b> по очереди. Они закрепятся, остальные стены подстроятся')}</ol>${sizeBtn}${created?`<button type="button" class="btn" data-sketch-again>${sketchAgain?'Не менять форму':mine?'Набросать заново':'Набросать новую форму'}</button>`:''}`;$('#plannerSketchSquare').checked=!!pstate().room.sketchSquare}
     if(p){const now=!u?.src?1:photoMarks?2:trace?3:mine?4:3;ph.querySelector('.bm-body').innerHTML=`<ol class="bm-steps">${step(1,now,'<b>Загрузите</b> фото или скан плана')}${step(2,now,'<b>Щёлкните два угла</b>, между которыми знаете расстояние, и введите его')}${step(3,now,'<b>Обведите стены</b>: щёлкайте по углам помещения')}</ol><label class="btn ${u?.src?'':'primary'} bm-file"><input type="file" id="plannerPhotoFile" accept="image/*">${u?.src?'Выбрать другой план':'Загрузить план'}</label>${sizeBtn}${u?.src&&!photoMarks?'<button type="button" class="btn" data-photo-scale>Задать масштаб заново</button>':''}${u?.src&&!photoMarks&&!trace?`<button type="button" class="btn${created?'':' primary'}" data-photo-trace>${created?'Обвести заново':'Обвести стены'}</button>`:''}${u?.src?`<label class="bm-range">Яркость плана<input type="range" id="plannerPhotoOpacity" min="10" max="100" step="5" value="${Math.round((Number(u.opacity)||.6)*100)}"></label>`:''}`}
-    const svg=$('#plannerSvg'),overlay=$('#plannerEmptyOverlay'),draw=sketchActive();svg.classList.toggle('sketching',draw);overlay.classList.toggle('is-sketch',draw);
+    suPanel();const svg=$('#plannerSvg'),overlay=$('#plannerEmptyOverlay'),draw=sketchActive();svg.classList.toggle('sketching',draw);overlay.classList.toggle('is-sketch',draw);
     if(draw){$('#plannerEmptyTitle').textContent='Обведите форму помещения';$('#plannerEmptyText').textContent='Одной линией, не отрывая мышь или палец. Ровные стены программа сделает сама.'}
     else if(p&&!created&&!pstate().drawing){if(u?.src)overlay.classList.add('hidden');else{$('#plannerEmptyTitle').textContent='Загрузите план помещения';$('#plannerEmptyText').textContent='Подойдёт фото, скан или снимок экрана в формате JPG или PNG.'}}
     if(trace)$('#plannerDrawingTip')?.classList.add('hidden');
@@ -5135,11 +5176,367 @@ init();
     if(e.target.closest('[data-sketch-again]')){sketchAgain=!sketchAgain;closeSizer();renderPlanner();return}
     if(e.target.closest('[data-photo-scale]')){closeSizer();startPhotoScale();return}
     if(e.target.closest('[data-photo-trace]')){startPhotoTrace();return}
-    const card=e.target.closest('.planner-mode-switch [data-room-mode]');if(!card)return;const m=card.dataset.roomMode;closeSizer();
+    const card=e.target.closest('.planner-mode-switch [data-room-mode]');if(!card)return;const m=card.dataset.roomMode;closeSizer();if(m==='su'){if(roomMode!=='su'||!suActive()){suReset();su.tool='line';pstate().suFrame=null;if(innerWidth<=900)setTimeout(()=>$('.planner-stage-card')?.scrollIntoView({block:'end'}),60)}}else suLeave();
     // Leaving an unfinished contour for another way of building gives the previous room back.
-    setTimeout(()=>{if(pstate().drawing&&(m==='sketch'||m==='photo'&&!photoTracing()||m==='draw'&&photoTracing()||m==='rect')){pstate().drawing=false;pstate().draftPoints=[];if(pstate().room.method==='photo')pstate().room.method=''}roomMode=m;if(m==='draw'&&!pstate().drawing&&!pstate().room.created){$('#plannerApplyRoomBtn')?.click();return}renderPlanner();persist()},0);
+    setTimeout(()=>{if(pstate().drawing&&(m==='sketch'||m==='su'||m==='photo'&&!photoTracing()||m==='draw'&&photoTracing()||m==='rect')){pstate().drawing=false;pstate().draftPoints=[];if(pstate().room.method==='photo')pstate().room.method=''}roomMode=m;if(m==='draw'&&!pstate().drawing&&!pstate().room.created){$('#plannerApplyRoomBtn')?.click();return}renderPlanner();persist()},0);
   });
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sketchLine){sketchLine=null;renderPlanner()}else if(sizer)closeSizer();else if(sketchAgain)sketchAgain=false;else return;renderPlanner();e.preventDefault();e.stopImmediatePropagation()},true);
+
+  // ===== 7e. Room drawn like in SketchUp: pencil, rectangle, eraser, move, push/pull, tape, typed sizes =====
+  // Everything drawn is a list of lines [[x,y],[x,y]] in whole millimetres. Lines that close become the room at once:
+  // room.points holds its walls and room.suLines the other lines; without a closed loop room.suLines holds them all.
+  const suKeyOf=p=>p[0]+','+p[1],suSame=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+  function suFoot(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,s=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L,t=Math.max(0,Math.min(L,s));return{L,t,p:[a[0]+dx/L*t,a[1]+dy/L*t],d:Math.hypot(a[0]+dx/L*t-p[0],a[1]+dy/L*t-p[1])}}
+  // Where two endless lines through a+u and b+v cross, or null.
+  function suCross(a,u,b,v){const k=u[0]*v[1]-u[1]*v[0];if(Math.abs(k)<1e-6*Math.hypot(...u)*Math.hypot(...v))return null;const t=((b[0]-a[0])*v[1]-(b[1]-a[1])*v[0])/k;return[a[0]+u[0]*t,a[1]+u[1]*t]}
+  // Lines are cut where they cross or touch; doubled pieces are kept once.
+  function suSplit(list){
+    const segs=list.map(s=>s.map(p=>p.map(v=>Math.round(v)))).filter(s=>!suSame(s[0],s[1])),cuts=segs.map(s=>[s[0],s[1]]),out=[],seen=new Set();
+    for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){
+      const[a,b]=segs[i],[c,d]=segs[j];let touch=false;
+      [[c,i],[d,i],[a,j],[b,j]].forEach(([p,k])=>{if(suFoot(p,...segs[k]).d<.8){cuts[k].push(p);touch=true}});
+      if(touch)continue;const x=suCross(a,[b[0]-a[0],b[1]-a[1]],c,[d[0]-c[0],d[1]-c[1]]);
+      if(x&&suFoot(x,a,b).d<.01&&suFoot(x,c,d).d<.01){const q=x.map(v=>Math.round(v));cuts[i].push(q);cuts[j].push(q)}
+    }
+    segs.forEach((s,i)=>{const at=cuts[i].map(p=>({p,t:suFoot(p,...s).t})).sort((m,n)=>m.t-n.t);for(let k=1;k<at.length;k++){const p=at[k-1].p,q=at[k].p;if(suSame(p,q))continue;const id=[suKeyOf(p),suKeyOf(q)].sort().join('|');if(!seen.has(id)){seen.add(id);out.push([p,q])}}});
+    return out;
+  }
+  function suDegrees(segs){const n=new Map();segs.flat().forEach(p=>n.set(suKeyOf(p),(n.get(suKeyOf(p))||0)+1));return n}
+  // Closed areas of split lines, each as a list of corners.
+  function suFaces(segs){
+    let left=segs.slice();for(;;){const n=suDegrees(left),next=left.filter(s=>s.every(p=>n.get(suKeyOf(p))>1));if(next.length===left.length)break;left=next}
+    const from=new Map(),id=(a,b)=>suKeyOf(a)+'>'+suKeyOf(b);
+    left.forEach(([a,b])=>[[a,b],[b,a]].forEach(([p,q])=>{const k=suKeyOf(p);if(!from.has(k))from.set(k,[]);from.get(k).push({p,q,turn:Math.atan2(q[1]-p[1],q[0]-p[0])})}));
+    from.forEach(l=>l.sort((a,b)=>a.turn-b.turn));const used=new Set(),faces=[];
+    from.forEach(l=>l.forEach(start=>{
+      if(used.has(id(start.p,start.q)))return;const pts=[],edges=[];let e=start;
+      while(!used.has(id(e.p,e.q))){used.add(id(e.p,e.q));edges.push([e.p,e.q]);pts.push(e.p);const at=from.get(suKeyOf(e.q)),i=at.findIndex(x=>suSame(x.q,e.p));e=at[(i-1+at.length)%at.length]}
+      const area=plannerSignedArea(pts);if(area>0)faces.push({pts,edges,area});
+    }));
+    return faces;
+  }
+  // The room is the largest group of areas that share lines, without the lines inside it.
+  function suOutline(segs){
+    const faces=suFaces(segs),owner=new Map(),id=(a,b)=>suKeyOf(a)+'>'+suKeyOf(b);faces.forEach((f,i)=>f.edges.forEach(([a,b])=>owner.set(id(a,b),i)));
+    const group=faces.map(()=>-1),sums=[];faces.forEach((_,i)=>{if(group[i]>=0)return;const g=sums.length,todo=[i];sums.push(0);group[i]=g;while(todo.length){const f=faces[todo.pop()];sums[g]+=f.area;f.edges.forEach(([a,b])=>{const k=owner.get(id(b,a));if(k!==undefined&&group[k]<0){group[k]=g;todo.push(k)}})}});
+    if(!sums.length)return null;const best=sums.indexOf(Math.max(...sums)),mine=faces.filter((_,i)=>group[i]===best),next=new Map();let pinched=false;
+    mine.forEach(f=>f.edges.forEach(([a,b])=>{const k=owner.get(id(b,a));if(k!==undefined&&group[k]===best)return;if(next.has(suKeyOf(a)))pinched=true;next.set(suKeyOf(a),[a,b])}));
+    if(!pinched){const out=[],first=[...next.values()][0][0];let p=first;do{out.push(p);p=next.get(suKeyOf(p))[1]}while(!suSame(p,first)&&out.length<=next.size);if(out.length===next.size&&!contourProblem(out))return out}
+    const one=mine.sort((a,b)=>b.area-a.area)[0].pts;return contourProblem(one)?null:one;
+  }
+  // The walls keep their numbers: the contour starts at its old first corner, a rectangle always at the top left.
+  function suOrder(pts,old){
+    const at=old&&pts.length!==4?pts.findIndex(p=>suSame(p,old[0].map(v=>Math.round(v)))):-1,first=at>=0?at:pts.map((p,i)=>[p[0]+p[1],i]).sort((a,b)=>a[0]-b[0])[0][1];
+    return pts.map((_,i)=>pts[(first+i)%pts.length]);
+  }
+  // was: where the old walls lie now, as {a,b,i}. Gives the old number of each new wall or -1.
+  function suTrace(pts,was){return pts.map((a,i)=>{const b=pts[(i+1)%pts.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const hit=was.find(w=>{const k=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);return k>0&&suFoot(m,w.a,w.b).d<1.5&&Math.abs((b[0]-a[0])*(w.b[1]-w.a[1])-(b[1]-a[1])*(w.b[0]-w.a[0]))<L*k*.02});return hit?hit.i:-1})}
+  // A line split only by an erased one becomes whole again.
+  function suHeal(segs,nodes){
+    let list=segs.slice();nodes.forEach(p=>{const at=list.filter(s=>s.some(q=>suSame(q,p)));if(at.length!==2)return;const[a,b]=at.map(s=>suSame(s[0],p)?s[1]:s[0]);if(suFoot(p,a,b).d<.8&&(a[0]-p[0])*(b[0]-p[0])+(a[1]-p[1])*(b[1]-p[1])<0){list=list.filter(s=>!at.includes(s));list.push([a,b])}});
+    return list;
+  }
+  function suErase(segs,gone){const keep=segs.filter(s=>!gone.some(g=>suSame(g[0],s[0])&&suSame(g[1],s[1])||suSame(g[0],s[1])&&suSame(g[1],s[0])));return suHeal(keep,gone.flat())}
+  // Typed sizes: "3000", "3,5 м", "3000;2000", "3000x2000". Without a unit these are millimetres.
+  function suNumbers(text){
+    const parts=String(text).toLowerCase().trim().split(/\s*[;xх*×]\s*|\s+(?=[\d-])/);if(!parts.length||parts.length>2)return null;
+    const out=parts.map(t=>{const m=/^(-?\d+(?:[.,]\d+)?)\s*(мм|mm|см|cm|м|m)?$/.exec(t);return m?Math.round(Number(m[1].replace(',','.'))*({см:10,cm:10,м:1000,m:1000}[m[2]]||1)):NaN});
+    return out.every(v=>Number.isFinite(v)&&Math.abs(v)<=500000)?out:null;
+  }
+  // ----- The state of the tools -----
+  const SU_TOOLS={
+    select:{key:'Space',cap:'Пробел',name:'Выбрать',idle:'Щёлкните линию, чтобы выбрать её. Delete удалит. Стены и углы можно тянуть'},
+    line:{key:'KeyL',cap:'L',name:'Карандаш',idle:'Нажмите и тяните линию или щёлкните начало стены',label:'Длина'},
+    rect:{key:'KeyR',cap:'R',name:'Прямоугольник',idle:'Щёлкните первый угол прямоугольника',label:'Размеры'},
+    erase:{key:'KeyE',cap:'E',name:'Ластик',idle:'Щёлкните линию или проведите по нескольким'},
+    move:{key:'KeyM',cap:'M',name:'Переместить',idle:'Возьмите угол или стену',label:'Расстояние'},
+    push:{key:'KeyP',cap:'P',name:'Тяни-толкай',idle:'Возьмите стену и тяните. Щелчок по полу задаёт высоту потолка',label:'Расстояние'},
+    tape:{key:'KeyT',cap:'T',name:'Рулетка',idle:'Щёлкните стену и отведите направляющую или измерьте от угла',label:'Расстояние'},
+    pan:{key:'KeyH',cap:'H',name:'Рука',idle:'Тяните лист'}
+  };
+  const SU_COLORS={red:'#d0342c',green:'#1f8a3b',pink:'#b0319b'};
+  const su={tool:'line',op:null,hover:null,at:null,lock:null,held:false,refs:[],press:null,pick:null,over:null,last:null,typing:false,dir:null,push:0,touch:false};
+  const suActive=()=>roomMode==='su'&&plannerStudioStage()==='room'&&!!pstate().focus&&!pstate().drawing&&state.currentStep===1;
+  const suBusy=()=>!!contourTool||rulerOn;
+  const suOwn=()=>pstate().room.method==='su';
+  const suContour=()=>pstate().room.created?roomPoints().map(p=>p.map(v=>Math.round(v))):[];
+  const suExtra=()=>suOwn()?pstate().room.suLines||[]:[],suGuides=()=>suOwn()?pstate().room.suGuides||[]:[];
+  const suSegs=()=>{const c=suContour();return[...c.map((p,i)=>[p,c[(i+1)%c.length]]),...suExtra()]};
+  const suStep=()=>pstate().snap?Math.max(10,Number(pstate().grid)||100):10;
+  function suReset(){Object.assign(su,{op:null,hover:null,over:null,lock:null,refs:[],press:null,pick:null,last:null,typing:false})}
+  function suTake(){const r=pstate().room;if(r.method!=='su')Object.assign(r,{method:'su',suLines:[],suGuides:[],suOld:null})}
+  // The contour is kept at the origin; lines, guides and the view move with it.
+  function suShift(dx,dy){
+    const m=p=>[p[0]+dx,p[1]+dy],r=pstate().room,f=pstate().suFrame;if(r.suLines)r.suLines=r.suLines.map(s=>s.map(m));if(r.suGuides)r.suGuides=r.suGuides.map(g=>({...g,p:m(g.p)}));
+    if(f){f.x+=dx;f.y+=dy;f.ax+=dx;f.ay+=dy}if(su.op?.from)su.op.from=m(su.op.from);if(su.hover)su.hover={...su.hover,p:m(su.hover.p),refs:[]};if(su.at)su.at=m(su.at);su.refs=su.refs.map(m);if(su.pick)su.pick=su.pick.map(m);su.over=null;
+  }
+  function suFit(){
+    const pts=[...suSegs().flat(),...suGuides().map(g=>g.p)],xs=pts.length?pts.map(p=>p[0]):[0,9000],ys=pts.length?pts.map(p=>p[1]):[0,6000],x=Math.min(...xs),y=Math.min(...ys),w=Math.max(1000,Math.max(...xs)-x),h=Math.max(1000,Math.max(...ys)-y),m=Math.max(1300,(w+h)/10);
+    const old=pstate().suFrame;pstate().suFrame={x:x-m,y:y-m,w:w+2*m,h:h+2*m,ax:old?old.ax:x,ay:old?old.ay:y+h};
+  }
+  // The sheet stays still while drawing.
+  function suBounds(){
+    if(!pstate().suFrame)suFit();const f=pstate().suFrame,z=Math.max(.45,Math.min(4,Number(pstate().zoom)||1)),R=$('#plannerSvg')?.getBoundingClientRect(),aspect=R?.width>0&&R.height>0?R.width/R.height:f.w/f.h;let w=f.w,h=f.h;
+    if(w/h<aspect)w=h*aspect;else h=w/aspect;w/=z;h/=z;return{x:f.x+f.w/2+(Number(pstate().panX)||0)-w/2,y:f.y+f.h/2+(Number(pstate().panY)||0)-h/2,w,h};
+  }
+  function suKeepInView(){const b=suBounds(),pts=suSegs().flat();if(!pts.length||pts.every(p=>p[0]>b.x&&p[0]<b.x+b.w&&p[1]>b.y&&p[1]<b.y+b.h))return;suFit();pstate().zoom=1;pstate().panX=0;pstate().panY=0}
+  function suRefit(){suFit();pstate().zoom=1;pstate().panX=0;pstate().panY=0;renderPlanner()}
+  // ----- Changing the drawing -----
+  function suCommit(list,was=null){
+    const r=pstate().room,wasRoom=!!r.created;suTake();const old=wasRoom?{pts:suContour(),outer:[...(r.outerWalls||[])]}:r.suOld,segs=suSplit(list),found=suOutline(segs);
+    if(!found){if(wasRoom)r.suOld=old;r.created=false;r.suLines=segs;pstate().selectedId=null;plannerGroupSel=[];return}
+    const pts=suOrder(found,old?.pts),walls=new Set(pts.flatMap((p,i)=>{const q=pts[(i+1)%pts.length];return[suKeyOf(p)+'|'+suKeyOf(q),suKeyOf(q)+'|'+suKeyOf(p)]}));
+    // An opened room is put back first, so that doors and windows find their walls.
+    r.created=true;if(!wasRoom){r.mode='custom';r.points=old?old.pts:pts;r.outerWalls=old?old.outer:[];if(!old)r.fixed=null}
+    const base=contourBase(),src=old?suTrace(pts,was||old.pts.map((a,i)=>({a,b:old.pts[(i+1)%old.pts.length],i}))):pts.map(()=>-1);
+    applyContour(base,{pts,src});r.suLines=segs.filter(s=>!walls.has(suKeyOf(s[0])+'|'+suKeyOf(s[1])));r.suOld=null;normalizeContour();
+  }
+  function suRestore(raw){const{zoom,panX,panY,focus,studioStage}=pstate();state.planner=JSON.parse(raw);Object.assign(state.planner,{zoom,panX,panY,focus,studioStage});ensurePlannerState();roomMode='su'}
+  // One step of the history. fn returns '' or the reason why it cannot be done.
+  function suDo(fn){
+    const raw=plannerSnapshot(),room=!!pstate().room.created,op=su.op;pushPlannerHistory();const problem=fn();
+    if(problem){plannerUndoStack.pop();suRestore(raw);su.op=op;toast(problem,'warn')}else{su.pick=null;su.over=null;su.lock=null;suKeepInView();if(!room&&pstate().room.created)toast('Контур замкнут, помещение готово','good')}
+    updatePlannerHistoryButtons();renderPlanner();persist();return!problem;
+  }
+  // run(numbers) repeats the last step with typed sizes, as long as nothing else was done after it.
+  function suStepWith(run,nums=null){su.last=null;if(suDo(()=>run(nums))){su.last={run,after:plannerSnapshot(),room:JSON.stringify(pstate().room)};suBar();return true}return false}
+  function suAgain(nums){
+    const l=su.last;if(!l||JSON.stringify(pstate().room)!==l.room||!plannerUndoStack.length){su.last=null;return false}
+    const raw=plannerUndoStack.pop(),keep={op:su.op&&{...su.op},refs:su.refs};suRestore(raw);if(suStepWith(l.run,nums))return true;
+    plannerUndoStack.push(raw);suRestore(l.after);Object.assign(su,keep);su.last=l;renderPlanner();return true;
+  }
+  const suTo=(from,dir,len)=>[Math.round(from[0]+dir[0]*len),Math.round(from[1]+dir[1]*len)];
+  function suDirOf(a,b){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);return L<1?null:[(b[0]-a[0])/L,(b[1]-a[1])/L]}
+  function suLineRun(from,to,chain){
+    const dir=suDirOf(from,to);return nums=>{
+      if(nums&&(nums.length>1||!nums[0]))return'Введите одно число, длину стены';const end=nums?suTo(from,dir,nums[0]):to;if(Math.hypot(end[0]-from[0],end[1]-from[1])<10)return'Стена получается слишком короткой';
+      const faces=suFaces(suSplit(suSegs())).length;su.dir=dir;su.refs=[from,...su.refs.filter(p=>!suSame(p,from))].slice(0,4);su.op={type:'line',from:end};su.hover=null;
+      suCommit([...suSegs(),[from,end]]);if(!chain||suFaces(suSplit(suSegs())).length>faces)su.op=null;return'';
+    }
+  }
+  function suRectRun(from,to){return nums=>{
+    const sx=to[0]<from[0]?-1:1,sy=to[1]<from[1]?-1:1,w=nums?nums[0]*sx:to[0]-from[0],h=nums&&nums.length>1?nums[1]*sy:to[1]-from[1];if(Math.abs(w)<50||Math.abs(h)<50)return'Введите ширину и длину, например 6000;4000';
+    const x=from[0]+w,y=from[1]+h,c=[from,[x,from[1]],[x,y],[from[0],y]];su.op=null;suCommit([...suSegs(),...c.map((p,i)=>[p,c[(i+1)%4]])]);return''}}
+  function suMoved(nodes,d){const has=new Set(nodes.map(suKeyOf)),m=p=>has.has(suKeyOf(p))?[p[0]+d[0],p[1]+d[1]]:p;return{segs:suSplit(suSegs()).map(s=>s.map(m)),was:suContour().map((a,i,c)=>({a:m(a),b:m(c[(i+1)%c.length]),i}))}}
+  function suMoveRun(nodes,from,to){const dir=suDirOf(from,to);return nums=>{if(nums&&nums.length>1)return'Введите одно число, расстояние';const end=nums?suTo(from,dir,nums[0]):to,got=suMoved(nodes,[end[0]-from[0],end[1]-from[1]]);su.op=null;suCommit(got.segs,got.was);return''}}
+  function suPushed(i,delta){const pts=suContour(),next=shiftWall(pts,i,-delta);return{next,problem:contourProblem(next.pts)}}
+  // delta is counted outward from the room.
+  function suPushRun(i,delta){return nums=>{
+    if(nums&&nums.length>1)return'Введите одно число, расстояние';const d=nums?nums[0]*(delta<0?-1:1):delta,got=suPushed(i,d);if(!d)return'Введите расстояние больше нуля';if(got.problem)return got.problem+': на такое расстояние сдвинуть нельзя';
+    const p=got.next.pts.map(q=>q.map(v=>Math.round(v))),lines=p.map((a,k)=>[a,p[(k+1)%p.length]]);su.op=null;su.push=d;suCommit([...lines,...suExtra()],lines.map((s,k)=>({a:s[0],b:s[1],i:got.next.src[k]})));return''}}
+  function suGuideRun(op,to){const dir=suDirOf(op.from,to);return nums=>{if(nums&&nums.length>1)return'Введите одно число, расстояние';const end=nums?suTo(op.from,dir,nums[0]):to;suTake();su.op=null;pstate().room.suGuides=[...suGuides(),op.along?{p:end,d:op.along}:{p:end}];return''}}
+  function suEraseNow(lines,guides=[]){if(lines.length||guides.length)suStepWith(()=>{suTake();if(guides.length)pstate().room.suGuides=suGuides().filter((_,i)=>!guides.includes(i));if(lines.length)suCommit(suErase(suSplit(suSegs()),lines));return''});su.last=null}
+  // ----- Where the pencil sticks -----
+  const suReach=()=>draftVisualMetrics(suBounds()).unit*(su.touch?22:11);
+  function suNear(p,reach=suReach()){
+    const segs=suSplit(suSegs()),nodes=[...new Map(segs.flat().map(q=>[suKeyOf(q),q])).values()].map(q=>({q,d:Math.hypot(q[0]-p[0],q[1]-p[1])})).filter(x=>x.d<reach).sort((a,b)=>a.d-b.d),lines=segs.map(s=>({s,...suFoot(p,...s)})).filter(x=>x.d<reach).sort((a,b)=>a.d-b.d);
+    const guides=suGuides().map((g,i)=>({i,d:g.d?Math.abs((p[0]-g.p[0])*g.d[1]-(p[1]-g.p[1])*g.d[0]):Math.hypot(p[0]-g.p[0],p[1]-g.p[1])})).filter(x=>x.d<reach).sort((a,b)=>a.d-b.d);
+    return{node:nodes[0]?.q||null,line:lines[0]?.s||null,guide:guides[0]?.i??null};
+  }
+  function suInfer(p,from=null){
+    const reach=suReach(),segs=suSplit(suSegs()),step=suStep(),round=p=>p.map(v=>Math.round(v)),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),dirs=[{d:[1,0],axis:'red',label:'По красной оси'},{d:[0,1],axis:'green',label:'По зелёной оси'}];
+    // Endless lines to stick to: guides; crossings of guides with each other and with walls act as points.
+    const guides=suGuides().filter(g=>g.d),spots=[];
+    segs.flat().forEach(q=>spots.push({q,kind:'end',label:'Конечная точка'}));suGuides().filter(g=>!g.d).forEach(g=>spots.push({q:g.p,kind:'end',label:'Точка рулетки'}));
+    guides.forEach((g,i)=>{guides.slice(i+1).forEach(h=>{const x=suCross(g.p,g.d,h.p,h.d);if(x)spots.push({q:round(x),kind:'cross',label:'Пересечение'})});segs.forEach(s=>{const x=suCross(g.p,g.d,s[0],[s[1][0]-s[0][0],s[1][1]-s[0][1]]);if(x&&suFoot(x,...s).d<.5)spots.push({q:round(x),kind:'cross',label:'Пересечение'})})});
+    segs.forEach(s=>{if(dist(...s)>reach*5)spots.push({q:round([(s[0][0]+s[1][0])/2,(s[0][1]+s[1][1])/2]),kind:'mid',label:'Середина'})});
+    if(su.dir&&Math.min(Math.abs(su.dir[0]),Math.abs(su.dir[1]))>.01)dirs.push({d:su.dir,axis:'pink',label:'Параллельно линии'},{d:[-su.dir[1],su.dir[0]],axis:'pink',label:'Перпендикулярно линии'});
+    const best=(list,at=p)=>list.map(x=>({...x,d2:dist(x.q,at)})).filter(x=>x.d2<reach).sort((a,b)=>(a.kind==='mid')-(b.kind==='mid')||a.d2-b.d2)[0]||null,line=segs.map(s=>({s,...suFoot(p,...s)})).filter(x=>x.d<reach).sort((a,b)=>a.d-b.d)[0]||null;
+    const lock=from&&su.lock;
+    if(lock){
+      const onto=q=>{const t=(q[0]-from[0])*lock.d[0]+(q[1]-from[1])*lock.d[1];return[from[0]+lock.d[0]*t,from[1]+lock.d[1]*t]},near=best(spots),base={axis:lock.axis,locked:true,refs:[]};
+      if(near)return{...base,p:round(onto(near.q)),kind:near.kind,label:near.label,refs:[near.q]};
+      if(line){const x=suCross(from,lock.d,line.s[0],[line.s[1][0]-line.s[0][0],line.s[1][1]-line.s[0][1]]);if(x&&suFoot(x,...line.s).d<1)return{...base,p:round(x),kind:'edge',label:'На линии'}}
+      const q=onto(p),t=(q[0]-from[0])*lock.d[0]+(q[1]-from[1])*lock.d[1];return{...base,p:suTo(from,lock.d,Math.round(t/step)*step),kind:'axis',label:'Направление закреплено'};
+    }
+    const spot=best(spots.filter(x=>!from||!suSame(x.q,from)));if(!spot&&from&&dist(p,from)<reach*.8)return{p:from,kind:'',label:'',refs:[]};
+    if(spot){const on=from&&dirs.find(x=>Math.abs((spot.q[0]-from[0])*x.d[1]-(spot.q[1]-from[1])*x.d[0])<.6);return{p:spot.q,kind:spot.kind,label:spot.label,axis:on?.axis,refs:[]}}
+    const near=from?dirs.map(x=>{const v=[p[0]-from[0],p[1]-from[1]],t=v[0]*x.d[0]+v[1]*x.d[1];return{...x,t,off:Math.abs(v[0]*x.d[1]-v[1]*x.d[0])}}).filter(x=>x.off<reach&&Math.abs(x.t)>reach).sort((a,b)=>a.off-b.off)[0]:null;
+    const lineLike=line||guides.map(g=>{const t=(p[0]-g.p[0])*g.d[0]+(p[1]-g.p[1])*g.d[1];return{g,p:[g.p[0]+g.d[0]*t,g.p[1]+g.d[1]*t]}}).map(x=>({...x,d:dist(x.p,p)})).filter(x=>x.d<reach).sort((a,b)=>a.d-b.d)[0];
+    if(lineLike){
+      const s=lineLike.s||[lineLike.g.p,[lineLike.g.p[0]+lineLike.g.d[0],lineLike.g.p[1]+lineLike.g.d[1]]],v=[s[1][0]-s[0][0],s[1][1]-s[0][1]],label=lineLike.g?'На направляющей':'На линии',kind='edge',fits=q=>q&&dist(q,p)<reach&&(!lineLike.s||suFoot(q,...s).d<1);
+      const x=near&&suCross(from,near.d,s[0],v);if(fits(x))return{p:round(x),kind,label,axis:near.axis,refs:[],line:lineLike.s};
+      if(from){const L=Math.hypot(...v),t=((from[0]-s[0][0])*v[0]+(from[1]-s[0][1])*v[1])/L/L,q=[s[0][0]+v[0]*t,s[0][1]+v[1]*t];if(dist(q,from)>reach&&fits(q))return{p:round(q),kind,label:'Перпендикулярно к линии',axis:'pink',refs:[],line:lineLike.s}}
+      const level=su.refs.map(r=>[[0,1],[1,0]].map(d=>({r,q:suCross(r,d,s[0],v)}))).flat().find(o=>fits(o.q)&&dist(o.q,o.r)>reach);if(level)return{p:round(level.q),kind,label:'От точки',refs:[level.r],line:lineLike.s};
+      if(lineLike.s){const t=Math.min(lineLike.L,Math.round(lineLike.t/step)*step);return{p:suTo(s[0],suDirOf(...s),t),kind,label,refs:[],line:lineLike.s}}
+      return{p:round(lineLike.p),kind,label,refs:[]};
+    }
+    if(near){
+      const q=[from[0]+near.d[0]*near.t,from[1]+near.d[1]*near.t],k=near.axis==='red'?0:near.axis==='green'?1:-1,ref=k>=0?su.refs.filter(r=>!suSame(r,from)&&Math.abs(r[k]-q[k])<reach&&Math.abs(r[1-k]-from[1-k])>1).sort((a,b)=>Math.abs(a[k]-q[k])-Math.abs(b[k]-q[k]))[0]:null;
+      if(ref){const at=[...from];at[k]=ref[k];return{p:at,kind:'from',label:'От точки',axis:near.axis,refs:[ref]}}
+      return{p:suTo(from,near.d,Math.round(near.t/step)*step),kind:'axis',label:near.label,axis:near.axis,refs:[]};
+    }
+    const vx=su.refs.filter(r=>Math.abs(r[0]-p[0])<reach).sort((a,b)=>Math.abs(a[0]-p[0])-Math.abs(b[0]-p[0]))[0],vy=su.refs.filter(r=>Math.abs(r[1]-p[1])<reach).sort((a,b)=>Math.abs(a[1]-p[1])-Math.abs(b[1]-p[1]))[0],g=v=>Math.round(v/step)*step;
+    if(vx||vy)return{p:[vx?vx[0]:g(p[0]),vy?vy[1]:g(p[1])],kind:'from',label:'От точки',refs:[vx,vy].filter(Boolean)};
+    return{p:[g(p[0]),g(p[1])],kind:'',label:'',refs:[]};
+  }
+  // ----- Drawing the marks -----
+  const suD=s=>`x1="${s[0][0]}" y1="${s[0][1]}" x2="${s[1][0]}" y2="${s[1][1]}"`;
+  // The length stands beside the line, never on it.
+  function suLabel(a,p,cls){const L=Math.hypot(p[0]-a[0],p[1]-a[1]),len=Math.round(L);if(!len)return'';const m=draftVisualMetrics(suBounds()),t=len+' мм',nx=(p[1]-a[1])/L,ny=(a[0]-p[0])/L,d=m.font*.45*Math.abs(ny)+m.font*.3*t.length*Math.abs(nx)+m.unit*8;return`<text class="${cls}" x="${(a[0]+p[0])/2+nx*d}" y="${(a[1]+p[1])/2+ny*d}" style="font-size:${m.font}px;stroke-width:${m.stroke}px" dominant-baseline="middle">${t}</text>`}
+  function suTip(p,text,u){const b=suBounds(),right=p[0]+u*190>b.x+b.w;return text?`<text class="su-tip" x="${p[0]+u*(right?-14:14)}" y="${p[1]+u*26}" text-anchor="${right?'end':'start'}" style="font-size:${u*12.5}px;stroke-width:${u*3.5}px">${text}</text>`:''}
+  function suMark(h,u){
+    const[x,y]=h.p,k=u*5,c={end:'#1f8a3b',mid:'#0b8fa8',edge:'#d0342c',cross:'#22303c',from:'#22303c'}[h.kind];if(!c)return'';
+    return h.kind==='edge'?`<rect class="su-mark" x="${x-k*.8}" y="${y-k*.8}" width="${k*1.6}" height="${k*1.6}" fill="${c}"/>`:h.kind==='cross'?`<path class="su-mark-x" d="M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}" stroke="${c}"/>`:`<circle class="su-mark" cx="${x}" cy="${y}" r="${k}" fill="${c}"/>`;
+  }
+  function suLive(){
+    const g=$('#suLive');if(!g)return;const u=draftVisualMetrics(suBounds()).unit,op=su.op,h=su.hover;let out='';
+    if(su.over)out+=su.over.map(s=>`<line class="su-over${su.tool==='erase'?' is-gone':''}" ${suD(s)}/>`).join('');
+    if(op?.type==='erase')out+=op.lines.map(s=>`<line class="su-over is-gone" ${suD(s)}/>`).join('');
+    if(h){
+      out+=(h.refs||[]).map(r=>`<line class="su-ref" ${suD([r,h.p])}/>`).join('');const from=op?.from,color=SU_COLORS[h.axis]||'#22303c';
+      if(from&&(op.type==='line'||op.type==='tape')&&!suSame(from,h.p)){
+        if(op.type==='tape'&&op.along){const b=suBounds(),far=b.w+b.h;out+=`<line class="su-guide" ${suD([[h.p[0]-op.along[0]*far,h.p[1]-op.along[1]*far],[h.p[0]+op.along[0]*far,h.p[1]+op.along[1]*far]])}/>`}
+        out+=`<line class="su-live${op.type==='tape'?' is-tape':''}" style="stroke:${color}${h.locked?';stroke-width:4.5':''}" ${suD([from,h.p])}/>${suLabel(from,h.p,'draft-live-text')}`;
+      }
+      if(op?.type==='rect'&&!suSame(from,h.p)){const c=[from,[h.p[0],from[1]],h.p,[from[0],h.p[1]]];out+=`<polygon class="su-face" points="${c.map(p=>p.join()).join(' ')}"/>${suLabel(...(from[0]<h.p[0]?[c[0],c[1]]:[c[1],c[0]]),'draft-live-text')}${suLabel(...(from[1]<h.p[1]?[c[1],c[2]]:[c[2],c[1]]),'draft-live-text')}`}
+      if(op?.type==='move'){const d=[h.p[0]-from[0],h.p[1]-from[1]];if(d[0]||d[1])out+=suMoved(op.nodes,d).segs.map(s=>`<line class="su-live" ${suD(s)}/>`).join('')+`<line class="su-ref" style="stroke:${color}" ${suD([from,h.p])}/>`}
+      if(op?.type==='push'&&op.next)out+=`<polygon class="su-face" points="${op.next.pts.map(p=>p.map(v=>Math.round(v)).join()).join(' ')}"/>`+suTip(h.p,`${op.delta<0?'Внутрь':'Наружу'} ${Math.abs(op.delta)} мм`,u);
+      if(op?.type!=='push')out+=suMark(h,u)+suTip(h.p,h.label,u);
+    }
+    if(op?.from&&op.type!=='push')out+=`<circle class="su-mark" cx="${op.from[0]}" cy="${op.from[1]}" r="${u*4}" fill="#2357d6"/>`;
+    g.innerHTML=out;suBar();
+  }
+  function suLayer(){
+    const svg=$('#plannerSvg'),on=suActive();if(!svg)return;svg.classList.toggle('su-tool',on&&su.tool!=='select'&&!suBusy());if(on)svg.dataset.su=su.op?.type==='push'?'pushing':su.tool;else delete svg.dataset.su;suShell(on);if(!on){delete pstate().suFrame;return}
+    const b=suBounds(),f=pstate().suFrame,created=!!pstate().room.created,extra=created?suExtra():suSplit(suSegs()),far=b.w+b.h,u=draftVisualMetrics(b).unit;
+    const axes=`<g class="su-axes"><line class="is-red" ${suD([[f.ax,f.ay],[b.x+b.w,f.ay]])}/><line class="is-red is-back" ${suD([[f.ax,f.ay],[b.x,f.ay]])}/><line class="is-green" ${suD([[f.ax,f.ay],[f.ax,b.y]])}/><line class="is-green is-back" ${suD([[f.ax,f.ay],[f.ax,b.y+b.h]])}/></g>`,room=svg.querySelector('.room-fill');
+    if(room)room.insertAdjacentHTML('beforebegin',axes);else svg.insertAdjacentHTML('beforeend',axes);
+    const ends=[...suDegrees(suSplit(suSegs()))].filter(([,n])=>n===1).map(([k])=>k.split(',').map(Number));
+    svg.insertAdjacentHTML('beforeend',`<g class="su-layer">${suGuides().map(g=>g.d?`<line class="su-guide" ${suD([[g.p[0]-g.d[0]*far,g.p[1]-g.d[1]*far],[g.p[0]+g.d[0]*far,g.p[1]+g.d[1]*far]])}/>`:`<path class="su-guide is-point" d="M${g.p[0]-u*7} ${g.p[1]}h${u*14}M${g.p[0]} ${g.p[1]-u*7}v${u*14}"/>`).join('')}${extra.map((s,i)=>`<line class="${created?'su-extra':'su-edge'}" ${suD(s)}/><line class="su-hit" data-su-edge="${i}" ${suD(s)}/>${created?'':suLabel(s[0],s[1],'draft-segment-text')}`).join('')}${ends.map(p=>`<circle class="su-end" cx="${p[0]}" cy="${p[1]}" r="${u*5}"/>`).join('')}${su.pick?`<line class="su-over" ${suD(su.pick)}/>`:''}</g><g id="suLive"></g>`);
+    const overlay=$('#plannerEmptyOverlay');overlay.classList.toggle('is-sketch',!created);if(!created){if(extra.length||su.op||suGuides().length)overlay.classList.add('hidden');else{$('#plannerEmptyTitle').textContent='Нарисуйте стены карандашом';$('#plannerEmptyText').textContent='Тяните линию и введите её длину в мм с клавиатуры. Замкнутый контур сразу станет помещением.'}}
+    suLive();
+  }
+  // ----- Toolbar above the sheet and the size box below it -----
+  const SU_ICONS={
+    select:'<path d="M6 3l12 9.5-5.6.7 3 6-2.6 1.3-2.9-6L6 18.6z"/>',line:'<path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.600 18.800z"/><path d="M14.500 6.100l3.400 3.400M4 20l3-.8"/>',rect:'<path d="M4 6h16v12H4z"/><circle class="dot" cx="4" cy="6" r="2"/><circle class="dot" cx="20" cy="18" r="2"/>',erase:'<path d="M9 19l-5-5a1.800 1.800 0 0 1 0-2.500L12.500 3a1.800 1.800 0 0 1 2.500 0l5 5a1.800 1.800 0 0 1 0 2.500L11.500 19zM8 7.600l7.500 7.500M6 21h14"/>',
+    move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',push:'<path d="M4 20V9h9v11zM13 14.500h7M17 11.500l3 3-3 3"/><path d="M4 5h9" stroke-dasharray="2 2"/>',tape:'<path d="M4 7a3 3 0 0 1 3-3h5a5 5 0 0 1 5 5v6H4zM4 15h17v4M8 15v2M12 15v2M16 15v2"/><circle cx="10.500" cy="9.500" r="2.300"/>',pan:'<path d="M8 12V5.500a1.500 1.500 0 0 1 3 0V11V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2.500 7-6 7-3 0-4.500-1.500-6-4l-2-3.500a1.500 1.500 0 0 1 2.500-1.500z"/>'};
+  function suShell(on){
+    const wrap=$('.planner-canvas-wrap');let bar=$('#suTools'),foot=$('#suFoot');document.body.classList.toggle('su-mode',on);if(!on){bar?.remove();foot?.remove();return}if(!wrap)return;
+    if(!bar){
+      bar=document.createElement('div');bar.id='suTools';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Инструменты рисования');bar.innerHTML=Object.entries(SU_TOOLS).map(([k,t])=>`<button type="button" class="btn" data-su-tool="${k}" title="${t.name} (${t.cap})"><svg viewBox="0 0 24 24" aria-hidden="true">${SU_ICONS[k]}</svg><span>${t.name}</span><kbd>${t.cap}</kbd></button>`).join('');wrap.before(bar);
+      foot=document.createElement('form');foot.id='suFoot';foot.noValidate=true;foot.innerHTML='<p id="suHint" role="status"></p><label for="suSize"></label><input id="suSize" type="text" autocomplete="off" enterkeyhint="done"><em>мм</em><button class="btn primary" type="submit" title="Применить размер (Enter)" aria-label="Применить размер">Enter</button>';wrap.after(foot);
+      foot.addEventListener('submit',e=>{e.preventDefault();suApply()});$('#suSize').addEventListener('input',()=>{su.typing=true});$('#suSize').addEventListener('focus',e=>{if(!su.typing)e.target.select()});$('#suSize').addEventListener('blur',e=>{if(!e.target.value.trim())su.typing=false;suBar()});
+    }
+    bar.querySelectorAll('[data-su-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.suTool===su.tool&&!suBusy())));
+  }
+  function suHintText(){
+    const op=su.op,t=su.tool,made=!!pstate().room.created;
+    if(op?.type==='line')return'Ведите к следующему углу и щёлкните или наберите длину и Enter. Стрелки закрепляют направление';if(op?.type==='rect')return'Щёлкните противоположный угол или наберите ширину;длину и Enter';
+    if(op?.type==='height')return'Наберите высоту потолка и Enter';if(op?.type==='move'||op?.type==='push')return'Щёлкните новое место или наберите расстояние и Enter';if(op?.type==='tape')return'Щёлкните или наберите расстояние и Enter';
+    if(su.last&&SU_TOOLS[t].label)return'Размер можно уточнить: наберите число и Enter';
+    if(t==='push'&&!made)return'Сначала замкните контур карандашом';if(t==='line'&&!made&&suSegs().length)return'Продолжите линию от конца. Помещение появится, когда контур замкнётся';return SU_TOOLS[t].idle;
+  }
+  function suValue(){
+    const op=su.op,h=su.hover;if(op?.type==='height')return pstate().room.ceilingMm||'';if(!op||!h)return'';const x=Math.abs(h.p[0]-(op.from?.[0]||0)),y=Math.abs(h.p[1]-(op.from?.[1]||0));
+    return op.type==='rect'?`${x};${y}`:op.type==='push'?Math.abs(op.delta||0):op.from?Math.round(Math.hypot(x,y)):'';
+  }
+  function suBar(){
+    const foot=$('#suFoot');if(!foot)return;const input=$('#suSize'),hint=$('#suHint'),label=su.op?.type==='height'?'Высота потолка':SU_TOOLS[su.tool].label,text=suHintText();if(hint.textContent!==text)hint.textContent=text;
+    foot.querySelector('label').textContent=label||'Размер';foot.classList.toggle('no-size',!label);input.disabled=!label;input.inputMode=su.tool==='rect'?'text':'decimal';input.placeholder=su.tool==='rect'?'6000;4000':'';if(!su.typing)input.value=label?suValue():'';
+  }
+  function suApply(){
+    const input=$('#suSize'),text=input?.value||'';if(!su.typing||!text.trim())return;const nums=suNumbers(text),op=su.op,h=su.hover;
+    if(!nums){toast(su.tool==='rect'?'Введите два размера в миллиметрах, например 6000;4000':'Введите число в миллиметрах','warn');input.select();return}
+    const done=()=>{su.typing=false;input.value='';input.blur();if(su.at&&suActive()&&!su.touch){su.hover=null;suHoverAt(su.at)}suLive()},far=op?.from&&h&&!suSame(op.from,h.p);
+    if(op?.type==='height'){const v=nums[0];if(!(v>=1500&&v<=20000)){toast('Высота потолка — от 1500 до 20000 мм','warn');return}su.op=null;suDo(()=>{pstate().room.ceilingMm=v;return''});toast(`Высота потолка ${v} мм`,'good');done();return}
+    const run=op?.type==='rect'&&(far||nums.length>1)?suRectRun(op.from,far?h.p:[op.from[0]+1,op.from[1]+1]):!far?null:op.type==='line'?suLineRun(op.from,h.p,true):op.type==='move'?suMoveRun(op.nodes,op.from,h.p):op.type==='push'&&op.delta?suPushRun(op.i,op.delta):op.type==='tape'?suGuideRun(op,h.p):null;
+    if(run){if(suStepWith(run,nums))done();else input.select();return}
+    if(suAgain(nums)){done();return}toast('Сначала покажите направление мышью, затем введите размер','warn');
+  }
+  function suTool(tool){if(contourTool){contourTool=null;renderContourTools()}if(rulerOn)setRuler(false);const refs=su.refs;suReset();su.refs=refs;su.tool=tool;pstate().selectedId=null;plannerGroupSel=[];renderPlanner()}
+  // ----- Mouse, finger and keys -----
+  function suHoverAt(p){
+    su.at=p;const op=su.op,t=su.tool;if(t==='select'||t==='pan')return;
+    if(op?.type==='push'){
+      const w=plannerWallInfo(op.i,op.pts),raw=-((p[0]-op.from[0])*w.nx+(p[1]-op.from[1])*w.ny),line=q=>-((q[0]-w.a[0])*w.nx+(q[1]-w.a[1])*w.ny),near=op.pts.map(line).filter(v=>Math.abs(v)>1).sort((a,b)=>Math.abs(a-raw)-Math.abs(b-raw))[0],step=suStep(),d=Math.round(near!==undefined&&Math.abs(near-raw)<suReach()?near:Math.round(raw/step)*step),got=suPushed(op.i,d);
+      if(!got.problem){op.delta=d;op.next=got.next}su.hover={p:op.from.map((v,k)=>Math.round(v-(k?w.ny:w.nx)*(op.delta||0))),refs:[]};suLive();return;
+    }
+    if(op?.type==='erase'){const n=suNear(p);if(n.line&&!op.lines.some(s=>suSame(s[0],n.line[0])&&suSame(s[1],n.line[1])))op.lines.push(n.line);if(!n.line&&n.guide!==null&&!op.guides.includes(n.guide))op.guides.push(n.guide);suLive();return}
+    if(op?.type==='height')return;
+    if(!op&&['erase','move','push'].includes(t)){const n=suNear(p),c=suContour(),wall=t==='push'?suWallAt(p):-1;su.hover=t==='move'&&n.node?{p:n.node,kind:'end',label:'Угол',refs:[]}:null;su.over=t==='push'?(wall>=0?[[c[wall],c[(wall+1)%c.length]]]:null):t==='move'&&n.node?null:n.line?[n.line]:null;suLive();return}
+    su.hover=suInfer(p,op?.from||null);const h=su.hover;
+    // A corner that the pencil touched gives dotted lines later on.
+    if(h.kind==='end'&&!su.refs.some(r=>suSame(r,h.p)))su.refs=[h.p,...su.refs].slice(0,4);suLive();
+  }
+  function suWallAt(p){const c=suContour(),reach=suReach();return c.map((a,i)=>({i,...suFoot(p,a,c[(i+1)%c.length])})).filter(x=>x.d<reach).sort((a,b)=>a.d-b.d)[0]?.i??-1}
+  function suBegin(p){
+    const t=su.tool;su.last=null;su.pick=null;
+    if(t==='erase'){su.op={type:'erase',lines:[],guides:[]};suHoverAt(p);return}
+    if(t==='move'){const n=suNear(p);if(!n.node&&!n.line)return;const from=n.node||suFoot(p,...n.line).p.map(v=>Math.round(v));su.op={type:'move',from,nodes:n.node?[n.node]:n.line};su.over=null;suHoverAt(p);return}
+    if(t==='push'){const i=suWallAt(p),c=suContour();if(i>=0){su.op={type:'push',i,pts:c,from:suFoot(p,c[i],c[(i+1)%c.length]).p,delta:0};su.over=null;suHoverAt(p)}else if(c.length&&pointInPolygon(p,c)){su.op={type:'height'};su.over=null;su.hover=null;suLive()}return}
+    const h=suInfer(p);su.op={type:t,from:h.p};if(t==='tape'&&h.kind==='edge'&&h.line)su.op.along=suDirOf(...h.line);su.hover={...h};suLive();
+  }
+  function suFinish(dragged){
+    const op=su.op,h=su.hover;if(!op)return;
+    if(op.type==='erase'){su.op=null;su.over=null;if(op.lines.length||op.guides.length)suEraseNow(op.lines,op.guides);else suLive();return}
+    if(op.type==='height'){su.op=null;suLive();return}
+    if(!h||!op.from||(op.type==='push'?!op.delta:suSame(op.from,h.p))){if(dragged&&op.type!=='line')su.op=null;suLive();return}
+    if(op.type==='rect'&&(Math.abs(h.p[0]-op.from[0])<50||Math.abs(h.p[1]-op.from[1])<50))return;
+    suStepWith(op.type==='line'?suLineRun(op.from,h.p,!dragged):op.type==='rect'?suRectRun(op.from,h.p):op.type==='move'?suMoveRun(op.nodes,op.from,h.p):op.type==='push'?suPushRun(op.i,op.delta):suGuideRun(op,h.p));
+  }
+  document.addEventListener('pointerdown',e=>{
+    if(!suActive()||suBusy()||e.button!==0||!e.isPrimary||!e.target.closest?.('#plannerSvg'))return;su.touch=e.pointerType==='touch';const q=svgPoint(e),p=[q.x,q.y];
+    if(su.tool==='pan')return;
+    if(su.tool==='select'){const el=e.target,wall=el.dataset.roomEdge,line=el.dataset.suEdge,c=suContour();su.pick=null;if(line!==undefined){su.pick=(c.length?suExtra():suSplit(suSegs()))[Number(line)];e.preventDefault();e.stopImmediatePropagation();renderPlanner()}else su.press=wall!==undefined?{wall:[c[wall],c[(Number(wall)+1)%c.length]],x:e.clientX,y:e.clientY}:null;return}
+    e.preventDefault();e.stopImmediatePropagation();closePlannerMenu();if(su.typing){su.typing=false}document.activeElement?.blur?.();
+    const fresh=!su.op;su.press={id:e.pointerId,x:e.clientX,y:e.clientY,fresh,moved:false};if(fresh)suBegin(p);else suHoverAt(p);
+  },true);
+  // The wall is picked before the older handler takes it for dragging.
+  window.addEventListener('pointerdown',e=>{if(e.button!==0||!suActive()||su.tool!=='select'||suBusy())return;const wall=e.target.dataset?.roomEdge,c=suContour();if(wall!==undefined&&c.length)su.press={wall:[c[wall],c[(Number(wall)+1)%c.length]],x:e.clientX,y:e.clientY}},true);
+  window.addEventListener('pointermove',e=>{
+    if(!suActive()||suBusy()||su.tool==='select'||su.tool==='pan'||drag)return;const d=su.press;if(d&&d.id!==undefined&&d.id!==e.pointerId||!d&&!e.target.closest?.('#plannerSvg'))return;
+    if(d&&!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>(e.pointerType==='touch'?12:6))d.moved=true;const q=svgPoint(e);if(!d||d.moved||!d.fresh||su.op?.type==='erase')suHoverAt([q.x,q.y]);
+  });
+  ['pointerup','pointercancel'].forEach(type=>window.addEventListener(type,e=>{
+    const d=su.press;if(!d)return;su.press=null;if(!suActive())return;
+    if(d.wall){if(type==='pointerup'&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<4)setTimeout(()=>{su.pick=d.wall;renderPlanner()},0);return}
+    if(d.id!==e.pointerId){su.press=d;return}if(type==='pointercancel'){su.op=null;su.hover=null;suLive();return}
+    if(d.fresh&&!d.moved&&su.op?.type!=='erase'){return}suFinish(d.moved);
+  }));
+  // A double click with push/pull repeats the last distance.
+  document.addEventListener('dblclick',e=>{if(!suActive()||su.tool!=='push'||!su.push||!e.target.closest?.('#plannerSvg'))return;const q=svgPoint(e),i=suWallAt([q.x,q.y]);if(i<0)return;e.preventDefault();e.stopImmediatePropagation();su.op=null;suStepWith(suPushRun(i,su.push))},true);
+  document.addEventListener('wheel',e=>{
+    if(!suActive()||!e.target.closest?.('#plannerSvg'))return;e.preventDefault();e.stopImmediatePropagation();const q=svgPoint(e),z=Math.max(.45,Math.min(4,Number(pstate().zoom)||1)),n=Math.max(.45,Math.min(4,z*(e.deltaY<0?1.15:.87))),f=pstate().suFrame,k=z/n,cx=f.x+f.w/2,cy=f.y+f.h/2;
+    pstate().panX=q.x-(q.x-cx-(Number(pstate().panX)||0))*k-cx;pstate().panY=q.y-(q.y-cy-(Number(pstate().panY)||0))*k-cy;pstate().zoom=n;renderPlanner();
+  },{capture:true,passive:false});
+  function suLock(axis){
+    const op=su.op;if(!op?.from||op.type==='rect'||op.type==='push')return false;
+    if(axis==='pink'){const d=su.dir;if(!d)return true;const same=su.lock?.axis==='pink',side=same&&su.lock.turn;su.lock=side?null:{axis:'pink',turn:same,d:same?[-d[1],d[0]]:d}}
+    else su.lock=su.lock?.axis===axis?null:{axis,d:axis==='red'?[1,0]:[0,1]};
+    if(su.at)suHoverAt(su.at);return true;
+  }
+  window.addEventListener('keydown',e=>{
+    if(!suActive()||$('#planner3dModal')?.classList.contains('open')||$('#plannerCtxMenu'))return;const input=$('#suSize'),here=e.target===input,stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+    if(!here&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(suBusy())return;
+    if(e.ctrlKey||e.metaKey||e.altKey){if(here&&!su.typing&&(e.code==='KeyZ'||e.code==='KeyY')){stop();e.code==='KeyY'||e.shiftKey?redoPlanner():undoPlanner()}return}
+    if(e.key==='Escape'){stop();if(su.typing){su.typing=false;input.blur()}else if(su.op){su.op=null;su.lock=null;su.hover=null}else su.pick=null;renderPlanner();return}
+    if(e.key==='Shift'){if(!e.repeat&&su.op?.from&&su.hover&&!su.lock&&su.op.type!=='rect'){const d=suDirOf(su.op.from,su.hover.p);if(d){su.lock={axis:su.hover.axis||null,d};su.held=true}}return}
+    if(here&&su.typing)return;
+    if(e.key==='Enter'){if(e.target.closest?.('button'))return;stop();return}
+    if(/^[\d.,;-]$/.test(e.key)){if(!input||input.disabled)return;stop();su.typing=true;input.focus();input.value=e.key;return}
+    if((e.key==='Delete'||e.key==='Backspace')&&su.pick){stop();const p=su.pick;suEraseNow([p]);return}
+    const lock={ArrowRight:'red',ArrowLeft:'green',ArrowDown:'pink'}[e.key];if(lock){if(suLock(lock))stop();return}
+    if(e.shiftKey&&e.code==='KeyZ'){stop();suRefit();return}
+    const tool=Object.keys(SU_TOOLS).find(k=>SU_TOOLS[k].key===e.code);if(tool){stop();if(!e.repeat)suTool(tool)}
+  },true);
+  window.addEventListener('keyup',e=>{if(e.key==='Shift'&&su.held){su.held=false;su.lock=null;if(suActive()&&su.at)suHoverAt(su.at)}});
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#plannerZoomFitBtn')&&suActive())suFit();
+    const tool=e.target.closest('[data-su-tool]');if(tool){tool.blur();suTool(tool.dataset.suTool);return}
+    if(e.target.closest('[data-su-clean]')){suEraseNow(suExtra());return}
+    if(e.target.closest('[data-su-guides]')){suEraseNow([],suGuides().map((_,i)=>i))}
+  },true);
+  // Leaving with an opened contour gives the previous room back.
+  function suLeave(){
+    const r=pstate().room;suReset();pstate().suFrame=null;if(r.method!=='su'||r.created||!r.suOld)return;
+    pushPlannerHistory();const old=r.suOld;Object.assign(r,{created:true,mode:'custom',points:old.pts,outerWalls:old.outer,suLines:[],suOld:null});normalizeContour();
+  }
+  function suPanel(){
+    const box=$('#plannerSuPanel');if(!box)return;const on=roomMode==='su';box.classList.toggle('hidden',!on);if(!on)return;const made=!!pstate().room.created,lines=suSegs().length,now=!lines?1:!made?2:3,extra=made?suExtra().length:0,step=(n,html)=>`<li class="${now===n?'now':now>n?'done':''}"><span>${html}</span></li>`;
+    box.querySelector('.bm-body').innerHTML=`<ol class="bm-steps">${step(1,'<b>Тяните линию</b> карандашом вдоль стены')}${step(2,'<b>Наберите длину</b> в мм и нажмите Enter, затем ведите следующую стену')}${step(3,'<b>Замкните контур</b>, и он станет помещением. Дальше меняйте его теми же инструментами')}</ol>${extra?`<div class="su-note"><span>Кроме стен на плане есть линии: ${extra}. В помещение они не входят.</span><button type="button" class="btn" data-su-clean>Стереть лишние линии</button></div>`:''}${suGuides().length?'<button type="button" class="btn" data-su-guides>Убрать направляющие</button>':''}<details class="su-keys"${box.dataset.open==='1'?' open':''}><summary>Клавиши</summary><dl>${[...Object.values(SU_TOOLS).map(t=>[t.cap,t.name]),['→','закрепить красную ось'],['←','закрепить зелёную ось'],['↓','параллельно или перпендикулярно прошлой линии'],['Shift','держать направление'],['Shift + Z','показать всё'],['Esc','отменить линию']].map(([k,t])=>`<div><dt><kbd>${k}</kbd></dt><dd>${t}</dd></div>`).join('')}</dl></details>`;
+    box.querySelector('details').addEventListener('toggle',e=>{box.dataset.open=e.target.open?'1':'0'});
+  }
 
   // ===== 7d. Stretching a mobile block by its edge =====
   // Rows that stand flush one behind another with the given one, in the order of its depth axis.
@@ -5178,7 +5575,7 @@ init();
     pstate().selectedId=ids.includes(d.selected)?d.selected:ids[0];plannerGroupSel=d.group&&ids.length>1?ids:[];renderPlanner();
   }
   // Everything above is drawn over the finished plan.
-  {const renderPlannerBuild=renderPlanner;renderPlanner=function(){renderPlannerBuild();renderSizedList();placeSizer();renderPhotoScale();stretchHandles();const b=$('#plannerCompareBtn');if(b)b.classList.toggle('hidden',!pstate().room.created||!pstate().objects.some(o=>o.kind==='archive'&&o.rackType==='mobile'))}}
+  {const renderPlannerBuild=renderPlanner;renderPlanner=function(){renderPlannerBuild();renderSizedList();placeSizer();renderPhotoScale();stretchHandles();suLayer();const b=$('#plannerCompareBtn');if(b)b.classList.toggle('hidden',!pstate().room.created||!pstate().objects.some(o=>o.kind==='archive'&&o.rackType==='mobile'))}}
 
   // ===== 7e. The same room with stationary racks, for comparison =====
   // Height, depth and shelves are those of the mobile rows; distances follow order 77. The best of several layouts is taken.
@@ -5433,7 +5830,7 @@ init();
     const mx=Math.round(Math.min(...np.map(p=>p[0]))),my=Math.round(Math.min(...np.map(p=>p[1]))),fin=np.map(p=>[Math.round(p[0]-mx),Math.round(p[1]-my)]);
     pushPlannerHistory();const r=pstate().room;r.points=fin;r.mode='custom';r.width=Math.max(...fin.map(p=>p[0]));r.height=Math.max(...fin.map(p=>p[1]));
     // The contour is kept at the origin; everything on the plan moves with it.
-    if(mx||my){pstate().objects.forEach(o=>{o.cx=Number(o.cx)-mx;o.cy=Number(o.cy)-my});const u=pstate().underlay;if(u){u.x=(Number(u.x)||0)-mx;u.y=(Number(u.y)||0)-my}}
+    if(mx||my){pstate().objects.forEach(o=>{o.cx=Number(o.cx)-mx;o.cy=Number(o.cy)-my});const u=pstate().underlay;if(u){u.x=(Number(u.x)||0)-mx;u.y=(Number(u.y)||0)-my}suShift(-mx,-my)}
     pstate().objects.forEach(o=>{if(isWallOpening(o))syncWallOpeningFromAttachment(o)});renderPlanner();persist();return true;
   }
   function openWallEditor(i,textEl){
@@ -6707,6 +7104,11 @@ init();
       title:'По плану или фото',
       note:'Обвести картинку',
       svg:'<svg viewBox="0 0 52 42" aria-hidden="true"><rect x="5" y="4" width="42" height="34" rx="3" fill="#e6ecf5" stroke="#8a9bb5" stroke-width="1.6"/><path d="M13 11h26v11H28v10H13z" fill="#fff" stroke="#4d70ac" stroke-width="3" stroke-linejoin="round"/><circle cx="13" cy="11" r="3.4" fill="#2563eb"/><circle cx="39" cy="11" r="3.4" fill="#2563eb"/></svg>'
+    },
+    su:{
+      title:'Как в SketchUp',
+      note:'Карандаш и размеры в мм',
+      svg:'<svg viewBox="0 0 52 42" aria-hidden="true"><path d="M6 36h40" stroke="#d0342c" stroke-width="2"/><path d="M6 36V4" stroke="#1f8a3b" stroke-width="2"/><path d="M6 36V13h23" fill="none" stroke="#22303c" stroke-width="3" stroke-linejoin="round"/><path d="M29 13l2-6 9-5 4 6-9 5z" fill="#e9b949" stroke="#9a6a00" stroke-width="1.2" stroke-linejoin="round"/><rect x="23" y="22" width="24" height="10" rx="2" fill="#fff" stroke="#4d70ac" stroke-width="1.8"/><path d="M27 27h9" stroke="#2563eb" stroke-width="2.4"/></svg>'
     }
   };
   document.querySelectorAll('.planner-mode-switch [data-room-mode]').forEach(btn=>{
