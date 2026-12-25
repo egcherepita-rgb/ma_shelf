@@ -29,11 +29,11 @@ test('rows of an older plan that stood flush stay flush',()=>{
  const rows=[row(316.5),row(949.5),row(949.5+633+1000)];fitPassportSizes(rows);
  assert.deepEqual(rows.map(o=>o.cy),[312.5,937.5,2578.5]);
 });
-test('the anti-tip parts lie inside the row at the handwheel end, or at both ends',()=>{
+test('the anti-tip rail lies inside the row at the end opposite to the handwheel, or at both ends',()=>{
  assert.deepEqual([0,90,180,270].map(rotation=>wheelAtLowEnd({rotation})),[true,true,false,false]);
  const plan={axes:[0,1002,2004],horizontal:true,pathStart:0,pathEnd:3000,profileSides:1,wheelLow:true,stopEnds:['pathStart','pathEnd']};
- const xs=p=>railFittings(p).strips.map(f=>f.a[0]);
- assert(xs(plan).every(x=>x>0&&x<200));assert(xs({...plan,wheelLow:false}).every(x=>x<2004&&x>1804));assert.equal(xs({...plan,profileSides:2}).length,4);
+ const xs=p=>plain(railFittings(p).strips.map(f=>f.a[0]));
+ assert.deepEqual(xs(plan),[1912]);assert.deepEqual(xs({...plan,wheelLow:false}),[92]);assert.deepEqual(xs({...plan,profileSides:2}),[92,1912]);
  assert.equal(railFittings(plan).stops.length,6);assert.equal(railFittings({...plan,stopEnds:['pathStart']}).stops.length,3);
  // The stop goes beyond the rail end only where the room has the space for it.
  assert.deepEqual(plain(railFittings(plan,p=>p[1]>0).stops.slice(0,2)),[{a:[0,120],b:[0,0]},{a:[0,3010],b:[0,3130]}]);
