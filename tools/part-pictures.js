@@ -5,7 +5,7 @@
 (function(){
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const paint=(c,r=.5,m=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:THREE.DoubleSide});
-const M={steel:paint(0xe3e6e8,.5),inner:paint(0xc6cbcf,.6),part:paint(0x2f74ea,.4),slot:paint(0x4b545c,.9),zinc:paint(0xb9bec4,.3,.75),dark:paint(0x23282d,.55),black:paint(0x15181b,.4),wood:paint(0xc79a5e,.6),paper:paint(0xf7f7f4,.9),cover:[0x2b3036,0xe4e6e8,0x7c868f].map(c=>paint(c,.65))};
+const M={steel:paint(0xe3e6e8,.5),inner:paint(0xc6cbcf,.6),part:paint(0x2f74ea,.4),slot:paint(0x4b545c,.9),zinc:paint(0xb9bec4,.3,.75),dark:paint(0x23282d,.55),black:paint(0x15181b,.4),wood:paint(0xc79a5e,.6),paper:paint(0xf7f7f4,.9),ply:paint(0x8f6636,.7),cover:[0x2b3036,0xe4e6e8,0x7c868f].map(c=>paint(c,.65))};
 let root;
 const add=(geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;root.add(m);return m};
 const box=(mat,x0,x1,y0,y1,z0,z1)=>add(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
@@ -93,6 +93,33 @@ S.panel_mobile=()=>{rowBehind(0,.633,.09,1.98,0);box(M.dark,.02,.613,.02,.09,-1.
 S.panel_fixed=()=>{rowBehind(0,.633,.05,1.98,0);endPanel(0,.633,0,1.985,0,M.part);return[V(-1.9,1.55,3.6),V(.16,.97,-.4),29]};
 S.panel_extra=()=>{rowBehind(0,.633,.09,2.72,0);box(M.dark,.02,.613,.02,.09,-1.1,-.1);endPanel(0,.633,.06,1.96,0,M.steel);endPanel(0,.633,1.964,2.725,0,M.part);handwheel(.317,1.0,0);return[V(-2.5,2.1,4.7),V(.16,1.34,-.4),30]};
 
+// ---- rails and raised floor: cross-sections from the app's floor scheme, mm, X across the rail, Z along it ----
+const arc=(cx,cy,r,a0,a1,n=14)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+const bar=(mat,pts,x,y,z0,z1)=>plate(mat,pts.map(p=>[p[0]/1000,p[1]/1000]),z1-z0).position.set(x,y,z0);
+const RAIL=[[-37.5,0],[-9.5,0],[-8,1.5],[-8,6],...arc(0,6,8,180,0).slice(1),[8,1.5],[9.5,0],[37.5,0],[37.5,2.6],[13,2.6],...arc(13,5,2.4,270,180,5),...arc(0,6.4,10.6,0,180),...arc(-13,5,2.4,0,-90,5),[-37.5,2.6]];
+const PROFILE=[[-58,0],[38,0],[38,1.8],[-56.2,1.8],[-56.2,17.2],[-46,17.2],[-46,14],[-44.2,14],[-44.2,19],[-58,19]];
+const RAMP=[[0,0],[12,0],[53,17],[66,17],[66,19],[52.6,19],[11.6,2],[0,2]],FLOOR_RAMP=[[0,0],[15,0],[131,41],[146,41],[146,43],[130.6,43],[14.6,2],[0,2]];
+const bolts=(x,y,z0,z1,step=.2)=>{for(let z=z1-.06;z>z0;z-=step)[-.024,.024].forEach(d=>{add(new THREE.CylinderGeometry(.0065,.0065,.0045,6),M.zinc,x+d,y+.005,z);add(new THREE.CylinderGeometry(.009,.009,.0012,20),M.zinc,x+d,y+.0032,z)})};
+function rail(x,y,z0,z1,o={}){if(o.profile)bar(o.profile===true?M.zinc:o.profile,PROFILE,x,y,z0,z1);const h=y+(o.profile?.0018:0);bar(o.mat||M.zinc,RAIL,x,h,z0,z1);bolts(x,h,z0,z1)}
+// Grooved roller in the box of the mobile base, standing on the rail.
+function roller(x,y,z){
+  const R=.0375,p=[[.012,-.026],[R+.006,-.026],[R+.006,-.021],[R,-.018],[R,-.0125],...arc(R+.0015,0,.0112,250,110,12).map(q=>[q[0],q[1]]),[R,.0125],[R,.018],[R+.006,.021],[R+.006,.026],[.012,.026]].map(q=>new THREE.Vector2(q[0],q[1])),m=add(new THREE.LatheGeometry(p,64),M.black,x,y+.0168+.0265,z);m.rotation.z=Math.PI/2;
+  rod(M.zinc,V(x-.045,y+.0433,z),V(x+.045,y+.0433,z),.0095);[-.036,.036].forEach(d=>box(M.steel,x+d-.001,x+d+.001,y+.026,y+.126,z-.3,z+.055));box(M.steel,x-.037,x+.037,y+.124,y+.126,z-.3,z+.055);
+}
+S.rail=()=>{rail(0,0,-1.6,.12,{mat:M.part});roller(0,0,-.19);return[V(-.3,.27,.62),V(.0,.03,-.06),24]};
+S.antitip=()=>{rail(0,0,-1.6,.12,{profile:M.part});roller(0,0,-.26);return[V(-.3,.25,.56),V(-.012,.022,-.02),20]};
+S.antitip_ramp=()=>{rail(0,0,-1.6,.12,{profile:true});roller(0,0,-.26);bar(M.part,RAMP,-.121,0,-1.6,.1);return[V(-.3,.27,.6),V(-.04,.022,-.03),24]};
+S.stop=()=>{rail(0,0,-1.6,.1);const cap=[[0,0],[.02,0],[.02,.036],[.017,.04],[0,.04]].map(q=>new THREE.Vector2(...q));add(new THREE.LatheGeometry(cap,48),M.part,0,0,.125);rod(M.zinc,V(0,.0395,.125),V(0,.042,.125),.007,6);roller(0,0,-.13);return[V(-.34,.27,.6),V(.0,.032,.0),24]};
+// Raised floor cut across the rails; the upper layers start further back so that every layer shows.
+function raised(blue={}){
+  const y=.025,z0=-1.2,wood=blue.pad||M.wood,board=M.paper;[[-.159,.041],[.22,.42],[.6,.8]].forEach(([a,b])=>{box(wood,a,b,0,y,z0,.06);if(!blue.pad)[.0085,.0165].forEach(h=>box(M.ply,a-.0002,b+.0002,h-.0011,h+.0011,z0,.0603))});
+  rail(0,y,z0,.0,{profile:true});rail(.702,y,z0,.0);const main=blue.main||board,side=blue.side||board;box(side,-.159,-.0595,y,y+.016,z0,-.06);box(main,.0395,.6635,y,y+.016,-.56,-.06);box(main,.0395,.6635,y,y+.016,z0,-.562);bar(blue.ramp||M.zinc,FLOOR_RAMP,-.29,0,z0,-.03);
+}
+S.floor_panel=()=>{raised({main:M.part});return[V(-.5,.66,1.05),V(.25,.0,-.3),29]};
+S.floor_side=()=>{raised({side:M.part});return[V(-.42,.36,.55),V(-.07,.02,-.13),24]};
+S.floor_ramp=()=>{raised({ramp:M.part});return[V(-.52,.34,.52),V(-.12,.02,-.13),25]};
+S.floor_pad=()=>{raised({pad:M.part});return[V(-.42,.5,1.05),V(.25,.0,-.17),29]};
+
 // ---- soft daylight: many shadowed light directions averaged in linear space ----
 let renderer,env;
 window.partNames=()=>Object.keys(S);
@@ -103,7 +130,7 @@ window.drawPart=(name,W=1280,H=960,N=90)=>{
   const [pos,target,fov]=S[name](),cam=new THREE.PerspectiveCamera(fov,W/H,.02,60);cam.position.copy(pos);cam.lookAt(target);cam.updateMatrixWorld();
   const bounds=new THREE.Box3().setFromObject(root),c=bounds.getCenter(V(0,0,0)),R=bounds.getSize(V(0,0,0)).length()/2+.02;
   Object.values(M).flat().forEach(m=>m.envMapIntensity=m.metalness>.5?1:.16);(spine||[]).forEach(m=>m.envMapIntensity=.16);
-  const floorOn=['doors','panel_mobile','panel_fixed','panel_extra'].includes(name);let ground;if(floorOn){ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.55}));ground.rotation.x=-Math.PI/2;ground.position.y=-.002;ground.receiveShadow=true;scene.add(ground)}
+  const floorOn=/^(rail|antitip|stop|floor_)/.test(name)||['doors','panel_mobile','panel_fixed','panel_extra'].includes(name);let ground;if(floorOn){ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.55}));ground.rotation.x=-Math.PI/2;ground.position.y=-.002;ground.receiveShadow=true;scene.add(ground)}
   const light=new THREE.DirectionalLight(0xffffff,1);light.castShadow=true;light.shadow.mapSize.set(2048,2048);light.shadow.bias=-.0002;light.shadow.normalBias=R*.0012;Object.assign(light.shadow.camera,{left:-R,right:R,top:R,bottom:-R,near:.01,far:R*4});scene.add(light,light.target,new THREE.HemisphereLight(0xffffff,0xc9ced2,.75));light.target.position.copy(c);
   renderer.setPixelRatio(1);renderer.setSize(W,H,false);const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.FloatType}),buf=new Float32Array(W*H*4),sum=new Float32Array(W*H*4);renderer.setClearColor(0,0);
   const view=pos.clone().sub(target).setY(0).normalize(),side=V(-view.z,0,view.x);
